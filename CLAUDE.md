@@ -318,16 +318,38 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
   - **Zielumfang (Fabian, 12.12.2026):** fürs Erste **50 Level/Wellen**, **Final Boss in Welle 50**.
     Schwierigkeitskurve (Objekt `D`) muss dafür auf 50 Wellen gestreckt werden (heute erreichen einige Werte
     ihr Minimum schon um Welle 10).
-  - **v0.13 Bossgegner + neue Gegnertypen:** Boss alle 5 Wellen (Kiste als Belohnung), z. B. Schild-Roboter,
-    Kamikaze-Drohnen. Liefert Gründe für verschiedene Waffen.
-  - **v0.14 Waffen** (Wunsch Fabian): **Schrotflinte** (Streuschuss), **Gewehr** (weniger Schuss, mehr Durchschlag/
+  - **Aufteilung in kleine, testbare Versionen** (abgenommen von Fabian, 12.12.2026):
+    | Version | Ziel |
+    |---|---|
+    | v0.13 | **Testmodus** (`?dev`): unendlich Chips, alles freigeschaltet, Startwelle wählen, unverwundbar, Karten geben, Welle überspringen, Gegner spawnen; eigener Spielstand, nichts wird gewertet |
+    | v0.14 | **Sektoren** (10 × 5 Wellen) mit eigener Optik, Schwierigkeit auf 50 Wellen gestreckt, HUD „Sektor 2 · Welle 7“, **Sektoren als Speicherpunkte**: Start ab jedem erreichten Sektor wählbar (Balancing offen: weniger Chips / Ausgleichskarten beim späteren Einstieg) |
+    | v0.15 | **Boss-System** (Lebensbalken, Phasen, Salven-Angriff) + Boss **Bulwark** (Welle 5) |
+    | v0.16 | **Schild-Roboter + Kamikaze-Drohne** |
+    | v0.17 | Boss **Hive** (Welle 10), Angriffsart Beschwörung |
+    | v0.18 | **Waffen 1:** Waffenwechsel (Mausrad/Q), Gewehr + Schrotflinte, Scatter-Shot-Karte umbauen |
+    | v0.19 | **Waffen 2:** MP + Granatwerfer, Spezialangriff (rechte Maustaste) |
+    | → | Entscheidungspunkt Steam/Godot |
+    | v0.20–v0.22 | je 1 Boss + 1 Gegner + 1 Angriffsart: Sentinels + Scharfschütze + Laserwalze; Juggernaut + Splitter + Schockwelle; Phantom + Reparatur-Drohne |
+    | v0.23+ | Mörser- und Tarn-Roboter, Mk-II-Bosse (Welle 30–45), Elite-Varianten |
+    | Ende | **Final Boss Overmind** (Welle 50) |
+    | dazwischen | Grind (aufwertbare Karten), Spielernamen + Rangliste; optional Winter-/Jahreszeiten-Theme |
+  - **Boss- und Gegner-Konzept (v0.15 ff.):** Bosse: W5 Bulwark (rotierende Schildplatten, Kern kurz frei,
+    3er-Salven), W10 Hive (Mutterschiff, Kamikaze-Drohnen, erst 4 Triebwerke, dann Kern), W15 Twin Sentinels
+    (zwei Türme, abwechselnd, Schwachstelle nur beim Laden offen), W20 Juggernaut (marschiert auf dich zu,
+    Platten fallen ab, Zeitdruck), W25 Phantom (teleportiert, Hologramm-Doppelgänger nicht treffen),
+    W30–45 Mk-II-Varianten, W50 Overmind (3 Phasen: Schildknoten → Schwarm + Laserwalzen → offener Kern).
+    Boss-Angriffsarten: Salve (Wechsel), Laserwalze (Wechsel oder Ducken), Schockwelle (nur Ducken), Mörser
+    (nur Wechsel). Gegner: W6 Schild-Roboter, W11 Kamikaze-Drohne, W16 Scharfschütze, W21 Splitter,
+    W26 Reparatur-Drohne, W31 Mörser-Roboter, W36 Tarn-Roboter, W41+ Elite-Varianten. Sektoren mit eigener
+    Optik (Stadt, Industrie, Hafen, Rechenzentrum, Orbitalstation …). Boss-HP-Balken, eigene Musik-Ebene.
+  - **Waffen-Konzept (v0.18/v0.19)** (Wunsch Fabian): **Schrotflinte** (Streuschuss), **Gewehr** (weniger Schuss, mehr Durchschlag/
     Schaden), **MP/Maschinengewehr** (hohe Feuerrate, großes Magazin, wenig Schaden), **Granatwerfer** (Flächenschaden,
     wenig Munition). Alle in der Werkstatt mit Chips **freischaltbar**. Waffenwechsel per **Mausrad oder Q**;
     **rechte Maustaste** = Spezialangriff (pro Waffe eigener, z. B. Granate, Zielfernrohr, Dauerfeuer).
     W ist ebenfalls frei. Achtung: Karte „Scatter Shot“ überschneidet sich mit der Schrotflinte → umbauen
     (z. B. „+Schrotkugeln“ nur für die Schrotflinte) oder ersetzen. Designregel bleibt: Waffen belohnen Zielen,
     der Granatwerfer braucht deshalb wenig Munition/lange Ladezeit.
-  - **Entscheidungspunkt nach v0.14: Steam / Plattform** (besprochen 12.12.2026). Erst wechseln, wenn die
+  - **Entscheidungspunkt nach v0.19 (nach den Waffen): Steam / Plattform** (besprochen 12.12.2026). Erst wechseln, wenn die
     Spielmechanik steht. Optionen:
     1. **Schnell auf Steam:** Web-Version mit Tauri oder Electron verpacken, Steam-Funktionen über
        steamworks.js. Wenig Aufwand, gleiches Spiel.
@@ -336,11 +358,11 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
        Cloud-Saves → würde v0.16 ohne eigenen Server lösen). Nachteil: kompletter Neubau, Spielen per Link
        umständlicher (Web-Export ~30–40 MB), langsamere Iteration.
     Steam: 100 US-Dollar Gebühr pro Spiel (zurück ab 1.000 US-Dollar Umsatz), 30 % Umsatzanteil.
-    Wird entschieden, bevor v0.16 (Rangliste) gebaut wird, da Steam-Ranglisten das Backend ersetzen könnten.
-  - **v0.15 Langzeit-Motivation („Grind“)** (Wunsch Fabian): mehr Karten und **aufwertbare Karten** (dauerhafte
+    Wird entschieden, bevor die Rangliste gebaut wird, da Steam-Ranglisten das Backend ersetzen könnten.
+  - **Grind-Konzept** (Wunsch Fabian): mehr Karten und **aufwertbare Karten** (dauerhafte
     Kartenstufen in der Werkstatt, z. B. über Karten-Fragmente aus Kisten), ggf. Waffen-Upgrades;
     alternativ/zusätzlich **weniger Chips** pro Run. Ziel: Fortschritt über viele Runs spürbar halten.
-  - **v0.16 Spielernamen + Online-Rangliste** (Wunsch Fabian): Spielername (nur Spitzname, keine weiteren Daten),
+  - **Rangliste-Konzept** (Wunsch Fabian): Spielername (nur Spitzname, keine weiteren Daten),
     Ranglisten für Wellenmodus (Punkte/Welle) und Reaktionstest (Ø ms). Braucht ein Backend (z. B. Supabase,
     kostenlos). Hinweise: Ergebnisse kommen vom Browser → fälschbar (Plausibilitätsprüfungen), Hardware
     (Maus, Hz, Latenz) verzerrt Reaktionszeit-Vergleiche, Upgrades/Werkstatt verzerren Punkte → evtl. getrennte
