@@ -3,7 +3,7 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
-## Unveröffentlicht (Branch `feature/v0.11`)
+## 0.11.0 – 12.12.2026
 Upgrades & Meta-Fortschritt:
 - **Kartenwahl nach jeder Welle:** 3 Karten fliegen verdeckt herein (Rückseite in Seltenheitsfarbe),
   werden nacheinander aufgedeckt (episch: lila Blitz, legendär: Zittern, Lichtstrahlen, goldener Flash),

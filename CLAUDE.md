@@ -32,7 +32,8 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Prozedurale Synthwave-Musik (v0.8), Taste N, Musik-Regler
 - Treffer-Feedback (v0.9): Munitionsring/Waffen-Display, kritische Treffer, Krit-Serien, Mehrfach-Kills
 - Stationen & Ausweichen (v0.10): A/W/D-Positionen, S Deckung, R Nachladen, Kamerafahrt zu zufälligen Stationen
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.10.0**, Details in `CHANGELOG.md`)
+- Upgrades & Meta (v0.11): Kartenwahl 1 aus 3, Kiste alle 5 Wellen, 23 Karten, Chips, Werkstatt, Start mit 3 Herzen
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.11.0**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -250,7 +251,7 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     wieder hochkommt → Ausweichen durch Positionswechsel).
   - **R** = Nachladen, **nur noch mit R** (kein automatisches Nachladen in der Deckung mehr).
   - Noch zu klären: Rechtsklick/Leertaste als Alternative für Deckung behalten? R überall oder nur in Deckung?
-- **v0.11 Upgrades + Meta-Fortschritt** — umgesetzt auf Branch `feature/v0.11`, wartet auf Test. Konzept (abgenommen 12.12.2026):
+- **v0.11 Upgrades + Meta-Fortschritt** — erledigt (v0.11.0). Konzept (abgenommen 12.12.2026):
   - **Designregel:** Upgrades belohnen Treffsicherheit und Tempo, ersetzen das Zielen nicht
     (kein Auto-Aim, keine Riesen-AoE). Reaktionstest bleibt ohne Buffs.
   - **Auswahl nach jeder Welle, 1 aus 3 Karten** (Pack-Opening-Gefühl):
