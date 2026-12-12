@@ -31,9 +31,16 @@ async def main():
         # --- Wellenmodus: 6 s ohne Gegenwehr, wie viele Leben gehen verloren?
         await pg.click('#start')
         await pg.mouse.move(640, 330)
-        await pg.wait_for_timeout(6000)
-        lives = (await pg.evaluate('__ra.info()'))['lives']
-        print(f'Wellenmodus: nach 6 s ohne Gegenwehr {5 - lives} Leben verloren')
+        seen = set()
+        for _ in range(30):
+            for t in await pg.evaluate("__ra.targets().map(t=>t.type+(t.passive?'-popup':''))"):
+                seen.add(t)
+            await pg.wait_for_timeout(200)
+        info = await pg.evaluate('__ra.info()')
+        print(f"Wellenmodus: nach 6 s ohne Gegenwehr {5 - info['lives']} Leben verloren, "
+              f"{info['stats']['spawned']} Ziele erschienen, Typen: {sorted(seen)}")
+        if info['stats']['spawned'] < 5:
+            problems.append('Zu wenig los in den ersten 6 s')
         await shot(pg, '2_play.png')
         for i in range(10):
             await pg.mouse.move(300 + i * 70, 300 + (i % 3) * 30)
@@ -52,15 +59,20 @@ async def main():
         else:
             problems.append('Kein Gegnerprojektil gesehen')
         await pg.wait_for_timeout(400)
+        # In Deckung gehen und warten, bis mindestens ein Schuss angekommen ist (max. 15 s)
         before = (await pg.evaluate('__ra.info()'))['stats']
-        await pg.keyboard.down('Space'); await pg.wait_for_timeout(8000)
-        after = (await pg.evaluate('__ra.info()'))['stats']
+        await pg.keyboard.down('Space')
+        for _ in range(150):
+            after = (await pg.evaluate('__ra.info()'))['stats']
+            if after['dodged'] > before['dodged'] and not await pg.evaluate('__ra.bullets()'):
+                break
+            await pg.wait_for_timeout(100)
         await pg.keyboard.up('Space')
-        print(f"Deckung 8 s: {after['damage'] - before['damage']} Treffer, {after['dodged'] - before['dodged']}x ausgewichen")
+        print(f"Deckung: {after['damage'] - before['damage']} Treffer, {after['dodged'] - before['dodged']}x ausgewichen")
         if after['damage'] != before['damage']:
             problems.append('Treffer trotz Deckung')
         if after['dodged'] <= before['dodged']:
-            problems.append('Kein Ausweichen gezählt')
+            problems.append('Kein Ausweichen gezählt (15 s kein Schuss?)')
         if (await pg.evaluate('__ra.info()'))['state'] != 'play':
             problems.append('Runde vorzeitig beendet (zu schwer für den Test?)')
 

@@ -3,6 +3,16 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## 0.7.0 – 12.12.2026
+Mehr Tempo im Wellenmodus (Feedback: „zu langsam, passiert zu wenig“):
+- Neue Ziele, die nicht schießen: **Läufer** (Spinnenroboter quer durchs Bild) und
+  **Pop-up-Ziele** (heller Roboter mit cyan Auge, ca. 1 s sichtbar, Reaktion wird gemessen)
+- Roboter gleiten ab Welle 2 seitlich, ab Welle 3 „spähen“ manche nur mit dem Kopf über die Kiste
+- Entkommene Gegner brechen die Combo (Aussitzen in Deckung lohnt sich nicht mehr)
+- Kürzere Wellenpausen (1,6 s), schnellere Spawns, Welle startet nach 0,8 s
+- Gemessen mit Auto-Aim-Bot (60 s): ca. 90 statt 33 Ziele/min
+- Punkte sind nicht mehr direkt mit älteren Highscores vergleichbar
+
 ## 0.6.0 – 12.12.2026
 - Gegnerschüsse sind sichtbare Projektile (0,3 s Flugzeit, ab Welle 9 0,22 s); der Treffer
   zählt erst beim Einschlag → Ausweichen in letzter Sekunde möglich

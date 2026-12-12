@@ -26,7 +26,8 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Zielgefühl: Szene steht beim Zielen still, Optionen „Rohe Mausdaten“/„Leistungsmodus“, FPS-Anzeige (F)
 - **Statistik-Bildschirm** (Menü → Statistik): Kacheln, SVG-Verlaufsdiagramm mit gleitendem Ø (5), Tabelle
 - Faires Ausweichen: sichtbare Projektile, frühe Warnung, Lade-Ton, „AUSGEWICHEN!“
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.6.0**, Details in `CHANGELOG.md`)
+- Mehr Tempo (v0.7): Kanonenfutter (Läufer, Pop-up-Ziele), bewegte/spähende Roboter, Combo-Bruch bei Entkommen
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.7.0**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -93,6 +94,14 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
   Kopftreffer = doppelter Schaden. Ab Welle 4 gepanzerte Roboter (2 HP).
 - **Drohnen:** fliegen zu zufälligen Wegpunkten, laden auf (Licht blinkt rot), feuern max. 3×.
   Ab Welle 6 teils 2 HP.
+- **Kanonenfutter** (schießt nicht, eigener Timer `fodderT`, zählt nicht zu `hostiles()`):
+  - **Läufer** (`type:'runner'`): rennt von x=±10,5 quer, 80 Pkt, Visier = Kopf 120 Pkt
+  - **Pop-up** (`robot` mit `passive:true`): hell (`M.popup`), cyan Auge, steht `D.popupWindow()`,
+    Reaktionszeit wird gemessen, verschwindet folgenlos (`e.quiet`)
+- **Bewegte Roboter** (`e.strafe`, ab Welle 2): Sinus-Gleiten ±0,6–1,0 um `baseX`
+- **Späher** (`e.top=-0.55`, ab Welle 3): nur Kopf sichtbar, Projektil kommt vom Kopf
+- **Entkommen** (`escaped()`): Roboter nach 2 Schüssen bzw. abfliegende Drohne → Combo weg, „ENTKOMMEN“
+- „Vor dem Schuss erledigt“ bezieht sich auf schießende Gegner (`stats.tkills`)
 - **Grüne Drohnen** (ab Welle 2): nicht schießen → kostet ein Leben und 250 Punkte.
 - **Goldene Kristalle:** schnell, +300 Punkte und +1 Leben.
 - **Gegnerschuss:** sichtbares Projektil (`fireBullet`, fx-Typ `'b'`), fliegt `D.bulletT()` auf die
@@ -118,10 +127,15 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
 | Aufladezeit bis Schuss | `max(0.45, 1.6 - (wave-1)*0.13)` s (Drohnen ×1,15) |
 | Projektil-Flugzeit | `max(0.22, 0.3 - (wave-1)*0.01)` s |
 | Wartezeit vor dem Aufladen | `rand(0.35,0.8) * max(0.35, 1-(wave-1)*0.09)` s |
-| Gegner pro Welle | `6 + wave*3` |
-| Max. gleichzeitig | `min(7, ceil(wave*0.75))` |
+| Gegner pro Welle (schießend) | `5 + wave*3` |
+| Max. gleichzeitig (schießend) | `min(7, 1 + ceil((wave-1)*0.75))` |
+| Kanonenfutter: Intervall / max. gleichzeitig | `rand(0.9,1.6)*max(0.45, 1-(wave-1)*0.07)` s / `3 + floor(wave/2)` |
+| Pop-up Standzeit | `rand(0.8,1.1)*max(0.6, 1-(wave-1)*0.04)` s |
+| Läufer-Tempo | `6 + wave*0.35` |
+| Gleit-Anteil / Späher-Anteil | ab W2 `min(0.6, 0.2+wave*0.08)` / ab W3 `min(0.3, (wave-2)*0.08)` |
+| Wellenpause / Start der Welle | 1,6 s / erster Spawn nach 0,8 s |
 | Max. gleichzeitig aufladend | Welle 1–2: 1, 3–5: 2, danach unbegrenzt |
-| Spawn-Intervall | `max(0.3, 1.7 - (wave-1)*0.15)` s |
+| Spawn-Intervall | `max(0.3, 1.2 - (wave-1)*0.1)` s |
 | Drohnen-Anteil | `min(0.5, 0.15 + wave*0.05)` |
 | Drohnen-Tempo | `2.2 + wave*0.45` |
 | Panzer-Anteil | ab Welle 4: `min(0.4, (wave-3)*0.1)` |
@@ -129,13 +143,21 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
 ## Bekannte Punkte / offen
 - Schwierigkeit und Empfindlichkeit mit echter Maus abstimmen (Welle 1 entschärft:
   ohne Gegenwehr jetzt 1 statt 2 Leben in 6 s verloren).
-- Dauer-Deckung ist ohne Nachteil: Roboter verschwinden nach 2 Schüssen, Wellen lassen sich „aussitzen“
-  → ggf. Strafe für entkommene Gegner oder Zeitlimit pro Welle.
 - Bewertungsstufen (`ratingFor`) gelten für beide Modi; für den Reaktionstest evtl. eigene Stufen.
 - Waffenmodell ist sehr simpel (Boxen), Gegner ebenfalls Low-Poly.
 - Robotermodell skaliert per `RS=1.25`, Versteck-Tiefe `HID=2.8`.
 
-## Ideen für nächste Schritte
+## Roadmap (mit Feedback von Raphael, 12.12.2026)
+- **v0.8 Upgrades + Meta-Fortschritt:** nach jeder Welle 1 aus 3 Run-Modifikatoren (Roguelite-light).
+  Dazu eine Währung (z. B. Kristalle/Chips), die man im Run sammelt und dauerhaft gegen Buffs tauscht:
+  Start bewusst schwer, Motivation durch Freischalten. Designregel: Upgrades verstärken Treffsicherheit
+  und Tempo, ersetzen das Zielen nicht (kein Auto-Aim, keine Riesen-AoE). Reaktionstest bleibt ohne Buffs.
+- **v0.9 Stationen:** Kamerafahrt zwischen Wellen zu neuen, zufälligen Abschnitten; Deckungswechsel mit A/D.
+  Kein freies WASD-Movement (würde Lightgun-Zielprinzip und Messbarkeit aufgeben).
+- **Rangliste Reaktionstest:** lokal einfach; online z. B. Supabase (fälschbar, Hardware-Unterschiede).
+- Messwerkzeug: Auto-Aim-Bot-Vergleich (Ziele/min, Kills, Welle) zwischen Versionen hat sich bewährt.
+
+## Ideen für später
 1. Empfindlichkeit eher als „Pixel pro cm Mausweg“ statt cm/360° (Lightgun-Cursor, keine Kameradrehung)
 2. Bossgegner alle 5 Wellen, mehr Gegnertypen (z. B. Schild-Roboter, Kamikaze-Drohnen)
 3. Bessere Modelle/Effekte, Treffer-Feedback, Musik

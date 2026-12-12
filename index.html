@@ -151,6 +151,8 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
       <div><b>Kopftreffer</b> zählen doppelt, schnelle Kills geben Bonus</div>
       <div class="x"><b>Grüne Drohnen</b> nicht abschießen (kostet ein Leben)</div>
       <div class="w"><b>Goldene Kristalle</b> = Bonuspunkte und ein Extraleben</div>
+      <div><b>Cyan Augen &amp; Läufer</b> schießen nicht: schnelle Punkte, aber schnell weg</div>
+      <div class="d"><b>Entkommene Gegner</b> brechen deine Combo</div>
     </div>
     <div class="sens"><label for="sens">Maus-Empfindlichkeit</label><input id="sens" type="range" min="0.3" max="3" step="0.05" value="1"><span id="sensV">1.00</span></div>
     <div class="opts">
@@ -216,7 +218,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
 <script>
 {
 // Version: bei jeder Änderung am Spiel erhöhen (einzige Quelle, auch für den Update-Check)
-const VERSION='0.6.0',VERSION_DATE='12.12.2026';
+const VERSION='0.7.0',VERSION_DATE='12.12.2026';
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -346,21 +348,28 @@ const RT_DUR=60,RT_LIFE=1.5;          // Reaktionstest: Dauer, Standzeit eines Z
 let mode='waves',rtLeft=0,rtNext=0;    // mode: 'waves' | 'reaction'
 let state='menu',wave=1,score=0,lives=MAX_LIVES,ammo=MAX_AMMO,combo=0,maxCombo=0;
 let duckHeld=false,duckT=0,reloadT=0,invuln=0,shake=0,recoil=0,gunKick=0,gameTime=0,clock=0;
-let waveState='active',toSpawn=0,spawnT=0,breakT=0,friendlyT=8,goldT=12,waveDamage=0;
+let waveState='active',toSpawn=0,spawnT=0,fodderT=0,breakT=0,friendlyT=8,goldT=12,waveDamage=0;
 let cx=innerWidth/2,cy=innerHeight/2,sens=1;
 let enemies=[];const fx=[];
 let stats;
-const resetStats=()=>stats={shots:0,hits:0,kills:0,heads:0,reactions:[],preempt:0,robots:0,friendly:0,gold:0,damage:0,escaped:0,missed:0,dodged:0};
+const resetStats=()=>stats={shots:0,hits:0,kills:0,heads:0,reactions:[],preempt:0,robots:0,friendly:0,gold:0,damage:0,escaped:0,missed:0,dodged:0,spawned:0,tkills:0};
 
 const D={
   // Reaktionsfenster = Aufladezeit + Flugzeit des Projektils, minimal 0,45 + 0,22 s
   tele:()=>Math.max(0.45,1.6-(wave-1)*0.13),
   bulletT:()=>Math.max(0.22,0.3-(wave-1)*0.01),
   aim:()=>rand(0.35,0.8)*Math.max(0.35,1-(wave-1)*0.09),
-  maxActive:()=>Math.min(7,Math.ceil(wave*0.75)),
+  maxActive:()=>Math.min(7,1+Math.ceil((wave-1)*0.75)),   // schießende Gegner; Tempo kommt vom Kanonenfutter
+  // Kanonenfutter (Läufer, Pop-up-Ziele): schießt nicht, sorgt für Tempo
+  fodderInterval:()=>rand(0.9,1.6)*Math.max(0.45,1-(wave-1)*0.07),
+  maxFodder:()=>3+Math.floor(wave/2),
+  popupWindow:()=>rand(0.8,1.1)*Math.max(0.6,1-(wave-1)*0.04),
+  runnerSpeed:()=>6+wave*0.35,
+  strafeChance:()=>wave>=2?Math.min(0.6,0.2+wave*0.08):0,
+  peekChance:()=>wave>=3?Math.min(0.3,(wave-2)*0.08):0,
   maxCharge:()=>wave<=2?1:wave<=5?2:9,
-  interval:()=>Math.max(0.3,1.7-(wave-1)*0.15),
-  count:()=>6+wave*3,
+  interval:()=>Math.max(0.3,1.2-(wave-1)*0.1),
+  count:()=>5+wave*3,
   droneChance:()=>Math.min(0.5,0.15+wave*0.05),
   droneSpeed:()=>2.2+wave*0.45,
   armorChance:()=>wave>=4?Math.min(0.4,(wave-3)*0.1):0
@@ -376,10 +385,13 @@ const G={
   rotor:new THREE.CylinderGeometry(0.28,0.28,0.02,14),dLight:new THREE.SphereGeometry(0.13,10,10),
   gold:new THREE.OctahedronGeometry(0.42),part:new THREE.BoxGeometry(0.12,0.12,0.12),
   tracer:new THREE.CylinderGeometry(0.03,0.03,1,6),
+  rBody:new THREE.BoxGeometry(0.9,0.35,0.6),rVisor:new THREE.BoxGeometry(0.6,0.12,0.05),
+  rLeg:new THREE.CylinderGeometry(0.05,0.03,0.42,6),
   bullet:new THREE.SphereGeometry(0.13,12,10),trail:new THREE.CylinderGeometry(0.02,0.07,1,8)
 };
 const M={
   robot:new THREE.MeshStandardMaterial({color:0x8a94a8,metalness:0.5,roughness:0.45}),
+  popup:new THREE.MeshStandardMaterial({color:0xcfe9ff,metalness:0.3,roughness:0.4,emissive:0x1a6a88}),
   dark:new THREE.MeshStandardMaterial({color:0x3a4252,metalness:0.6,roughness:0.5}),
   armor:new THREE.MeshStandardMaterial({color:0xc9a227,metalness:0.75,roughness:0.3}),
   cyan:new THREE.MeshBasicMaterial({color:0x35e0ff}),
@@ -399,29 +411,51 @@ function tag(e,meshes,heads){
   for(const m of meshes)m.userData={e,part:heads.includes(m)?'head':'body'};
 }
 
-function spawnRobot(){
+// opt.passive: Pop-up-Ziel (schießt nicht, cyan Auge, kurz sichtbar)
+function spawnRobot(opt={}){
   const free=crates.filter(c=>!c.busy);
-  if(!free.length)return spawnDrone();
+  if(!free.length)return opt.passive?null:spawnDrone();
   const c=free[Math.floor(Math.random()*free.length)];c.busy=true;
-  const armored=Math.random()<D.armorChance();
+  const passive=!!opt.passive,waves=mode==='waves';
+  const armored=!passive&&Math.random()<D.armorChance();
+  const peek=waves&&!passive&&Math.random()<D.peekChance();      // nur Kopf über der Kiste
+  const strafe=waves&&Math.random()<D.strafeChance();           // gleitet seitlich
   const g=new THREE.Group();
-  const body=new THREE.Mesh(G.body,armored?M.armor:M.robot);body.position.y=1.05;
+  const body=new THREE.Mesh(G.body,armored?M.armor:passive?M.popup:M.robot);body.position.y=1.05;
   const chest=new THREE.Mesh(G.chest,M.cyan);chest.position.set(0,1.15,0.31);
   const head=new THREE.Mesh(G.head,armored?M.armor:M.dark);head.position.y=1.78;
-  const eyeMat=new THREE.MeshBasicMaterial({color:0xff2a3a});
+  const eyeMat=new THREE.MeshBasicMaterial({color:passive?0x35e0ff:0xff2a3a});
   const eye=new THREE.Mesh(G.eye,eyeMat);eye.position.set(0,1.8,0.26);
   const ant=new THREE.Mesh(G.ant,M.dark);ant.position.set(0.18,2.12,0);
   const armL=new THREE.Mesh(G.arm,M.dark);armL.position.set(-0.6,1.1,0.1);
   const armR=new THREE.Mesh(G.arm,M.dark);armR.position.set(0.6,1.1,0.15);
   const orbMat=new THREE.MeshBasicMaterial({color:0xff3344,transparent:true,opacity:0.95});
-  const orb=new THREE.Mesh(G.orb,orbMat);orb.position.set(0.6,1.1,0.55);orb.scale.setScalar(0.01);
+  const orb=new THREE.Mesh(G.orb,orbMat);orb.scale.setScalar(0.01);
+  if(peek)orb.position.set(0,1.8,0.45);else orb.position.set(0.6,1.1,0.55);   // Späher feuern vom Kopf aus
   g.add(body,chest,head,eye,ant,armL,armR,orb);
-  g.scale.setScalar(RS);g.position.set(c.x+rand(-0.5,0.5),-HID,c.z-1.0);scene.add(g);
+  const baseX=c.x+rand(-0.5,0.5);
+  g.scale.setScalar(RS);g.position.set(baseX,-HID,c.z-1.0);scene.add(g);
   // Reaktionstest: fast sofort sichtbar (ab ~30 ms über der Kiste), Messung ab da
   const quick=mode==='reaction';
-  const e={type:'robot',g,head,eyeMat,orb,crate:c,state:'rise',t:0,riseT:quick?0.08:0.2,hp:armored?2:1,armored,shots:0,fired:false,alive:true,charge:0,reactStart:gameTime+(quick?0.03:0.08),wait:0};
+  const e={type:'robot',g,head,eyeMat,orb,crate:c,state:'rise',t:0,riseT:quick?0.08:0.2,hp:armored?2:1,armored,shots:0,fired:false,alive:true,charge:0,reactStart:gameTime+(quick?0.03:0.08),wait:0,
+    passive,top:peek?-0.55:0,baseX,strafe:strafe?{amp:rand(0.6,1.0),sp:rand(1.2,2.2)*(Math.random()<0.5?-1:1),ph:rand(0,6)}:null,life:0};
   tag(e,[body,chest,head,eye,armL,armR],[head,eye]);
-  enemies.push(e);stats.robots++;
+  enemies.push(e);stats.robots++;stats.spawned++;
+  return e;
+}
+// Läufer: kleiner Spinnenroboter, rennt quer durchs Bild, schießt nicht
+function spawnRunner(){
+  const g=new THREE.Group(),dir=Math.random()<0.5?1:-1;
+  const body=new THREE.Mesh(G.rBody,M.robot);body.position.y=0.42;
+  const visor=new THREE.Mesh(G.rVisor,M.cyan);visor.position.set(0,0.47,0.31);
+  const legs=[];
+  for(const[x,z]of[[0.4,0.22],[-0.4,0.22],[0.4,-0.22],[-0.4,-0.22]]){
+    const l=new THREE.Mesh(G.rLeg,M.dark);l.position.set(x,0.2,z);legs.push(l);g.add(l);
+  }
+  g.add(body,visor);g.scale.setScalar(1.15);
+  g.position.set(-dir*10.5,0,rand(-11,-2));g.rotation.y=dir*Math.PI/2;scene.add(g);
+  const e={type:'runner',g,legs,dir,speed:D.runnerSpeed()*rand(0.85,1.15),alive:true,t:0};
+  tag(e,[body,visor,...legs],[visor]);enemies.push(e);stats.spawned++;
 }
 
 function buildDrone(friendly){
@@ -443,7 +477,7 @@ function spawnDrone(){
   const d=buildDrone(false);const s=Math.random()<0.5?-1:1;
   d.g.scale.setScalar(1.3);d.g.position.set(s*rand(12,16),rand(4,6),rand(-20,-14));scene.add(d.g);
   const e={type:'drone',...d,state:'patrol',t:0,hp:(wave>=6&&Math.random()<0.3)?2:1,shots:0,fired:false,alive:true,vel:V(),wp:droneWp(),cool:rand(1.4,2.8),charge:0};
-  tag(e,d.parts,[d.light]);enemies.push(e);
+  tag(e,d.parts,[d.light]);enemies.push(e);stats.spawned++;
 }
 function spawnFriendly(){
   const d=buildDrone(true);const dir=Math.random()<0.5?1:-1;
@@ -458,7 +492,8 @@ function spawnGold(){
   tag(e,[m],[]);enemies.push(e);
 }
 function removeEnemy(e){e.alive=false;scene.remove(e.g);if(e.crate)e.crate.busy=false;stopTone(e.snd);e.snd=null}
-const hostiles=()=>enemies.filter(e=>e.alive&&(e.type==='robot'||e.type==='drone')).length;
+const hostiles=()=>enemies.filter(e=>e.alive&&((e.type==='robot'&&!e.passive)||e.type==='drone')).length;
+const fodder=()=>enemies.filter(e=>e.alive&&(e.passive||e.type==='runner')).length;
 const charging=()=>enemies.filter(e=>e.alive&&e.state==='charge').length;
 
 // ---------- Effekte ----------
@@ -593,7 +628,8 @@ function hitEnemy(e,part,point){
     if(e.hp>0){sfx.clang();explode(point,0xffd36a,6,0.5);e.armored=false;e.g.children[0].material=M.robot;e.head.material=M.dark;floatText(point,'PANZER!','c')}
     else{
       const rt=Math.max(0,Math.round((gameTime-e.reactStart)*1000));
-      stats.reactions.push(rt);stats.kills++;if(!e.fired)stats.preempt++;
+      stats.reactions.push(rt);stats.kills++;
+      if(!e.passive){stats.tkills++;if(!e.fired)stats.preempt++}
       let base=100,label='';
       if(part==='head'){base+=50;stats.heads++;label='KOPF';sfx.head()}else sfx.hit();
       if(rt<400){base+=100;label=label?label+' · BLITZ':'BLITZ'}else if(rt<700)base+=50;
@@ -605,11 +641,17 @@ function hitEnemy(e,part,point){
     e.hp--;combo++;
     if(e.hp>0){sfx.clang();explode(point,0x9fd8ff,6,0.5);e.vel.add(V(rand(-4,4),rand(1,3),0))}
     else{
-      stats.kills++;if(!e.fired)stats.preempt++;sfx.boom();shake=Math.max(shake,0.12);
+      stats.kills++;stats.tkills++;if(!e.fired)stats.preempt++;sfx.boom();shake=Math.max(shake,0.12);
       const head=part==='head';if(head){stats.heads++;sfx.head()}else sfx.hit();
       explode(e.g.position,0x35e0ff,26,1.1);removeEnemy(e);
       addScore(head?220:150,e.g.position,head?'VOLLTREFFER':'','c');
     }
+  }else if(e.type==='runner'){
+    combo++;stats.kills++;
+    const head=part==='head';if(head){stats.heads++;sfx.head()}else sfx.hit();
+    sfx.boom();const pos=e.g.position.clone();pos.y+=0.5;
+    explode(pos,0x35e0ff,16,0.8);removeEnemy(e);
+    addScore(head?120:80,pos,head?'VISIER':'','c');
   }
   maxCombo=Math.max(maxCombo,combo);
 }
@@ -629,13 +671,15 @@ function playerHit(force){
 
 // ---------- Gegner-Update ----------
 function updRobot(e,dt){
-  e.t+=dt;const p=e.g.position;
+  e.t+=dt;e.life+=dt;const p=e.g.position;
+  if(e.strafe)p.x=e.baseX+Math.sin(e.life*e.strafe.sp+e.strafe.ph)*e.strafe.amp;
   e.g.lookAt(camera.position.x,p.y,camera.position.z);
   if(e.state==='rise'){
-    const k=Math.min(1,e.t/e.riseT);p.y=-HID*(1-k)*(1-k);
-    if(k>=1){p.y=0;e.state='aim';e.t=0;e.wait=mode==='reaction'?RT_LIFE:D.aim()}
+    const k=Math.min(1,e.t/e.riseT);p.y=e.top-(HID+e.top)*(1-k)*(1-k);
+    if(k>=1){p.y=e.top;e.state='aim';e.t=0;e.wait=mode==='reaction'?RT_LIFE:e.passive?D.popupWindow():D.aim()}
   }else if(e.state==='aim'){
     if(mode==='reaction'){if(e.t>=e.wait){e.missed=true;e.state='sink';e.t=0}}
+    else if(e.passive){if(e.t>=e.wait){e.state='sink';e.t=0;e.quiet=true}}
     else if(e.t>=e.wait&&charging()<D.maxCharge()){e.state='charge';e.t=0;e.snd=chargeTone(D.tele(),panOf(p))}
   }else if(e.state==='charge'){
     const T=D.tele();e.charge=e.t/T;
@@ -647,8 +691,12 @@ function updRobot(e,dt){
       e.state=e.shots>=2?'sink':'aim';e.t=0;e.wait=0.6;
     }
   }else if(e.state==='sink'){
-    const k=Math.min(1,e.t/0.25);p.y=-HID*k;
-    if(k>=1){if(e.missed){stats.missed++;combo=0;hudAll()}else stats.escaped++;removeEnemy(e)}
+    const k=Math.min(1,e.t/0.25);p.y=e.top-(HID+e.top)*k;
+    if(k>=1){
+      if(e.missed){stats.missed++;combo=0;hudAll()}
+      else if(!e.quiet)escaped(e.head.getWorldPosition(V()));   // Pop-ups dürfen folgenlos verschwinden
+      removeEnemy(e);
+    }
   }
 }
 function updDrone(e,dt){
@@ -675,8 +723,20 @@ function updDrone(e,dt){
     }
   }else if(e.state==='leave'){
     e.lightMat.color.setHex(0x35e0ff);
-    if(p.y>12){stats.escaped++;removeEnemy(e)}
+    if(p.y>12){escaped(null);removeEnemy(e)}
   }
+}
+// Entkommener Gegner bricht die Combo → Aussitzen in Deckung lohnt sich nicht
+function escaped(pos){
+  stats.escaped++;
+  if(combo>0){combo=0;hudAll()}
+  if(pos)floatText(pos,'ENTKOMMEN','r');
+}
+function updRunner(e,dt){
+  e.t+=dt;const p=e.g.position;
+  p.x+=e.dir*e.speed*dt;p.y=Math.abs(Math.sin(e.t*14))*0.12;
+  e.legs.forEach((l,i)=>l.rotation.x=Math.sin(e.t*22+(i%2)*Math.PI)*0.6);
+  if(Math.abs(p.x)>11)removeEnemy(e);
 }
 function updCross(e,dt){
   e.t+=dt;const p=e.g.position;
@@ -688,11 +748,11 @@ function updCross(e,dt){
 
 // ---------- Wellen ----------
 function startWave(n){
-  wave=n;toSpawn=D.count();spawnT=1.4;waveState='active';waveDamage=0;
+  wave=n;toSpawn=D.count();spawnT=0.8;fodderT=0.5;waveState='active';waveDamage=0;
   banner('WELLE '+n,n===1?'Viel Erfolg!':'Gegner werden schneller');sfx.wave();hudAll();
 }
 function waveCleared(){
-  waveState='break';breakT=3;
+  waveState='break';breakT=1.6;
   let bonus=200*wave,small='Bonus +'+bonus;
   if(waveDamage===0){bonus*=2;small='PERFEKT – keine Treffer kassiert · +'+bonus}
   score+=bonus;banner('WELLE '+wave+' GESCHAFFT',small);sfx.gold();hudAll();
@@ -721,6 +781,12 @@ function update(dt){
         toSpawn--;spawnT=D.interval()*rand(0.7,1.3);
       }
     }else if(hostiles()===0)waveCleared();
+    // Kanonenfutter läuft parallel, solange die Welle aktiv ist
+    fodderT-=dt;
+    if(waveState==='active'&&fodderT<=0){
+      if(fodder()<D.maxFodder())(Math.random()<0.5?spawnRunner:()=>spawnRobot({passive:true}))();
+      fodderT=D.fodderInterval();
+    }
     friendlyT-=dt;if(friendlyT<=0){if(wave>=2)spawnFriendly();friendlyT=rand(7,13)}
     goldT-=dt;if(goldT<=0){spawnGold();goldT=rand(10,18)}
   }else if(waves&&waveState==='break'){breakT-=dt;if(breakT<=0)startWave(wave+1)}
@@ -729,6 +795,7 @@ function update(dt){
     if(!e.alive)continue;
     if(e.type==='robot')updRobot(e,dt);
     else if(e.type==='drone')updDrone(e,dt);
+    else if(e.type==='runner')updRunner(e,dt);
     else updCross(e,dt);
     if(e.charge)danger=Math.max(danger,e.charge);
   }
@@ -974,7 +1041,7 @@ function gameOver(){
   clearBullets();$('warn').style.opacity=0;
   const r=stats.reactions,avg=r.length?Math.round(r.reduce((a,b)=>a+b,0)/r.length):0,bestR=r.length?Math.min(...r):0;
   const acc=stats.shots?Math.round(stats.hits/stats.shots*100):0;
-  const pre=stats.kills?Math.round(stats.preempt/stats.kills*100):0;
+  const pre=stats.tkills?Math.round(stats.preempt/stats.tkills*100):0;
   const med=median(r);
   saveHistory({d:Date.now(),m:mode,avg,med,best:bestR,n:r.length,acc,score,wave:mode==='waves'?wave:0});
   $('rating').textContent=ratingFor(avg);
@@ -1123,13 +1190,13 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdat
 
 // Nur für automatisierte Tests (index.html?test): Zustand und Bildschirmposition der Ziele
 if(/[?&]test\b/.test(location.search))window.__ra={
-  info:()=>({state,mode,wave,lives,score,rtLeft,stats,version:VERSION}),
+  info:()=>({state,mode,wave,lives,score,ammo,rtLeft,stats,version:VERSION}),
   checkUpdate,
   bullets:()=>fx.filter(f=>f.k==='b'&&!f.resolved).length,
   charging,
   targets:()=>enemies.filter(e=>e.alive&&e.state!=='rise').map(e=>{
     const v=(e.head||e.g).getWorldPosition(V()).project(camera);
-    return{type:e.type,x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight};
+    return{type:e.type,passive:!!e.passive,charge:e.charge||0,x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight};
   })
 };
 }
