@@ -35,7 +35,7 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Stationen & Ausweichen (v0.10): A/W/D-Positionen, S Deckung, R Nachladen, Kamerafahrt zu zufälligen Stationen
 - Upgrades & Meta (v0.11): Kartenwahl 1 aus 3, Kiste alle 5 Wellen, 23 Karten, Chips, Werkstatt, Start mit 3 Herzen
 - Ausweichen (v0.12): 5 Positionen (A/D), Zielerfassung mit Laser + Reaktionszeit, Feuerabstand, Auto-Nachladen
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.13.0**, Details in `CHANGELOG.md`)
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.14.0**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -340,7 +340,7 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     | Version | Ziel |
     |---|---|
     | v0.13 | (erledigt, v0.13.0) **Testmodus** (`?dev`): unendlich Chips, alles freigeschaltet, Startwelle wählen, unverwundbar, Karten geben, Welle überspringen, Gegner spawnen; eigener Spielstand, nichts wird gewertet |
-    | v0.14 | (umgesetzt, Branch `feature/v0.14`, inkl. Herz-Optionen 1–4) **Sektoren** (10 × 5 Wellen) mit eigener Optik, Schwierigkeit auf 50 Wellen gestreckt, HUD „Sektor 2 · Welle 7“, **Sektoren als Speicherpunkte**: Start ab jedem erreichten Sektor wählbar (Balancing offen: weniger Chips / Ausgleichskarten beim späteren Einstieg) |
+    | v0.14 | (erledigt, v0.14.0, inkl. Herz-Optionen 1–4) **Sektoren** (10 × 5 Wellen) mit eigener Optik, Schwierigkeit auf 50 Wellen gestreckt, HUD „Sektor 2 · Welle 7“, **Sektoren als Speicherpunkte**: Start ab jedem erreichten Sektor wählbar (Balancing offen: weniger Chips / Ausgleichskarten beim späteren Einstieg) |
     | v0.15 | **Boss-System** (Lebensbalken, Phasen, Salven-Angriff) + Boss **Bulwark** (Welle 5) |
     | v0.16 | **Schild-Roboter + Kamikaze-Drohne** |
     | v0.17 | Boss **Hive** (Welle 10), Angriffsart Beschwörung |

@@ -3,7 +3,7 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
-## Unveröffentlicht (Branch `feature/v0.14`)
+## 0.14.0 – 12.12.2026
 Sektoren & Herzen:
 - **10 Sektoren à 5 Wellen** mit eigener Optik (Kanten, Gebäude, Lichter, Himmel/Nebel, Boden):
   Neon-Distrikt, Industriezone, Hafenanlagen, Datenzentrum, Hochbahn, Reaktorkern, Untergrund, Dächer,
