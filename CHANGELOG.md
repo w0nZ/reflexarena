@@ -3,6 +3,18 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## Unveröffentlicht (Branch `feature/v0.10`)
+Stationen & Ausweichen:
+- **Neue Steuerung:** S halten = Deckung, A / W / D = Position links / Mitte / rechts,
+  R = Nachladen (nur noch per R, auch ungedeckt, 0,85 s ohne Schuss). Rechtsklick entfernt,
+  Leertaste bleibt als Alternative für Deckung
+- **Positionswechsel:** Kamera gleitet zur Position und ist dabei automatisch geduckt; Kugeln zielen auf
+  die Position beim Abschuss → wer rechtzeitig wechselt, wird verfehlt („AUSGEWICHEN!“)
+- **Stationen:** nach jeder Welle Kamerafahrt (Überflug, 2,6 s) zu einem neuen, zufälligen Abschnitt mit
+  eigener Kistenanordnung, Säulen, Seitengebäuden und Neonfarbe (5 Themen). Station 1 bleibt klassisch
+  (Reaktionstest unverändert vergleichbar)
+- Nachladen: Ring füllt sich, Waffe kippt weg, Hinweis „R = NACHLADEN“ am Fadenkreuz
+
 ## 0.9.0 – 12.12.2026
 Treffer-Feedback & Übersicht:
 - **Munitionsanzeige:** Ring ums Fadenkreuz (ein Segment pro Schuss, letzte 3 rot, letzter blinkt),

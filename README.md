@@ -31,7 +31,9 @@ gleitendem Durchschnitt und Trend, getrennt nach Modus.
 ## Steuerung
 
 - Maus: zielen · Linksklick: schießen
-- Rechtsklick oder Leertaste halten: Deckung (lädt nach)
+- **S** halten (oder Leertaste): Deckung
+- **A / W / D**: Position links / Mitte / rechts (Wechsel = kurz geduckt, weicht Kugeln aus)
+- **R**: Nachladen (auch ungedeckt)
 - Esc / P: Pause (Empfindlichkeit, Musik-Lautstärke und Optionen auch dort)
 - M: alles stumm · **N: nur Musik an/aus** · F: FPS-Anzeige
 
@@ -44,6 +46,10 @@ Prozedural erzeugte Synthwave-Musik (WebAudio, keine Audiodateien). Startet nach
 Im Menü ruhig (Pad + Arpeggio, 100 BPM), im Spiel mit Bass und Drums; das Tempo steigt pro Welle
 (110 BPM + 3 pro Welle, max. 150), ab Welle 3 kommen offene Hi-Hats, ab Welle 5 ein zweites Lead dazu.
 Lautstärke im Menü oder in der Pause einstellbar.
+
+## Stationen
+
+Nach jeder Welle fährt die Kamera zum nächsten, zufällig erzeugten Abschnitt mit neuer Deckung und Neonfarbe.
 
 ## Treffer-Feedback
 

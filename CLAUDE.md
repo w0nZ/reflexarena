@@ -69,7 +69,8 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Update-Check: nur über http(s). Lädt `index.html?nocache=…` mit `cache:'no-store'`, liest `VERSION` per Regex.
   Neue Version → im Menü `location.replace(...?v=<neu>)`, in Pause/Ergebnis Hinweis `#upd`, im Spiel nichts.
   Prüft 3 s nach Start, jede Minute und bei Tab-Rückkehr.
-- Test-Hook: `index.html?test` setzt `window.__ra` (`info()`, `targets()` mit Bildschirmkoordinaten)
+- Test-Hook: `index.html?test` setzt `window.__ra` (`info()`, `targets()` mit Bildschirmkoordinaten,
+  `station()`, `skipWave()`, `ammoUI()`, `music()`, `onKill()` u. a.)
 
 ### Code-Aufbau in `index.html` (Abschnitte im Script)
 Renderer/Szene → Audio (`sfx`) → Musik (`music`) → Zustand + Schwierigkeit (`D`) → Gegner (spawn/build) →
@@ -112,8 +113,9 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
   Auswertung: Ø, Median, Beste, σ, Treffer, Verpasst, Trefferquote; Rekord ab 10 Treffern.
 
 ## Gameplay (Wellen)
-- **Steuerung:** Maus zielen, Linksklick schießen, Rechtsklick/Leertaste halten = Deckung
-  (lädt nach 0,28 s auf 8 Schuss nach), Esc/P Pause, M alles stumm, N Musik, F FPS-Anzeige
+- **Steuerung (v0.10):** Maus zielen, Linksklick schießen, **S** halten (oder Leertaste) = Deckung,
+  **A/W/D** = Position links/Mitte/rechts, **R** = Nachladen (nur per R, auch ungedeckt, `RELOAD_T` 0,85 s,
+  währenddessen kein Schuss), Esc/P Pause, M alles stumm, N Musik, F FPS-Anzeige. Kein Rechtsklick mehr.
 - **Leben:** 5. Treffer machen 0,8 s unverwundbar.
 - **Roboter:** tauchen hinter 9 Kisten auf, warten kurz, laden einen roten Schuss auf
   (Auge blinkt, Kugel wächst), feuern max. 2× und verschwinden dann.
@@ -133,6 +135,15 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
 - **Munitionsanzeige** (v0.9): `updAmmoUI()` (aus `hudAll`), `LOW_AMMO`=3. Ring = SVG `#ammoRing` in `#cross`,
   wird für `MAX_AMMO` Segmente gebaut (variabel für Upgrades). Waffen-Display = Canvas-Textur `drawGunDisplay`
   (nur bei Änderung neu), Leuchtstreifen `gunStripMat`. `sfx.lowAmmo` bei den letzten 3 Schüssen.
+- **Positionen** (`lane` 0/1/2, `LANES` = −2,4/0/+2,4): Kamera gleitet mit 10 u/s (`camX`), während der Bewegung
+  automatisch geduckt. Kugeln merken sich `aimX`; Ausweichen, wenn geduckt **oder** |camX − aimX| > 0,9.
+- **Stationen** (`buildStation(idx)`, `STATION_LEN` 40 auf −z, `SZ` = Ursprung der aktuellen Station): Station 0 =
+  klassische Kisten (`CLASSIC`), sonst `randomLayout()` (8–10 Kisten), Säulen am Rand (Deckung), Seitengebäude,
+  breite Barriere (9) für drei Positionen, Farbschema aus `THEMES` (5). Wellenablauf:
+  `active → break (1,2 s) → travel (TRAVEL_T 2,6 s, Überflug mit Bogen) → arrive (0,35 s) → nächste Welle`.
+  Beim Fahrtbeginn verschwinden Reste der Welle, die alte Station wird nach Ankunft entfernt und
+  `disposeGroup` gibt Geometrien/Materialien frei. Boden, Raster (2er-Schritte), Skyline und Lichter folgen `camZ`.
+  Alle Spawn-Positionen sind relativ zu `SZ`. Reaktionstest bleibt auf Station 0, Positionswechsel gesperrt.
 - **Kanonenfutter** (schießt nicht, eigener Timer `fodderT`, zählt nicht zu `hostiles()`):
   - **Läufer** (`type:'runner'`): rennt von x=±10,5 quer, 80 Pkt, Visier = Kopf 120 Pkt
   - **Pop-up** (`robot` mit `passive:true`): hell (`M.popup`), cyan Auge, steht `D.popupWindow()`,
@@ -209,7 +220,8 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
        Bonus +10 % Punkte pro Serienstufe (max. +50 %), getrennt von der normalen Combo.
     5. Statistik: Krit-Quote und längste Krit-Serie in Auswertung und Verlauf. Im Reaktionstest gibt es
        Sound/Anzeige, aber keinen Punkte-Einfluss.
-- **v0.10 Stationen & Ausweichen:** Kamerafahrt zwischen Wellen zu neuen, zufälligen Abschnitten; Deckungswechsel mit A/D.
+- **v0.10 Stationen & Ausweichen** — umgesetzt auf Branch `feature/v0.10`, wartet auf Test.
+  Ursprüngliche Notiz: Kamerafahrt zwischen Wellen zu neuen, zufälligen Abschnitten; Deckungswechsel mit A/D.
   Kein freies WASD-Movement (würde Lightgun-Zielprinzip und Messbarkeit aufgeben).
   Steuerung (Vorgabe Fabian, 12.12.2026, präzisiert):
   - **S** = in Deckung gehen (halten).
