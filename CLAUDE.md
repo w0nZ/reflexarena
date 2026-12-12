@@ -315,6 +315,9 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     zählen. Abstimmung per Auto-Aim-Bot-Vergleich.
 - **v0.12 Ausweichen überarbeitet** — erledigt (v0.12.0).
 - **Geplante Reihenfolge ab v0.13** (Vorschlag, Stand 12.12.2026):
+  - **Zielumfang (Fabian, 12.12.2026):** fürs Erste **50 Level/Wellen**, **Final Boss in Welle 50**.
+    Schwierigkeitskurve (Objekt `D`) muss dafür auf 50 Wellen gestreckt werden (heute erreichen einige Werte
+    ihr Minimum schon um Welle 10).
   - **v0.13 Bossgegner + neue Gegnertypen:** Boss alle 5 Wellen (Kiste als Belohnung), z. B. Schild-Roboter,
     Kamikaze-Drohnen. Liefert Gründe für verschiedene Waffen.
   - **v0.14 Waffen** (Wunsch Fabian): **Schrotflinte** (Streuschuss), **Gewehr** (weniger Schuss, mehr Durchschlag/
@@ -342,6 +345,11 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     kostenlos). Hinweise: Ergebnisse kommen vom Browser → fälschbar (Plausibilitätsprüfungen), Hardware
     (Maus, Hz, Latenz) verzerrt Reaktionszeit-Vergleiche, Upgrades/Werkstatt verzerren Punkte → evtl. getrennte
     Wertung oder Saison-Resets.
+- **Idee: Jahreszeiten & Events** (Fabian, 12.12.2026): wechselnde Layouts/Optik je Jahreszeit (Winter,
+  Frühling, Sommer, Herbst) automatisch nach Datum, plus Sonder-Events (z. B. Halloween, Weihnachten, Silvester,
+  Ostern). Umsetzung als Theme-Konfiguration (Farbpalette, Nebel/Himmel, Partikel wie Schnee/Blätter/Blüten,
+  Gegner-Skins, ggf. Musik-Variante, Event-Kisten/-Karten); passt zum bestehenden `THEMES`-System der Stationen.
+  Option in den Einstellungen, um ein Theme manuell zu wählen.
 - Messwerkzeug: Auto-Aim-Bot-Vergleich (Ziele/min, Kills, Welle) zwischen Versionen hat sich bewährt.
 
 ## Ideen für später
