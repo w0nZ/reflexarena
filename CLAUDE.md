@@ -31,7 +31,8 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Mehr Tempo (v0.7): Kanonenfutter (Läufer, Pop-up-Ziele), bewegte/spähende Roboter, Combo-Bruch bei Entkommen
 - Prozedurale Synthwave-Musik (v0.8), Taste N, Musik-Regler
 - Treffer-Feedback (v0.9): Munitionsring/Waffen-Display, kritische Treffer, Krit-Serien, Mehrfach-Kills
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.9.0**, Details in `CHANGELOG.md`)
+- Stationen & Ausweichen (v0.10): A/W/D-Positionen, S Deckung, R Nachladen, Kamerafahrt zu zufälligen Stationen
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.10.0**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -220,7 +221,7 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
        Bonus +10 % Punkte pro Serienstufe (max. +50 %), getrennt von der normalen Combo.
     5. Statistik: Krit-Quote und längste Krit-Serie in Auswertung und Verlauf. Im Reaktionstest gibt es
        Sound/Anzeige, aber keinen Punkte-Einfluss.
-- **v0.10 Stationen & Ausweichen** — umgesetzt auf Branch `feature/v0.10`, wartet auf Test.
+- **v0.10 Stationen & Ausweichen** — erledigt (v0.10.0).
   Ursprüngliche Notiz: Kamerafahrt zwischen Wellen zu neuen, zufälligen Abschnitten; Deckungswechsel mit A/D.
   Kein freies WASD-Movement (würde Lightgun-Zielprinzip und Messbarkeit aufgeben).
   Steuerung (Vorgabe Fabian, 12.12.2026, präzisiert):
@@ -278,6 +279,8 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     Herzen über Werkstatt zurückkaufen.
   - **Balancing:** Die meisten Gegner haben 1 HP → ab Welle 6 mehr HP oder Schilde, damit Schadens-Upgrades
     zählen. Abstimmung per Auto-Aim-Bot-Vergleich.
+- **Notiz für später (Fabian, 12.12.2026):** Rechte Maustaste (seit v0.10 frei) für einen **Spezialangriff**;
+  **Mausrad oder Q** für **Waffenwechsel**. Passt ggf. zu den Upgrades (v0.11) oder als eigene Version danach.
 - **Rangliste Reaktionstest:** lokal einfach; online z. B. Supabase (fälschbar, Hardware-Unterschiede).
 - Messwerkzeug: Auto-Aim-Bot-Vergleich (Ziele/min, Kills, Welle) zwischen Versionen hat sich bewährt.
 

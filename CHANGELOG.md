@@ -3,7 +3,7 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
-## Unveröffentlicht (Branch `feature/v0.10`)
+## 0.10.0 – 12.12.2026
 Stationen & Ausweichen:
 - **Neue Steuerung:** S halten = Deckung, A / W / D = Position links / Mitte / rechts,
   R = Nachladen (nur noch per R, auch ungedeckt, 0,85 s ohne Schuss). Rechtsklick entfernt,
