@@ -17,6 +17,12 @@ keine Installation nötig. Three.js liegt in `vendor/`, das Spiel läuft also au
 - **Reaktionstest:** 60 Sekunden, je ein Pop-up-Ziel mit zufälliger Wartezeit, kein Gegenfeuer.
   Auswertung: Ø, Median, beste Zeit, Streuung (σ), Treffer, Verpasst, Trefferquote
 
+## Testmodus
+
+`index.html?dev` (online: https://w0nz.github.io/reflexarena/?dev) startet einen Testmodus mit eigenem Spielstand:
+unendlich Chips, alle Karten frei, Startwelle wählbar, unverwundbar, Karten geben, Gegner spawnen, Welle
+überspringen (Taste K). Nichts davon wird gewertet oder verändert den normalen Fortschritt.
+
 ## Version und Updates
 
 Die Version steht unten im Menü (Änderungen: `CHANGELOG.md`). Gehostet prüft das Spiel jede Minute,

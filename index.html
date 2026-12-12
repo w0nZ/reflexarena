@@ -130,6 +130,15 @@ button.sec{background:transparent;color:var(--cy);border:2px solid var(--cy);box
 .modes p{margin:8px 0 0;font-size:13px;color:#9fb3d9}
 button.alt{background:var(--pk);box-shadow:0 0 26px rgba(255,58,138,.6)}button.alt:hover{background:#ff7ab0}
 #wave.low{color:var(--rd);text-shadow:0 0 12px var(--rd)}
+/* ---- Testmodus ---- */
+.dev{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;margin:14px auto 0;padding:10px 14px;border:2px dashed #ff6a7a;border-radius:12px;background:rgba(60,10,20,.45);font-size:13px;color:#ffd0d6;max-width:640px}
+.dev b{font:400 14px 'Russo One';color:#ff6a7a;letter-spacing:1px}
+.dev input[type=number]{width:64px;font:inherit;padding:4px 6px;border-radius:6px;border:1px solid #ff6a7a;background:#14080c;color:#fff}
+.dev select{font:inherit;padding:5px 6px;border-radius:6px;border:1px solid #ff6a7a;background:#14080c;color:#fff;max-width:200px}
+.dev button.sec{margin:0;padding:5px 12px;font-size:14px;min-height:32px;color:#ff9aa6;border-color:#ff6a7a}
+.dev .hint{flex-basis:100%;text-align:center;opacity:.75;font-size:12px}
+#devBadge{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:20;pointer-events:none;font:400 12px 'Russo One';letter-spacing:1.5px;color:#fff;background:rgba(200,30,60,.85);padding:3px 12px;border-radius:0 0 10px 10px}
+
 /* ---- Upgrades: Kartenwahl ---- */
 #chipsHud{font:400 15px 'Russo One';color:var(--gd);margin-top:4px;text-shadow:0 0 10px rgba(255,201,58,.6)}
 #lives .sh{color:var(--cy);text-shadow:0 0 10px var(--cy);margin-left:6px}
@@ -256,6 +265,12 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
       <label title="Rendert mit niedrigerer Auflösung, für mehr FPS"><input type="checkbox" id="perf" data-opt="perf"> Leistungsmodus</label>
       <span class="hint">F = FPS · M = Ton · N = Musik</span>
     </div>
+    <div id="devPanel" class="dev hidden" style="margin:0 auto 14px">
+      <b>TESTMODUS</b>
+      <label>Startwelle <input id="devWave" type="number" min="1" max="50" value="1"></label>
+      <label><input type="checkbox" id="devGod"> Unverwundbar</label>
+      <span class="hint">Werkstatt: ∞ Chips · Im Spiel: K = Welle überspringen · Pause: Karten geben, Gegner spawnen</span>
+    </div>
     <div class="modes">
       <div><button id="start">WELLEN</button><p>Arcade-Modus mit Deckung, Gegenfeuer und steigendem Tempo</p></div>
       <div><button id="startRT" class="alt">REAKTIONSTEST</button><p>60 Sekunden, nur Pop-up-Ziele, saubere Messung</p></div>
@@ -306,6 +321,17 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
       <span class="hint">F = FPS · M = Ton · N = Musik</span>
     </div>
     <div id="pauseUps" class="pups"></div>
+    <div id="devPause" class="dev hidden">
+      <b>TESTMODUS</b>
+      <select id="devCard"></select><button class="sec" id="devGive">Karte geben</button>
+      <select id="devSpawn">
+        <option value="robot">Roboter</option><option value="armored">Gepanzerter Roboter</option>
+        <option value="popup">Pop-up-Ziel</option><option value="runner">Läufer</option>
+        <option value="drone">Drohne</option><option value="gold">Goldener Kristall</option><option value="friendly">Grüne Drohne</option>
+      </select><button class="sec" id="devSpawnB">Spawnen</button>
+      <button class="sec" id="devSkip">Welle überspringen</button>
+      <label><input type="checkbox" id="devGod2"> Unverwundbar</label>
+    </div>
     <button id="resume">WEITER</button><br>
     <button class="sec" id="quit">Beenden</button>
   </div>
@@ -321,6 +347,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
   </div>
 </div>
 
+<div id="devBadge" class="hidden"></div>
 <div id="upd" class="hidden" role="status"><span id="updT"></span><button id="updB">Jetzt neu laden</button></div>
 <script src="vendor/three.min.js"></script>
 <script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
@@ -328,6 +355,9 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
 {
 // Version: bei jeder Änderung am Spiel erhöhen (einzige Quelle, auch für den Update-Check)
 const VERSION='0.12.1',VERSION_DATE='12.12.2026';
+// Testmodus (index.html?dev): unendlich Chips, alles frei, Startwelle wählbar, eigener Spielstand, nichts wird gewertet
+const DEV=/[?&]dev\b/.test(location.search);
+const META_KEY=DEV?'reflexArenaMetaDev':'reflexArenaMeta';
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -771,7 +801,7 @@ function spawnRobot(opt={}){
   if(!free.length)return opt.passive?null:spawnDrone();
   const c=free[Math.floor(Math.random()*free.length)];c.busy=true;
   const passive=!!opt.passive,waves=mode==='waves';
-  const armored=!passive&&Math.random()<D.armorChance();
+  const armored=!passive&&(opt.armored||Math.random()<D.armorChance());
   const peek=waves&&!passive&&Math.random()<D.peekChance();      // nur Kopf über der Kiste
   const strafe=waves&&Math.random()<D.strafeChance();           // gleitet seitlich
   // Schwachstelle variiert im Wellenmodus: Auge (Standard), Brustkern oder Energiezelle an der Schulter.
@@ -1095,11 +1125,13 @@ const CRIT_SET=['recycler','ricochet','vampire','chain','timewarp'];
 // ---- Meta (dauerhaft): Chips, Werkstatt-Stufen, freigeschaltete Karten
 let meta={chips:0,earned:0,up:{heart:0,mag:0,reroll:0,luck:0,start:0},unlocked:START_UNLOCKED.slice()};
 try{
-  const m=JSON.parse(localStorage.getItem('reflexArenaMeta')||'null');
+  const m=JSON.parse(localStorage.getItem(META_KEY)||'null');
   if(m){meta.chips=m.chips|0;meta.earned=m.earned|0;Object.assign(meta.up,m.up||{});
     if(Array.isArray(m.unlocked))meta.unlocked=[...new Set([...START_UNLOCKED,...m.unlocked.filter(id=>CARD[id])])]}
 }catch(e){}
-const saveMeta=()=>{try{localStorage.setItem('reflexArenaMeta',JSON.stringify(meta))}catch(e){}};
+if(DEV)meta.unlocked=CARDS.map(c=>c.id);   // Testmodus: alle Karten frei
+const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(meta))}catch(e){}};
+const canPay=c=>DEV||meta.chips>=c,pay=c=>{if(!DEV)meta.chips-=c};
 
 // ---- Run-Zustand
 let ups={},upOrder=[],rerolls=0,shield=0,vampN=0,shotN=0,slowT=0,slowF=1,lastSteadyT=-99,duckPressT=-9;
@@ -1307,7 +1339,7 @@ function renderUpbar(){
 function openShop(){$('menu').classList.add('hidden');$('shop').classList.remove('hidden');document.body.classList.add('stats-open');renderShop()}
 function closeShop(){$('shop').classList.add('hidden');$('menu').classList.remove('hidden');document.body.classList.remove('stats-open');applyUpdate()}
 function renderShop(){
-  $('shopChips').textContent='◆ '+meta.chips+' Chips';
+  $('shopChips').textContent=DEV?'◆ ∞ Chips (Testmodus)':'◆ '+meta.chips+' Chips';
   const g=$('shopGrid');g.innerHTML='';
   for(const s of SHOP){
     const lv=meta.up[s.id]||0,max=s.costs.length,cost=s.costs[lv];
@@ -1317,7 +1349,7 @@ function renderShop(){
     const pips=document.createElement('div');pips.className='pips';for(let i=0;i<max;i++){const x=document.createElement('i');if(i<lv)x.className='on';pips.append(x)}
     const btn=document.createElement('button');btn.className='buy';
     if(lv>=max){btn.textContent='Maximal';btn.disabled=true}
-    else{btn.textContent=cost+' ◆';btn.disabled=meta.chips<cost;btn.onclick=()=>{if(meta.chips<cost)return;meta.chips-=cost;meta.up[s.id]=lv+1;saveMeta();sfx.choose();renderShop()}}
+    else{btn.textContent=cost+' ◆';btn.disabled=!canPay(cost);btn.onclick=()=>{if(!canPay(cost))return;pay(cost);meta.up[s.id]=lv+1;saveMeta();sfx.choose();renderShop()}}
     d.append(h,p,pips,btn);g.append(d);
   }
   const cg=$('cardGrid');cg.innerHTML='';
@@ -1330,8 +1362,8 @@ function renderShop(){
     const r=document.createElement('span');r.textContent=(c.cursed?'Verflucht · ':'')+RARITY[c.r].n;
     d.append(ic,n,r);
     if(un){const ds=document.createElement('p');ds.textContent=c.d(1);d.append(ds)}
-    else{const cost=UNLOCK_COST[c.r],btn=document.createElement('button');btn.className='buy';btn.textContent='Freischalten '+cost+' ◆';btn.disabled=meta.chips<cost;
-      btn.onclick=()=>{if(meta.chips<cost)return;meta.chips-=cost;meta.unlocked.push(c.id);saveMeta();sfx.legend();renderShop()};d.append(btn)}
+    else{const cost=UNLOCK_COST[c.r],btn=document.createElement('button');btn.className='buy';btn.textContent='Freischalten '+cost+' ◆';btn.disabled=!canPay(cost);
+      btn.onclick=()=>{if(!canPay(cost))return;pay(cost);meta.unlocked.push(c.id);saveMeta();sfx.legend();renderShop()};d.append(btn)}
     cg.append(d);
   }
 }
@@ -1503,6 +1535,7 @@ function enemyFire(from,shooter){
 }
 const panOf=pos=>pos.clone().project(camera).x;
 function playerHit(force){
+  if(DEV&&devGod)return;                       // Testmodus: unverwundbar
   if(state!=='play')return;
   if(invuln>0&&!force)return;
   if(!force&&shield>0){shield--;invuln=0.5;sfx.clang();floatText(V(camX,BASE_Y,camZ-2.5),'BLOCKED','c');hudAll();return}
@@ -1777,6 +1810,7 @@ function bestText(){
 $('best').textContent=bestText();
 // Verlauf aller Runden, Grundlage für die spätere Fortschrittsanzeige
 function saveHistory(entry){
+  if(DEV)return;                               // Testmodus wird nicht gewertet
   try{
     const h=JSON.parse(localStorage.getItem('reflexArenaHistory')||'[]');
     h.push(entry);localStorage.setItem('reflexArenaHistory',JSON.stringify(h.slice(-300)));
@@ -1942,7 +1976,12 @@ function startGame(m){
   if(mode==='reaction'){
     wave=1;rtLeft=RT_DUR;rtNext=2.2;$('wave').textContent=fmtTime(RT_DUR);
     banner('REAKTIONSTEST','60 Sekunden · Ziele so schnell wie möglich treffen');sfx.wave();
-  }else{startWave(1);if(startCard)banner('WELLE 1','Startkarte: '+startCard.ic+' '+startCard.name)}
+  }else{
+    // Testmodus: Start in beliebiger Welle, passende Station wird gebaut
+    const n=DEV?clamp(parseInt($('devWave').value)||1,1,50):1;
+    if(n>1){scene.remove(station.group);disposeGroup(station.group);useStation(buildStation(n-1));camZ=SZ+CAM_Z}
+    startWave(n);if(startCard)banner('WELLE '+n,'Startkarte: '+startCard.ic+' '+startCard.name);
+  }
   hudAll();lock();
 }
 // Pause: Musik läuft leise/gefiltert weiter, Lade-Töne werden angehalten und später fortgesetzt
@@ -1960,10 +1999,10 @@ function gameOver(){
   const med=median(r);
   const critQ=stats.chits?Math.round(stats.crits/stats.chits*100):0;
   saveHistory({d:Date.now(),m:mode,avg,med,best:bestR,n:r.length,acc,score,wave:mode==='waves'?wave:0,crit:critQ,cs:stats.maxCrit,chips:chipsRun,ups:upOrder.length});
-  $('rating').textContent=ratingFor(avg);
+  $('rating').textContent=DEV?'Testmodus – nicht gewertet':ratingFor(avg);
   let cells;
   if(mode==='reaction'){
-    const rec=avg&&r.length>=10&&(!best.rtTest||avg<best.rtTest);
+    const rec=!DEV&&avg&&r.length>=10&&(!best.rtTest||avg<best.rtTest);
     if(rec)best.rtTest=avg;
     try{localStorage.setItem('reflexArenaBest',JSON.stringify(best))}catch(e){}
     $('overT').innerHTML='ZEIT <span>UM</span>';
@@ -1983,9 +2022,9 @@ function gameOver(){
     return showOver(cells);
   }
   $('overT').innerHTML='GAME <span>OVER</span>';
-  const newHS=score>best.score;
+  const newHS=!DEV&&score>best.score;
   if(newHS)best.score=score;
-  if(avg&&r.length>=5&&(!best.rt||avg<best.rt))best.rt=avg;
+  if(!DEV&&avg&&r.length>=5&&(!best.rt||avg<best.rt))best.rt=avg;
   try{localStorage.setItem('reflexArenaBest',JSON.stringify(best))}catch(e){}
   cells=[
     ['Punkte'+(newHS?' (neuer Rekord!)':''),score.toLocaleString('de-DE'),true],
@@ -2121,10 +2160,30 @@ addEventListener('resize',()=>{
 });
 resetStats();hudAll();
 
+// ---------- Testmodus ----------
+let devGod=false;
+function devSkip(){if(state==='play'||state==='pause'){if(mode==='waves'&&waveState==='active'){for(const e of enemies)removeEnemy(e);enemies=[];toSpawn=0}}}
+function updDevBadge(){$('devBadge').textContent='TESTMODUS'+(devGod?' · UNVERWUNDBAR':'')}
+if(DEV){
+  ['devPanel','devPause','devBadge'].forEach(id=>$(id).classList.remove('hidden'));
+  for(const c of CARDS.slice().sort((a,b)=>(a.cursed?4:a.r)-(b.cursed?4:b.r))){const o=document.createElement('option');o.value=c.id;o.textContent=`${c.ic} ${c.name} (${c.cursed?'verflucht':RARITY[c.r].n})`;$('devCard').append(o)}
+  const setGod=v=>{devGod=v;$('devGod').checked=$('devGod2').checked=v;updDevBadge()};
+  $('devGod').addEventListener('change',e=>setGod(e.target.checked));$('devGod2').addEventListener('change',e=>setGod(e.target.checked));
+  $('devGive').addEventListener('click',()=>{if(mode==='waves')applyCard($('devCard').value)});
+  $('devSkip').addEventListener('click',devSkip);
+  $('devSpawnB').addEventListener('click',()=>{
+    if(mode!=='waves'||(state!=='play'&&state!=='pause'))return;
+    const v=$('devSpawn').value;
+    ({robot:()=>spawnRobot(),armored:()=>spawnRobot({armored:true}),popup:()=>spawnRobot({passive:true}),runner:spawnRunner,drone:spawnDrone,gold:spawnGold,friendly:spawnFriendly})[v]();
+  });
+  addEventListener('keydown',e=>{if(e.code==='KeyK'&&state==='play')devSkip()});
+  updDevBadge();
+}
+
 // ---------- Version / Update-Check ----------
 // Gehostet: eigene index.html am Cache vorbei laden und VERSION vergleichen.
 // Neue Version → im Menü sofort neu laden (mit ?v= gegen Cache), sonst Hinweis, nie mitten im Spiel.
-$('ver').textContent=`v${VERSION} · ${VERSION_DATE}`;
+$('ver').textContent=`v${VERSION} · ${VERSION_DATE}`+(DEV?' · TESTMODUS':'');
 let newVersion=null;
 const VER_RE=new RegExp("const VERSION="+"'([0-9][0-9.]*)'");
 async function checkUpdate(){

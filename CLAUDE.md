@@ -124,6 +124,14 @@ Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm
   Werkstatt-Stufen `SHOP`. Chips: Kill 1, Krit-Kill 2, Welle 3+wave, ×Bounty; Gutschrift bei Game Over oder Beenden (`awardChips`).
 - Gemessen (Bot, 3 Herzen, nimmt immer Karte 1): Welle 2–3, 40–66 Chips pro Run. Alles freischalten/kaufen ≈ 2.500 Chips.
 
+### Testmodus (v0.13, `?dev`)
+- `DEV` aus URL, `META_KEY` = `reflexArenaMetaDev` im Testmodus; `canPay/pay` (kostenlos), alle Karten frei.
+- `saveHistory` und Rekorde (`best.*`) werden im Testmodus nicht geschrieben, Auswertung „nicht gewertet“.
+- Menü `#devPanel` (Startwelle → `buildStation(n-1)` + `startWave(n)`, Unverwundbar `devGod` in `playerHit`),
+  Pause `#devPause` (Karte geben, Gegner spawnen über `spawnRobot({armored|passive})`/`spawnRunner`/…,
+  Welle überspringen `devSkip`), Taste K, Badge `#devBadge`.
+- Für neue Gegner/Bosse: Eintrag in `#devSpawn` ergänzen, damit sie gezielt testbar sind.
+
 ### Statistik-Bildschirm
 Tabs Reaktionstest/Wellen (`stMode`), Kennzahl je Modus in `METRIC` (Reaktion: Ø ms, niedriger besser;
 Wellen: Punkte, Achse ab 0). Diagramm handgebaut als SVG (`drawChart`): Punkte = Runden (Cyan),
@@ -321,7 +329,7 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
   - **Aufteilung in kleine, testbare Versionen** (abgenommen von Fabian, 12.12.2026):
     | Version | Ziel |
     |---|---|
-    | v0.13 | **Testmodus** (`?dev`): unendlich Chips, alles freigeschaltet, Startwelle wählen, unverwundbar, Karten geben, Welle überspringen, Gegner spawnen; eigener Spielstand, nichts wird gewertet |
+    | v0.13 | (umgesetzt, Branch `feature/v0.13`) **Testmodus** (`?dev`): unendlich Chips, alles freigeschaltet, Startwelle wählen, unverwundbar, Karten geben, Welle überspringen, Gegner spawnen; eigener Spielstand, nichts wird gewertet |
     | v0.14 | **Sektoren** (10 × 5 Wellen) mit eigener Optik, Schwierigkeit auf 50 Wellen gestreckt, HUD „Sektor 2 · Welle 7“, **Sektoren als Speicherpunkte**: Start ab jedem erreichten Sektor wählbar (Balancing offen: weniger Chips / Ausgleichskarten beim späteren Einstieg) |
     | v0.15 | **Boss-System** (Lebensbalken, Phasen, Salven-Angriff) + Boss **Bulwark** (Welle 5) |
     | v0.16 | **Schild-Roboter + Kamikaze-Drohne** |

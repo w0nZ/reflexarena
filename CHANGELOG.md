@@ -3,6 +3,15 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## Unveröffentlicht (Branch `feature/v0.13`)
+- **Testmodus** über `index.html?dev` (online: `https://w0nz.github.io/reflexarena/?dev`):
+  - Banner „TESTMODUS“, eigener Spielstand (`reflexArenaMetaDev`) – echter Fortschritt, Statistik und
+    Rekorde bleiben unberührt, Runden werden nicht gewertet
+  - Werkstatt mit ∞ Chips, alle Karten freigeschaltet
+  - Menü: **Startwelle 1–50** (passende Station wird gebaut), **Unverwundbar**
+  - Pause: **Karte geben**, **Gegner spawnen** (inkl. gepanzerter Roboter), **Welle überspringen**;
+    im Spiel überspringt **K** die Welle
+
 ## 0.12.1 – 12.12.2026
 - **Weicherer Ausweichschritt:** Ease-in-out über 0,15 s statt konstanter Geschwindigkeit, Kamera taucht
   in der Schrittmitte ca. 12 cm ab, leichte Neigung in Laufrichtung, Waffe zieht nach. Nach ca. 0,07 s ist
