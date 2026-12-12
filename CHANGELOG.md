@@ -3,6 +3,19 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## Unveröffentlicht (Branch `feature/v0.12`)
+Ausweichen überarbeitet (Feedback Fabian):
+- **5 Positionen** (links, Mitte links, Mitte, Mitte rechts, rechts): **A** = einen Schritt nach links,
+  **D** = einen nach rechts, **S** = Deckung. W entfällt (frei für später)
+- **Schnellerer Schritt** (ca. 0,1 s) ohne automatisches Ducken – ausweichen statt abtauchen
+- **Zielerfassung:** Gegner zeigen beim Aufladen einen roten Laser und einen leuchtenden Zielpunkt ca. 2 m vor dir. Nach deinem Schritt
+  brauchen sie eine Reaktionszeit (0,4 s → min. 0,15 s) und schwenken dann begrenzt schnell nach;
+  geschossen wird auf den Laserpunkt. Ist die Ladung fertig, steht das Ziel fest
+- **Mindestabstand 0,45 s** zwischen Gegnerschüssen → keine unausweichlichen Doppeltreffer
+- **Automatisch nachladen**, wenn das Magazin leer ist (R bleibt für taktisches Nachladen)
+- Gemessen (Bot, Welle 4, je 3 Läufe): Schritt bei 50 % Ladung → Gegner treffen 18 % statt 52 %;
+  bei 75 % → 6 % statt 8 %; sehr früher Schritt (30 %) → 39 % statt 30 % (Gegner zielen nach)
+
 ## 0.11.0 – 12.12.2026
 Upgrades & Meta-Fortschritt:
 - **Kartenwahl nach jeder Welle:** 3 Karten fliegen verdeckt herein (Rückseite in Seltenheitsfarbe),

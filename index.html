@@ -241,7 +241,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
     <p class="sub">Arcade-Aim-Trainer für Reaktion und Hand-Auge-Koordination</p>
     <div class="rules">
       <div><b>Maus</b> zielen · <b>Linksklick</b> schießen</div>
-      <div><b>S halten</b> = Deckung · <b>A / W / D</b> = links / Mitte / rechts · <b>R</b> = Nachladen</div>
+      <div><b>A / D</b> = Position wechseln (5 Positionen) · <b>S halten</b> = Deckung · <b>R</b> = Nachladen</div>
       <div class="d"><b>Rotes Aufladen</b> = gleich wird geschossen: schneller sein oder abtauchen</div>
       <div><b>Rote Schwachstellen</b> = kritischer Treffer (doppelter Schaden), Serien geben Bonus</div>
       <div class="x"><b>Grüne Drohnen</b> nicht abschießen (kostet ein Leben)</div>
@@ -297,7 +297,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
 <div id="pause" class="screen hidden">
   <div class="panel">
     <h1>PAUSE</h1>
-    <p class="sub">S Deckung · A/W/D Position · R Nachladen · Esc/P Pause · M Ton · N Musik</p>
+    <p class="sub">A/D Position · S Deckung · R Nachladen · Esc/P Pause · M Ton · N Musik</p>
     <div class="sens"><label for="sens2">Maus-Empfindlichkeit</label><input id="sens2" type="range" min="0.3" max="3" step="0.05" value="1"><span id="sensV2">1.00</span></div>
     <div class="sens"><label for="mus2">Musik-Lautstärke</label><input id="mus2" type="range" min="0" max="1" step="0.05" value="0.6"><span id="musV2">60 %</span></div>
     <div class="opts">
@@ -375,7 +375,7 @@ for(let i=0;i<30;i++){
 // Jede Welle spielt an einer Station. Stationen liegen hintereinander auf der z-Achse (Abstand STATION_LEN);
 // zwischen den Wellen fährt die Kamera zur nächsten. SZ = z-Ursprung der aktuellen Station.
 // Station 0 hat immer die klassische Anordnung (vergleichbare Reaktionstests), alle weiteren sind zufällig.
-const STATION_LEN=40,LANES=[-2.4,0,2.4];
+const STATION_LEN=40,LANES=[-3.2,-1.6,0,1.6,3.2],MID_LANE=2;   // 5 Positionen: links … rechts
 const THEMES=[
   {edge:0xff8a2a,side:[0x1f5fff,0xff3a8a],l1:0x2a7bff,l2:0xff3a8a},
   {edge:0x35e0ff,side:[0x7a2cff,0x35e0ff],l1:0x7a2cff,l2:0x35e0ff},
@@ -410,8 +410,8 @@ function buildStation(idx){
     const h=4+Math.random()*7,b=neonBox(4,h,5,0x0e1628,s<0?th.side[0]:th.side[1]);
     b.position.set(s*(18+Math.random()*3),h/2,z0+4-i*6);g.add(b);
   }
-  // Eigene Deckung: breit genug für drei Positionen (links/Mitte/rechts)
-  const bar=neonBox(9,1.15,0.4,0x262e40,0x35e0ff);bar.position.set(0,0.575,z0+6.7);g.add(bar);cov.push(bar);
+  // Eigene Deckung: breit genug für fünf Positionen
+  const bar=neonBox(11,1.15,0.4,0x262e40,0x35e0ff);bar.position.set(0,0.575,z0+6.7);g.add(bar);cov.push(bar);
   scene.add(g);
   return{idx,z0,group:g,cover:cov,crates:crt,theme:th};
 }
@@ -677,8 +677,8 @@ let maxAmmo=8,maxLives=5;const RS=1.25,HID=2.8;
 const RT_DUR=60,RT_LIFE=1.5;          // Reaktionstest: Dauer, Standzeit eines Ziels (s)
 let mode='waves',rtLeft=0,rtNext=0;    // mode: 'waves' | 'reaction'
 let state='menu',wave=1,score=0,lives=maxLives,ammo=maxAmmo,combo=0,maxCombo=0;
-// lane: 0 links, 1 Mitte, 2 rechts; camX/camZ = aktuelle Kameraposition (gleitet bei Wechsel/Fahrt)
-let lane=1,camX=0,camZ=CAM_Z,travel=null,reloading=0;
+// lane: 0 links … 2 Mitte … 4 rechts; camX/camZ = aktuelle Kameraposition (gleitet bei Wechsel/Fahrt)
+let lane=MID_LANE,camX=0,camZ=CAM_Z,travel=null,reloading=0;
 let reloadDur=0.85;   // Dauer des laufenden Nachladens (Speed Loader verkürzt)
 let duckHeld=false,duckT=0,invuln=0,shake=0,recoil=0,gunKick=0,gameTime=0,clock=0;
 let waveState='active',toSpawn=0,spawnT=0,fodderT=0,breakT=0,friendlyT=8,goldT=12,waveDamage=0;
@@ -690,7 +690,9 @@ const resetStats=()=>stats={shots:0,hits:0,kills:0,heads:0,reactions:[],preempt:
 const D={
   // Reaktionsfenster = Aufladezeit + Flugzeit des Projektils, minimal 0,45 + 0,22 s
   tele:()=>Math.max(0.45,1.6-(wave-1)*0.13)*(1+0.15*L('early')),
-  hpBonus:()=>wave>=6?Math.floor((wave-2)/4):0,   // ab Welle 6 mehr HP, damit Schadens-Upgrades zählen
+  hpBonus:()=>wave>=6?Math.floor((wave-2)/4):0,
+  track:()=>Math.min(5,1.8+wave*0.25),  // Nachschwenk-Geschwindigkeit des Zielpunkts (m/s); ein Schritt = 1,6 m
+  notice:()=>Math.max(0.15,0.4-wave*0.02),   // Reaktionszeit, bis ein Gegner deinen Positionswechsel bemerkt   // ab Welle 6 mehr HP, damit Schadens-Upgrades zählen
   bulletT:()=>Math.max(0.22,0.3-(wave-1)*0.01),
   aim:()=>rand(0.35,0.8)*Math.max(0.35,1-(wave-1)*0.09),
   maxActive:()=>Math.min(7,1+Math.ceil((wave-1)*0.75)),   // schießende Gegner; Tempo kommt vom Kanonenfutter
@@ -723,6 +725,7 @@ const G={
   tracer:new THREE.CylinderGeometry(0.03,0.03,1,6),
   rBody:new THREE.BoxGeometry(0.9,0.35,0.6),rVisor:new THREE.BoxGeometry(0.6,0.12,0.05),
   rLeg:new THREE.CylinderGeometry(0.05,0.03,0.42,6),
+  laser:new THREE.CylinderGeometry(0.012,0.012,1,6),ldot:new THREE.SphereGeometry(0.045,12,8),
   bullet:new THREE.SphereGeometry(0.13,12,10),trail:new THREE.CylinderGeometry(0.02,0.07,1,8)
 };
 const M={
@@ -837,7 +840,7 @@ function spawnGold(){
   const e={type:'gold',g:m,dir,speed:rand(8,11),alive:true,t:0,baseY:m.position.y};
   tag(e,[m],[]);enemies.push(e);
 }
-function removeEnemy(e){e.alive=false;scene.remove(e.g);if(e.crate)e.crate.busy=false;stopTone(e.snd);e.snd=null}
+function removeEnemy(e){e.alive=false;scene.remove(e.g);if(e.crate)e.crate.busy=false;stopTone(e.snd);e.snd=null;endAim(e)}
 const hostiles=()=>enemies.filter(e=>e.alive&&((e.type==='robot'&&!e.passive)||e.type==='drone')).length;
 const fodder=()=>enemies.filter(e=>e.alive&&(e.passive||e.type==='runner')).length;
 const charging=()=>enemies.filter(e=>e.alive&&e.state==='charge').length;
@@ -866,8 +869,9 @@ function floatText(pos,text,cls){
 }
 // Gegnerprojektil: sichtbar, fliegt bulletT Sekunden; Treffer wird erst beim Ankommen entschieden
 function fireBullet(from,shooter){
-  const to=camera.position.clone();to.y=BASE_Y;   // zielt immer auf die stehende Kopfhöhe
-  to.add(V(rand(-0.35,0.35),-0.15,-0.5));
+  // Ziel = aktueller Laserpunkt des Schützen (stehende Kopfhöhe), nicht deine aktuelle Position
+  const to=shooter&&shooter.aim?shooter.aim.clone():playerAimPoint();
+  to.x+=rand(-0.15,0.15);
   const dir=to.clone().sub(from),dist=dir.length();dir.normalize();
   const m=new THREE.Mesh(G.bullet,M.bullet),trail=new THREE.Mesh(G.trail,M.trail);
   const halo=new THREE.Mesh(G.bullet,M.halo);halo.scale.setScalar(2.3);m.add(halo);
@@ -1366,6 +1370,7 @@ function shoot(){
     breakCritStreak();
     if(L('allin')){score=Math.max(0,score-100);floatText(V(camX,BASE_Y,camZ-3),'−100','r')}
   }
+  if(!rt&&ammo===0)startReload();             // leer → automatisch nachladen
   hudAll();
 }
 // crit=true: Punkte zusätzlich mit Krit-Serienbonus; Glass Cannon ×2, All In ×3 auf Krits
@@ -1432,8 +1437,41 @@ function hitEnemy(e,part,point,o={}){
   }
   maxCombo=Math.max(maxCombo,combo);
 }
+// ---- Zielerfassung: Gegner zielen auf einen Punkt, der dir nur mit begrenzter Geschwindigkeit folgt.
+// Sichtbar als Laser. Wer kurz vor dem Schuss ausweicht, wird verfehlt; wer zu früh geht, wird nachverfolgt.
+const FIRE_GAP=0.45;            // Mindestabstand zwischen zwei Gegnerschüssen (keine unausweichlichen Doppeltreffer)
+let lastEnemyFireT=-9;
+const canFire=()=>gameTime-lastEnemyFireT>=FIRE_GAP;
+const playerAimPoint=()=>V(camX,BASE_Y-0.15,camZ-0.5);
+function startAim(e){
+  endAim(e);e.aim=playerAimPoint();
+  // Laser als dünner leuchtender Strahl (WebGL-Linien sind immer nur 1 px breit)
+  e.laser=new THREE.Mesh(G.laser,new THREE.MeshBasicMaterial({color:0xff2a3a,transparent:true,opacity:0.15,depthWrite:false,blending:THREE.AdditiveBlending}));
+  // Zielpunkt am Laserende vor dir: zeigt, ob der Gegner dich gerade erfasst hat
+  e.ldot=new THREE.Mesh(G.ldot,new THREE.MeshBasicMaterial({color:0xff4455,transparent:true,opacity:0.5,depthWrite:false,blending:THREE.AdditiveBlending}));
+  scene.add(e.laser,e.ldot);
+}
+function updAim(e,dt,from){
+  if(!e.aim)startAim(e);
+  // Erst nach einer Reaktionszeit wird nachgeschwenkt – wie ein Mensch, der den Wechsel bemerken muss
+  // Ladung fertig (wartet nur noch auf den Feuerabstand) → Ziel steht fest, kein Nachschwenken mehr
+  if(e.charge>=1){}
+  else if(Math.abs(camX-e.aim.x)<0.05)e.noticeT=0;
+  else if((e.noticeT=(e.noticeT||0)+dt)>=D.notice()){const step=D.track()*dt;e.aim.x+=clamp(camX-e.aim.x,-step,step)}
+  e.aim.z=camZ-0.5;
+  // Laser endet ca. 2 m vor dir, damit man sieht, wohin er zeigt und wie er nachschwenkt
+  const k=(camZ-2.2-from.z)/(e.aim.z-from.z),end=from.clone().lerp(e.aim,clamp(k,0,1));
+  const len=from.distanceTo(end);
+  e.laser.scale.set(1+e.charge,len,1+e.charge);e.laser.position.copy(from).add(end).multiplyScalar(0.5);
+  e.laser.quaternion.setFromUnitVectors(UP,end.clone().sub(from).normalize());
+  e.laser.material.opacity=0.2+0.7*e.charge;
+  e.ldot.position.copy(end);e.ldot.scale.setScalar(0.6+0.8*e.charge+0.15*Math.sin(clock*(10+30*e.charge)));
+  e.ldot.material.opacity=0.35+0.6*e.charge;
+}
+function endAim(e){if(e.laser){scene.remove(e.laser,e.ldot);e.laser.material.dispose();e.ldot.material.dispose();e.laser=e.ldot=null}}
 function enemyFire(from,shooter){
-  sfx.efire();fireBullet(from,shooter);
+  lastEnemyFireT=gameTime;
+  sfx.efire();fireBullet(from,shooter);endAim(shooter);
   flash.position.copy(from);flash.color.setHex(0xff3344);flash.intensity=3;
 }
 const panOf=pos=>pos.clone().project(camera).x;
@@ -1458,13 +1496,14 @@ function updRobot(e,dt){
   }else if(e.state==='aim'){
     if(mode==='reaction'){if(e.t>=e.wait){e.missed=true;e.state='sink';e.t=0}}
     else if(e.passive){if(e.t>=e.wait){e.state='sink';e.t=0;e.quiet=true}}
-    else if(e.t>=e.wait&&charging()<D.maxCharge()){e.state='charge';e.t=0;e.snd=chargeTone(D.tele(),panOf(p))}
+    else if(e.t>=e.wait&&charging()<D.maxCharge()){e.state='charge';e.t=0;e.snd=chargeTone(D.tele(),panOf(p));startAim(e)}
   }else if(e.state==='charge'){
-    const T=D.tele();e.charge=e.t/T;
+    const T=D.tele();e.charge=Math.min(1,e.t/T);
     e.orb.scale.setScalar(0.2+e.charge*1.4);
     e.eyeMat.color.setHex(Math.sin(e.t*(8+40*e.charge))>0?0xffffff:e.eyeBase);
-    if(e.t>=T){
-      enemyFire(e.orb.getWorldPosition(V()),e);
+    const from=e.orb.getWorldPosition(V());updAim(e,dt,from);
+    if(e.t>=T&&canFire()){                    // Mindestabstand zu anderen Schützen
+      enemyFire(from,e);
       e.fired=true;e.shots++;e.charge=0;e.orb.scale.setScalar(0.01);e.eyeMat.color.setHex(e.eyeBase);
       e.state=e.shots>=2?'sink':'aim';e.t=0;e.wait=0.6;
     }
@@ -1489,13 +1528,14 @@ function updDrone(e,dt){
   e.g.rotation.z=-e.vel.x*0.06;e.g.rotation.x=e.vel.z*0.05;
   if(e.state==='patrol'){
     e.cool-=dt;e.lightMat.color.setHex(0x35e0ff);
-    if(e.cool<=0&&charging()<D.maxCharge()){e.state='charge';e.t=0;e.snd=chargeTone(D.tele()*1.15,panOf(p))}
+    if(e.cool<=0&&charging()<D.maxCharge()){e.state='charge';e.t=0;e.snd=chargeTone(D.tele()*1.15,panOf(p));startAim(e)}
   }else if(e.state==='charge'){
-    const T=D.tele()*1.15;e.charge=e.t/T;
+    const T=D.tele()*1.15;e.charge=Math.min(1,e.t/T);
     e.lightMat.color.setHex(Math.sin(e.t*(10+40*e.charge))>0?0xff2a3a:0xffffff);
     e.light.scale.setScalar(1+e.charge*0.8);
-    if(e.t>=T){
-      enemyFire(e.light.getWorldPosition(V()),e);
+    const from=e.light.getWorldPosition(V());updAim(e,dt,from);
+    if(e.t>=T&&canFire()){
+      enemyFire(from,e);
       e.fired=true;e.shots++;e.charge=0;e.light.scale.setScalar(1);
       e.state=e.shots>=3?'leave':'patrol';e.cool=rand(1.8,3.2);
     }
@@ -1545,7 +1585,7 @@ function startTravel(){
   for(const e of enemies)removeEnemy(e);enemies=[];clearBullets();
   const next=buildStation(stationIdx+1);
   pl1.color.setHex(next.theme.l1);pl2.color.setHex(next.theme.l2);
-  travel={from:camZ,to:next.z0+CAM_Z,t:0,next,old:station};lane=1;
+  travel={from:camZ,to:next.z0+CAM_Z,t:0,next,old:station};lane=MID_LANE;
   banner('NÄCHSTER ABSCHNITT','Station '+(next.idx+1));
 }
 function updTravel(dt){
@@ -1561,7 +1601,8 @@ function startReload(){
   if(state!=='play'||mode==='reaction'||reloading>0||ammo>=maxAmmo)return;
   reloading=reloadDur=reloadTime();sfx.reloadStart();updAmmoUI();
 }
-function setLane(i){if(state==='play'&&mode!=='reaction'&&!travel)lane=i}
+// A/D: eine Position nach links/rechts (5 Positionen), ein Schritt genügt zum Ausweichen
+function stepLane(d){if(state==='play'&&mode!=='reaction'&&!travel&&waveState!=='pick')lane=clamp(lane+d,0,LANES.length-1)}
 const fmtTime=s=>{s=Math.ceil(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function updReaction(dt){
   rtLeft-=dt;
@@ -1630,10 +1671,10 @@ function placeCross(){
   if(waveState==='pick'){const h=pickTarget();$('pick').querySelectorAll('.hover').forEach(x=>{if(x!==h)x.classList.remove('hover')});if(h)h.classList.add('hover')}
 }
 function updCamera(dt){
-  // Positionswechsel: Kamera gleitet zur gewählten Position und ist währenddessen automatisch geduckt
-  const tx=LANES[lane],moving=Math.abs(camX-tx)>0.06;
-  camX+=Math.sign(tx-camX)*Math.min(Math.abs(tx-camX),dt*10);
-  duckT+=(((duckHeld||moving)&&state==='play'?1:0)-duckT)*Math.min(1,dt*14);
+  // Positionswechsel: schneller Schritt (ca. 0,1 s), kein automatisches Ducken – ausweichen statt abtauchen
+  const tx=LANES[lane];
+  camX+=Math.sign(tx-camX)*Math.min(Math.abs(tx-camX),dt*16);
+  duckT+=((duckHeld&&state==='play'?1:0)-duckT)*Math.min(1,dt*14);
   shake=Math.max(0,shake-dt);
   const sx=shake?rand(-1,1)*shake*0.3:0,sy=shake?rand(-1,1)*shake*0.3:0;
   // Kamerafahrt als kurzer Überflug: Bogen nach oben, leichtes Wippen
@@ -1853,7 +1894,7 @@ function startGame(m){
   critStreak=0;multiN=0;lastKillT=-9;updCritHUD();
   // Zurück zu Station 0, mittlere Position, kein Nachladen/Fahrt mehr aktiv
   if(travel){scene.remove(travel.next.group);disposeGroup(travel.next.group);travel=null}
-  resetStations();lane=1;camX=0;camZ=SZ+CAM_Z;reloading=0;waveState='active';
+  resetStations();lane=MID_LANE;camX=0;camZ=SZ+CAM_Z;reloading=0;waveState='active';lastEnemyFireT=-9;
   friendlyT=8;goldT=rand(9,14);
   cx=innerWidth/2;cy=innerHeight/2;
   ['menu','over','pause'].forEach(id=>$(id).classList.add('hidden'));
@@ -2019,9 +2060,8 @@ addEventListener('keydown',e=>{
     if(e.code==='KeyR'){rerollPick();return}
   }
   if(e.code==='KeyS'||e.code==='Space'){if(state==='play'){if(mode!=='reaction'){if(!duckHeld)duckPressT=gameTime;duckHeld=true}e.preventDefault()}}
-  else if(e.code==='KeyA')setLane(0);
-  else if(e.code==='KeyW')setLane(1);
-  else if(e.code==='KeyD')setLane(2);
+  else if(e.code==='KeyA')stepLane(-1);
+  else if(e.code==='KeyD')stepLane(1);
   else if(e.code==='KeyR')startReload();
   else if(e.code==='KeyM')setMuted(!muted);
   else if(e.code==='KeyN'){music.setOn(!music.on);syncMusicUI()}
@@ -2073,6 +2113,7 @@ setTimeout(checkUpdate,3000);setInterval(checkUpdate,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 
 // Nur für automatisierte Tests (index.html?test): Zustand und Bildschirmposition der Ziele
+window.__uid=0;
 if(/[?&]test\b/.test(location.search))window.__ra={
   info:()=>({state,mode,wave,lives,score,ammo,rtLeft,stats,critStreak,reloading,waveState,maxAmmo,maxLives,shield,chipsRun,slowT,version:VERSION}),
   ups:()=>({ups:{...ups},order:upOrder.slice(),rerolls,hand:hand.map(c=>c&&c.id),pickReady,setActive,meta:JSON.parse(JSON.stringify(meta))}),
@@ -2089,12 +2130,14 @@ if(/[?&]test\b/.test(location.search))window.__ra={
   checkUpdate,
   bullets:()=>fx.filter(f=>f.k==='b'&&!f.resolved).length,
   charging,
+  lasers:()=>enemies.filter(e=>e.laser).length,
   music:()=>music.info(),
   musicApi:music,
   audio:()=>({sfx:sfxBus,music:music.out(),ctx:AC}),
   targets:()=>enemies.filter(e=>e.alive&&e.state!=='rise').map(e=>{
     const v=(e.crit||e.head||e.g).getWorldPosition(V()).project(camera);
-    return{type:e.type,passive:!!e.passive,charge:e.charge||0,x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight};
+    if(!e.uid)e.uid=++window.__uid;
+    return{id:e.uid,type:e.type,passive:!!e.passive,charge:e.charge||0,x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight};
   })
 };
 }

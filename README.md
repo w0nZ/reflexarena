@@ -32,8 +32,8 @@ gleitendem Durchschnitt und Trend, getrennt nach Modus.
 
 - Maus: zielen · Linksklick: schießen
 - **S** halten (oder Leertaste): Deckung
-- **A / W / D**: Position links / Mitte / rechts (Wechsel = kurz geduckt, weicht Kugeln aus)
-- **R**: Nachladen (auch ungedeckt)
+- **A / D**: eine Position nach links / rechts (5 Positionen) – Gegner zielen auf ihren roten Laserpunkt und müssen nach einem Schritt neu zielen
+- **R**: Nachladen (auch ungedeckt; bei leerem Magazin automatisch)
 - Esc / P: Pause (Empfindlichkeit, Musik-Lautstärke und Optionen auch dort)
 - M: alles stumm · **N: nur Musik an/aus** · F: FPS-Anzeige
 

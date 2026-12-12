@@ -135,9 +135,10 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
   Auswertung: Ø, Median, Beste, σ, Treffer, Verpasst, Trefferquote; Rekord ab 10 Treffern.
 
 ## Gameplay (Wellen)
-- **Steuerung (v0.10):** Maus zielen, Linksklick schießen, **S** halten (oder Leertaste) = Deckung,
-  **A/W/D** = Position links/Mitte/rechts, **R** = Nachladen (nur per R, auch ungedeckt, `RELOAD_T` 0,85 s,
-  währenddessen kein Schuss), Esc/P Pause, M alles stumm, N Musik, F FPS-Anzeige. Kein Rechtsklick mehr.
+- **Steuerung (v0.12):** Maus zielen, Linksklick schießen, **A/D** = eine Position nach links/rechts
+  (5 Positionen), **S** halten (oder Leertaste) = Deckung, **R** = Nachladen (auch ungedeckt, `reloadTime()`
+  0,85 s, währenddessen kein Schuss; bei leerem Magazin automatisch), Esc/P Pause, M alles stumm, N Musik,
+  F FPS. W und Rechtsklick sind frei (Notiz: Spezialangriff/Waffenwechsel).
 - **Leben:** 5. Treffer machen 0,8 s unverwundbar.
 - **Roboter:** tauchen hinter 9 Kisten auf, warten kurz, laden einen roten Schuss auf
   (Auge blinkt, Kugel wächst), feuern max. 2× und verschwinden dann.
@@ -157,8 +158,14 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
 - **Munitionsanzeige** (v0.9): `updAmmoUI()` (aus `hudAll`), `LOW_AMMO`=3. Ring = SVG `#ammoRing` in `#cross`,
   wird für `MAX_AMMO` Segmente gebaut (variabel für Upgrades). Waffen-Display = Canvas-Textur `drawGunDisplay`
   (nur bei Änderung neu), Leuchtstreifen `gunStripMat`. `sfx.lowAmmo` bei den letzten 3 Schüssen.
-- **Positionen** (`lane` 0/1/2, `LANES` = −2,4/0/+2,4): Kamera gleitet mit 10 u/s (`camX`), während der Bewegung
-  automatisch geduckt. Kugeln merken sich `aimX`; Ausweichen, wenn geduckt **oder** |camX − aimX| > 0,9.
+- **Positionen** (`lane` 0–4, `LANES` = −3,2/−1,6/0/1,6/3,2, `MID_LANE`=2, `stepLane(±1)`): Kamera gleitet mit
+  16 u/s (ein Schritt ≈ 0,1 s), **kein** automatisches Ducken. Barriere 11 breit.
+- **Zielerfassung (v0.12):** Beim Laden `startAim(e)` → `e.aim` (Zielpunkt) + Laser (`e.laser`, Opazität ~ Ladung,
+  endet 2,2 m vor der Kamera). `updAim`: nach Positionswechsel erst `D.notice()` Reaktionszeit (0,4 → 0,15 s),
+  dann Nachschwenken mit `D.track()` (1,8 + 0,25·Welle, max. 5 m/s); bei fertiger Ladung eingefroren.
+  Laser = dünner Zylinder (`G.laser`, additiv) + Zielpunkt `e.ldot` am Laserende. Kugel fliegt auf den Laserpunkt (±0,15 m).
+  Messung (Bot, Welle 4): Schritt bei 50 % Ladung → 18 % Treffer (v0.11: 52 %), 75 % → 6 %, 30 % → 39 %. Ausweichen, wenn geduckt **oder** |camX − aimX| > 0,9.
+  `FIRE_GAP` 0,45 s Mindestabstand zwischen Gegnerschüssen (`canFire`, `lastEnemyFireT`, bei Start zurücksetzen).
 - **Stationen** (`buildStation(idx)`, `STATION_LEN` 40 auf −z, `SZ` = Ursprung der aktuellen Station): Station 0 =
   klassische Kisten (`CLASSIC`), sonst `randomLayout()` (8–10 Kisten), Säulen am Rand (Deckung), Seitengebäude,
   breite Barriere (9) für drei Positionen, Farbschema aus `THEMES` (5). Wellenablauf:
@@ -300,7 +307,8 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     Herzen über Werkstatt zurückkaufen.
   - **Balancing:** Die meisten Gegner haben 1 HP → ab Welle 6 mehr HP oder Schilde, damit Schadens-Upgrades
     zählen. Abstimmung per Auto-Aim-Bot-Vergleich.
-- **Notiz für später (Fabian, 12.12.2026):** Rechte Maustaste (seit v0.10 frei) für einen **Spezialangriff**;
+- **v0.12 Ausweichen überarbeitet** — umgesetzt auf Branch `feature/v0.12`, wartet auf Test.
+- **Notiz für später (Fabian, 12.12.2026):** Rechte Maustaste (seit v0.10 frei, ebenso W seit v0.12) für einen **Spezialangriff**;
   **Mausrad oder Q** für **Waffenwechsel**. Passt ggf. zu den Upgrades (v0.11) oder als eigene Version danach.
 - **Rangliste Reaktionstest:** lokal einfach; online z. B. Supabase (fälschbar, Hardware-Unterschiede).
 - Messwerkzeug: Auto-Aim-Bot-Vergleich (Ziele/min, Kills, Welle) zwischen Versionen hat sich bewährt.
