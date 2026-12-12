@@ -173,20 +173,34 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
 - Robotermodell skaliert per `RS=1.25`, Versteck-Tiefe `HID=2.8`.
 
 ## Roadmap (mit Feedback von Raphael, 12.12.2026)
-- **v0.9 Upgrades + Meta-Fortschritt:** nach jeder Welle 1 aus 3 Run-Modifikatoren (Roguelite-light).
+- **v0.9 Treffer-Feedback & Übersicht** (eigener Branch, Merge nach Test durch Fabian/Raphael)
+  - **Munitionsanzeige** (Feedback Raphael: „Munition unübersichtlich“), gleiche Farblogik überall:
+    1. Munitionsring ums Fadenkreuz (Hauptanzeige, Blick bleibt am Ziel): ein Segment pro Schuss,
+       letzte 3 rot, letzter pulsiert; bei 0 „NACHLADEN ▼“ direkt am Fadenkreuz statt unten rechts.
+    2. Digitaldisplay hinten auf der Waffe zählt runter (cyan → ab 3 rot, bei 0 blinkend „00“),
+       Leuchtstreifen der Waffe (`g3`) wird mit rot.
+    3. Ton: ab den letzten 3 Schüssen leicht höherer, metallischer Unterton beim Schuss.
+    4. Leiste unten rechts bleibt, zusätzlich Zahl „5 / 8“. Nicht oben rechts (Blick ist am Fadenkreuz).
+    Alles für variable Magazingröße bauen (Upgrades in v0.10 können `MAX_AMMO` ändern).
+  - **Kritische Treffer & Krit-Serien** (Wunsch Fabian, wie in schnellen Shootern):
+    1. Schwachstellen rot leuchtend und pro Roboter variabel: Auge (Standard), Brustkern oder
+       Energiezelle an der Schulter. Drohne: Licht, Läufer: Visier. Gepanzerte: nur Schwachstelle macht vollen Schaden.
+    2. Sound: heller, metallischer „Ping“ (Sinus ~2,6 kHz + Obertöne + Klick), klar anders als der normale
+       Treffer. In der Serie steigt die Tonhöhe pro Krit um 2 Halbtöne (max. 6 Stufen) → Serie hörbar.
+       Meilensteine 3/5/8 mit kurzem Akkord-Sting.
+    3. Anzeige: Krit-Hitmarker rot/gold, größer, kurzer Pop; schwebender Text „KRIT“ gold;
+       Serienzähler klein unter dem Fadenkreuz („KRIT ×4“); bei 3/5/8 kurze Einblendung
+       („SCHARFSCHÜTZE“, „PRÄZISION“, „UNAUFHALTSAM“), oben mittig, blockiert nicht die Sicht.
+    4. Serie = aufeinanderfolgende Treffer in Schwachstellen; Körpertreffer oder Fehlschuss beendet sie.
+       Bonus +10 % Punkte pro Serienstufe (max. +50 %), getrennt von der normalen Combo.
+    5. Statistik: Krit-Quote und längste Krit-Serie in Auswertung und Verlauf. Im Reaktionstest gibt es
+       Sound/Anzeige, aber keinen Punkte-Einfluss.
+- **v0.10 Upgrades + Meta-Fortschritt:** nach jeder Welle 1 aus 3 Run-Modifikatoren (Roguelite-light).
   Dazu eine Währung (z. B. Kristalle/Chips), die man im Run sammelt und dauerhaft gegen Buffs tauscht:
   Start bewusst schwer, Motivation durch Freischalten. Designregel: Upgrades verstärken Treffsicherheit
   und Tempo, ersetzen das Zielen nicht (kein Auto-Aim, keine Riesen-AoE). Reaktionstest bleibt ohne Buffs.
-- **v0.9 Munitionsanzeige** (Feedback Raphael: „Munition unübersichtlich“), gleiche Farblogik überall:
-  1. Munitionsring ums Fadenkreuz (Hauptanzeige, Blick bleibt am Ziel): ein Segment pro Schuss,
-     letzte 3 rot, letzter pulsiert; bei 0 „NACHLADEN ▼“ direkt am Fadenkreuz statt unten rechts.
-  2. Digitaldisplay hinten auf der Waffe zählt runter (cyan → ab 3 rot, bei 0 blinkend „00“),
-     Leuchtstreifen der Waffe (`g3`) wird mit rot.
-  3. Ton: ab den letzten 3 Schüssen leicht höherer, metallischer Unterton beim Schuss.
-  4. Leiste unten rechts bleibt, zusätzlich Zahl „5 / 8“. Nicht oben rechts (Blick ist am Fadenkreuz).
-  Alles für variable Magazingröße bauen (Upgrades können `MAX_AMMO` ändern).
-  Umsetzung auf eigenem Branch, Merge nach Test durch Fabian/Raphael.
-- **v0.10 Stationen:** Kamerafahrt zwischen Wellen zu neuen, zufälligen Abschnitten; Deckungswechsel mit A/D.
+  Passt zu Krits: z. B. „Krit lädt 1 Schuss nach“, „Krit-Serie verlangsamt kurz die Zeit“.
+- **v0.11 Stationen:** Kamerafahrt zwischen Wellen zu neuen, zufälligen Abschnitten; Deckungswechsel mit A/D.
   Kein freies WASD-Movement (würde Lightgun-Zielprinzip und Messbarkeit aufgeben).
 - **Rangliste Reaktionstest:** lokal einfach; online z. B. Supabase (fälschbar, Hardware-Unterschiede).
 - Messwerkzeug: Auto-Aim-Bot-Vergleich (Ziele/min, Kills, Welle) zwischen Versionen hat sich bewährt.
@@ -194,7 +208,7 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
 ## Ideen für später
 1. Empfindlichkeit eher als „Pixel pro cm Mausweg“ statt cm/360° (Lightgun-Cursor, keine Kameradrehung)
 2. Bossgegner alle 5 Wellen, mehr Gegnertypen (z. B. Schild-Roboter, Kamikaze-Drohnen)
-3. Bessere Modelle/Effekte, Treffer-Feedback, Musik
+3. Bessere Modelle/Effekte
 4. Desktop-App-Version (z. B. Tauri/Electron) oder Port nach Godot, falls es ein „echtes“ Spiel werden soll
 
 ## Testen
