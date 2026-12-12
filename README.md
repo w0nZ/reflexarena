@@ -45,6 +45,14 @@ Im Menü ruhig (Pad + Arpeggio, 100 BPM), im Spiel mit Bass und Drums; das Tempo
 (110 BPM + 3 pro Welle, max. 150), ab Welle 3 kommen offene Hi-Hats, ab Welle 5 ein zweites Lead dazu.
 Lautstärke im Menü oder in der Pause einstellbar.
 
+## Treffer-Feedback
+
+- **Munition:** Ring ums Fadenkreuz, Display auf der Waffe und Zahl unten rechts; die letzten 3 Schuss
+  werden rot, bei 0 erscheint „NACHLADEN ▼“ am Fadenkreuz
+- **Kritische Treffer:** rote Schwachstellen (Auge, Brustkern oder Energiezelle an der Schulter)
+  machen doppelten Schaden. Krits in Serie steigern Ton und Punkte: SHARP, LETHAL, FLAWLESS
+- **Mehrfach-Kills** innerhalb von 0,6 s: DOUBLE, TRIPLE, QUADRUPLE
+
 ## Gegner
 
 - **Roboter** tauchen hinter Kisten auf und laden einen Schuss auf → Reaktion

@@ -64,7 +64,7 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Taste F: FPS + langsamster Frame im 0,5-s-Fenster + Pixelratio
 - `localStorage`: `reflexArenaBest` (`score`, `rt` = beste Ø Wellen, `rtTest` = Rekord Reaktionstest),
   `reflexArenaSens`, `reflexArenaMusic`, `reflexArenaHistory` (Array, max. 300 Runden:
-  `{d, m:'waves'|'reaction', avg, med, best, n, acc, score, wave}`)
+  `{d, m:'waves'|'reaction', avg, med, best, n, acc, score, wave, crit, cs}`)
 - Update-Check: nur über http(s). Lädt `index.html?nocache=…` mit `cache:'no-store'`, liest `VERSION` per Regex.
   Neue Version → im Menü `location.replace(...?v=<neu>)`, in Pause/Ergebnis Hinweis `#upd`, im Spiel nichts.
   Prüft 3 s nach Start, jede Minute und bei Tab-Rückkehr.
@@ -119,6 +119,19 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
   Kopftreffer = doppelter Schaden. Ab Welle 4 gepanzerte Roboter (2 HP).
 - **Drohnen:** fliegen zu zufälligen Wegpunkten, laden auf (Licht blinkt rot), feuern max. 3×.
   Ab Welle 6 teils 2 HP.
+- **Kritische Treffer** (v0.9): Trefferzonen `part:'crit'|'body'` (`tag(e,meshes,crits)`, `e.crit` = Schwachstelle).
+  Roboter-Schwachstelle `e.weak`: `'eye'` (50 %), `'core'` (Brust, 25 %), `'cell'` (Schulter-Kugel, 25 %);
+  Reaktionstest, Pop-ups und Späher immer `'eye'`. Nicht-kritisches Auge bernstein (`e.eyeBase`).
+  Auge hat unsichtbare Trefferzone `G.eyeHit` (0,56×0,32), weil das sichtbare Auge auf Distanz nur ~25×8 px hat.
+  Krit = doppelter Schaden, Roboter +50 Pkt. `critHit()` zählt Serie (`critStreak`), Ping mit +2 Halbtönen
+  pro Stufe (`sfx.crit`), Meilensteine `CRIT_MILESTONES` 3/5/8 = SHARP/LETHAL/FLAWLESS (`callout`, `sfx.sting`).
+  Serienbonus `critBonus()` = +10 % pro Stufe ab dem 2. Krit, max. +50 %. Körpertreffer, Fehlschuss oder
+  grüne Drohne beenden die Serie; Gold ist neutral.
+- **Mehrfach-Kills** (`onKill`): Kills innerhalb `MULTI_WINDOW`=0,6 s → DOUBLE/TRIPLE/QUADRUPLE,
+  Bonus `(n-1)*100*mult()`, `sfx.multi`. Einblendungen verschiedener Art kombiniert, gleiche Art ersetzt sich.
+- **Munitionsanzeige** (v0.9): `updAmmoUI()` (aus `hudAll`), `LOW_AMMO`=3. Ring = SVG `#ammoRing` in `#cross`,
+  wird für `MAX_AMMO` Segmente gebaut (variabel für Upgrades). Waffen-Display = Canvas-Textur `drawGunDisplay`
+  (nur bei Änderung neu), Leuchtstreifen `gunStripMat`. `sfx.lowAmmo` bei den letzten 3 Schüssen.
 - **Kanonenfutter** (schießt nicht, eigener Timer `fodderT`, zählt nicht zu `hostiles()`):
   - **Läufer** (`type:'runner'`): rennt von x=±10,5 quer, 80 Pkt, Visier = Kopf 120 Pkt
   - **Pop-up** (`robot` mit `passive:true`): hell (`M.popup`), cyan Auge, steht `D.popupWindow()`,
@@ -144,7 +157,7 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
 - **Reaktionszeit** wird bei Robotern gemessen: vom Auftauchen bis zum Abschuss,
   nach jedem Kill als „xxx ms“ am Fadenkreuz angezeigt.
 - **Auswertung am Ende:** Punkte, Welle, Ø/beste Reaktion, Trefferquote,
-  „vor dem Schuss erledigt“, Kopftreffer, Max. Combo, Ausgewichen, grüne Treffer.
+  „vor dem Schuss erledigt“, Krit-Quote, längste Krit-Serie, Multi-Kills, Max. Combo, Ausgewichen, grüne Treffer.
 
 ### Schwierigkeit (Objekt `D`, abhängig von `wave`)
 | Parameter | Formel |
@@ -173,7 +186,7 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
 - Robotermodell skaliert per `RS=1.25`, Versteck-Tiefe `HID=2.8`.
 
 ## Roadmap (mit Feedback von Raphael, 12.12.2026)
-- **v0.9 Treffer-Feedback & Übersicht** (eigener Branch, Merge nach Test durch Fabian/Raphael)
+- **v0.9 Treffer-Feedback & Übersicht** — umgesetzt auf Branch `feature/v0.9`, wartet auf Test durch Fabian/Raphael
   - **Munitionsanzeige** (Feedback Raphael: „Munition unübersichtlich“), gleiche Farblogik überall:
     1. Munitionsring ums Fadenkreuz (Hauptanzeige, Blick bleibt am Ziel): ein Segment pro Schuss,
        letzte 3 rot, letzter pulsiert; bei 0 „NACHLADEN ▼“ direkt am Fadenkreuz statt unten rechts.

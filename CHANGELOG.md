@@ -3,6 +3,20 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## Unveröffentlicht (Branch `feature/v0.9`)
+Treffer-Feedback & Übersicht:
+- **Munitionsanzeige:** Ring ums Fadenkreuz (ein Segment pro Schuss, letzte 3 rot, letzter blinkt),
+  „NACHLADEN ▼“ direkt am Fadenkreuz, Display auf der Waffe (cyan → rot, leer blinkt „00“),
+  Leuchtstreifen der Waffe wird rot, heller Unterton bei den letzten 3 Schüssen, Zahl „5 / 8“ unten rechts
+- **Kritische Treffer:** rote Schwachstellen, pro Roboter Auge, Brustkern oder Energiezelle
+  (nicht-kritisches Auge dann bernstein); Drohne: Licht, Läufer: Visier. Auge mit unsichtbarer,
+  großzügigerer Trefferzone
+- **Krit-Serie:** Ping mit steigender Tonhöhe pro Krit, Zähler „CRIT ×n“ am Fadenkreuz,
+  Einblendungen SHARP (3), LETHAL (5), FLAWLESS (8) mit Sting, Bonus +10 % pro Stufe (max. +50 %);
+  Körpertreffer oder Fehlschuss beendet die Serie
+- **Mehrfach-Kills:** DOUBLE / TRIPLE / QUADRUPLE bei Kills innerhalb von 0,6 s, eigener Sound, Bonuspunkte
+- Auswertung und Verlauf: Krit-Quote, längste Krit-Serie, Multi-Kills (ersetzt „Kopftreffer“)
+
 ## 0.8.0 – 12.12.2026
 - Prozedurale Synthwave-Musik (WebAudio): Bass, Arpeggio mit Echo, Pad, Drums, zweites Lead
 - Dynamik: Menü ruhig (100 BPM), Spiel 110 + 3 BPM pro Welle (max. 150), Ebenen ab Welle 2/3/5,
