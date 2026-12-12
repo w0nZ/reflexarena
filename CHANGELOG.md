@@ -3,7 +3,7 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
-## Unveröffentlicht (Branch `feature/v0.13`)
+## 0.13.0 – 12.12.2026
 - **Testmodus** über `index.html?dev` (online: `https://w0nz.github.io/reflexarena/?dev`):
   - Banner „TESTMODUS“, eigener Spielstand (`reflexArenaMetaDev`) – echter Fortschritt, Statistik und
     Rekorde bleiben unberührt, Runden werden nicht gewertet
