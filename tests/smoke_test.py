@@ -54,6 +54,21 @@ async def main():
         if menu_val != '1.7':
             problems.append(f'Empfindlichkeit nicht synchron (Menü: {menu_val})')
 
+        # --- Optionen: Leistungsmodus muss in beiden Menüs gleich stehen und gespeichert werden
+        await pg.check('#perf')
+        if not await pg.is_checked('#perf2'):
+            problems.append('Leistungsmodus nicht synchron')
+        saved = await pg.evaluate("JSON.parse(localStorage.getItem('reflexArenaOpts')||'{}')")
+        if not saved.get('perf') or not saved.get('raw'):
+            problems.append(f'Optionen nicht gespeichert: {saved}')
+        await pg.uncheck('#perf')
+        await pg.keyboard.press('KeyF'); await pg.wait_for_timeout(700)
+        fps = await pg.inner_text('#fps')
+        print('FPS-Anzeige:', fps)
+        if 'FPS' not in fps:
+            problems.append('FPS-Anzeige fehlt')
+        await pg.keyboard.press('KeyF')
+
         # --- Reaktionstest per Auto-Aim komplett durchspielen
         await pg.click('#startRT')
         info = await pg.evaluate('__ra.info()')

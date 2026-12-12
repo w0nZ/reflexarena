@@ -21,6 +21,7 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Welle 1–2 entschärft, max. gleichzeitig aufladende Gegner begrenzt
 - Empfindlichkeitsregler auch im Pause-Menü
 - **Reaktionstest-Modus** (60 s) und Rundenverlauf in `localStorage`
+- Zielgefühl: Szene steht beim Zielen still, Optionen „Rohe Mausdaten“/„Leistungsmodus“, FPS-Anzeige (F)
 
 ## Dateien
 - `index.html` – das komplette Spiel (HTML, CSS, JS in einer Datei, ~800 Zeilen)
@@ -33,10 +34,16 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - **Three.js r128** aus `vendor/`, Fallback CDN (`cdnjs.cloudflare.com`), kein Build-Schritt
 - Schriften: Russo One + Inter (Google Fonts)
 - Sound: komplett per WebAudio synthetisiert (keine Audiodateien)
-- Maus: Pointer Lock mit `unadjustedMovement` (rohe Mausdaten); Fallback auf normalen Cursor,
-  falls Pointer Lock verweigert wird
-- Zielen im Lightgun-Stil: virtueller Cursor bewegt sich über den Bildschirm,
-  Kamera folgt nur leicht (Parallaxe)
+- Maus: Pointer Lock, standardmäßig mit `unadjustedMovement` (rohe Mausdaten, Option `raw`);
+  Fallback auf normalen Cursor, falls Pointer Lock verweigert wird
+- Zielen im Lightgun-Stil: virtueller Cursor bewegt sich über den Bildschirm, **die Kamera folgt
+  bewusst nicht** (früheres Mitdrehen/Wippen ließ Ziele unter dem Cursor wandern → wirkte schwammig;
+  Auto-Aim-Trefferquote im Test stieg nach dem Entfernen von 82 % auf 100 %).
+  Kamerabewegung nur bei Ereignissen: Rückstoß-Ruck (`recoil`, ~80 ms, erst nach der Trefferprüfung),
+  Wackeln bei Kills (`shake` 0,12) und eigenen Treffern (0,35)
+- Fadenkreuz wird direkt im `mousemove` gesetzt (`placeCross`), unabhängig von der 3D-Bildrate
+- Optionen `reflexArenaOpts` = `{raw, perf}`; `perf` setzt Pixelratio 1 statt bis zu 2
+- Taste F: FPS + langsamster Frame im 0,5-s-Fenster + Pixelratio
 - `localStorage`: `reflexArenaBest` (`score`, `rt` = beste Ø Wellen, `rtTest` = Rekord Reaktionstest),
   `reflexArenaSens`, `reflexArenaHistory` (Array, max. 300 Runden:
   `{d, m:'waves'|'reaction', avg, med, best, n, acc, score, wave}`)
@@ -56,7 +63,7 @@ Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over) → Eingaben
 
 ## Gameplay (Wellen)
 - **Steuerung:** Maus zielen, Linksklick schießen, Rechtsklick/Leertaste halten = Deckung
-  (lädt nach 0,28 s auf 8 Schuss nach), Esc/P Pause, M Ton
+  (lädt nach 0,28 s auf 8 Schuss nach), Esc/P Pause, M Ton, F FPS-Anzeige
 - **Leben:** 5. Treffer machen 0,8 s unverwundbar.
 - **Roboter:** tauchen hinter 9 Kisten auf, warten kurz, laden einen roten Schuss auf
   (Auge blinkt, Kugel wächst), feuern max. 2× und verschwinden dann.

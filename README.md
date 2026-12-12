@@ -19,7 +19,10 @@ keine Installation nötig. Three.js liegt in `vendor/`, das Spiel läuft also au
 
 - Maus: zielen · Linksklick: schießen
 - Rechtsklick oder Leertaste halten: Deckung (lädt nach)
-- Esc / P: Pause (Empfindlichkeit auch dort einstellbar) · M: Ton an/aus
+- Esc / P: Pause (Empfindlichkeit und Optionen auch dort) · M: Ton an/aus · F: FPS-Anzeige
+
+Optionen: **Rohe Mausdaten** (ohne OS-Mausbeschleunigung, empfohlen) und **Leistungsmodus**
+(niedrigere Auflösung für mehr FPS, z. B. auf Retina-Displays).
 
 ## Gegner
 
