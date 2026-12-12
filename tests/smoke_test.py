@@ -24,6 +24,8 @@ async def main():
         pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.on('console', lambda m: errs.append('console:' + m.text) if m.type == 'error' and 'fonts.g' not in m.text else None)
         await pg.route('**/cdnjs.cloudflare.com/**', lambda r: r.abort())
+        # Start mit 5 Herzen (2 Werkstatt-Stufen), damit der Ablauf-Test nicht vorzeitig stirbt
+        await pg.add_init_script("if(!localStorage.getItem('reflexArenaMeta'))localStorage.setItem('reflexArenaMeta',JSON.stringify({chips:0,up:{heart:2}}))")
         await pg.goto(URL)
         await pg.wait_for_timeout(1500)
         await shot(pg, '1_menu.png')
@@ -47,7 +49,7 @@ async def main():
                 seen.add(t)
             await pg.wait_for_timeout(200)
         info = await pg.evaluate('__ra.info()')
-        print(f"Wellenmodus: nach 6 s ohne Gegenwehr {5 - info['lives']} Leben verloren, "
+        print(f"Wellenmodus: nach 6 s ohne Gegenwehr {info['maxLives'] - info['lives']} von {info['maxLives']} Leben verloren, "
               f"{info['stats']['spawned']} Ziele erschienen, Typen: {sorted(seen)}")
         if info['stats']['spawned'] < 5:
             problems.append('Zu wenig los in den ersten 6 s')

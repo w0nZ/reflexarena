@@ -3,6 +3,19 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## Unveröffentlicht (Branch `feature/v0.11`)
+Upgrades & Meta-Fortschritt:
+- **Kartenwahl nach jeder Welle:** 3 Karten fliegen verdeckt herein (Rückseite in Seltenheitsfarbe),
+  werden nacheinander aufgedeckt (episch: lila Blitz, legendär: Zittern, Lichtstrahlen, goldener Flash),
+  Wahl per Fadenkreuz-Klick oder 1/2/3, „Neu ziehen“ per Button oder R. Gewählte Karte fliegt in die
+  Upgrade-Leiste unten links. Spiel steht während der Wahl
+- **Alle 5 Wellen eine Kiste** mit mindestens einer epischen Karte (sonst +25 Chips)
+- **23 Karten** in 4 Seltenheiten mit Stufen I–III, 2 verfluchte Karten, Set-Bonus „Precision Build“
+- **Chips & Werkstatt:** Chips für Kills, Krits und Wellen; Werkstatt im Menü mit Start-Herzen, Magazin,
+  Neu ziehen, Glück, Startkarte und Freischalten neuer Karten. Start bewusst schwer: 3 Herzen
+- **Balancing:** Gegner haben ab Welle 6 mehr Lebenspunkte
+- Pause zeigt aktive Upgrades, Auswertung zeigt Upgrades und verdiente Chips
+
 ## 0.10.0 – 12.12.2026
 Stationen & Ausweichen:
 - **Neue Steuerung:** S halten = Deckung, A / W / D = Position links / Mitte / rechts,

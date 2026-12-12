@@ -64,7 +64,7 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Fadenkreuz wird direkt im `mousemove` gesetzt (`placeCross`), unabhängig von der 3D-Bildrate
 - Optionen `reflexArenaOpts` = `{raw, perf}`; `perf` setzt Pixelratio 1 statt bis zu 2
 - Taste F: FPS + langsamster Frame im 0,5-s-Fenster + Pixelratio
-- `localStorage`: `reflexArenaBest` (`score`, `rt` = beste Ø Wellen, `rtTest` = Rekord Reaktionstest),
+- `localStorage`: `reflexArenaMeta` (Upgrades/Werkstatt, siehe unten), `reflexArenaBest` (`score`, `rt` = beste Ø Wellen, `rtTest` = Rekord Reaktionstest),
   `reflexArenaSens`, `reflexArenaMusic`, `reflexArenaHistory` (Array, max. 300 Runden:
   `{d, m:'waves'|'reaction', avg, med, best, n, acc, score, wave, crit, cs}`)
 - Update-Check: nur über http(s). Lädt `index.html?nocache=…` mit `cache:'no-store'`, liest `VERSION` per Regex.
@@ -99,6 +99,26 @@ Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm
 - Pause suspendiert den AudioContext nicht mehr; Lade-Töne: `pauseChargeTones()`/`resumeChargeTones()`
   (`chargeTone(T, pan, from)` setzt Tonhöhe ab geladenem Anteil fort).
 - `localStorage`: `reflexArenaMusic` = `{vol, on}`.
+
+### Upgrades & Meta (v0.11, Abschnitt „Upgrades“ vor „Schießen“)
+- `CARDS` (23, Felder `id,name,r,ic,d(level),crit?,cursed?,max?`), `RARITY` (Farbe, Grundgewicht), `L(id)` = Stufe im Run.
+- Ablauf: `waveCleared → break (1,2 s) → openPick() → [Kiste bei wave%5===0] → dealHand/renderPick →
+  choosePick → closePick → startTravel`. `waveState='pick'` friert Spawns ein, Reste der Welle werden entfernt.
+- Karten werden per virtuellem Fadenkreuz gewählt (`pickTarget()` = `elementFromPoint(cx,cy)`, funktioniert mit
+  Pointer Lock), Tasten 1/2/3, R = `rerollPick`. Aufdecken zeitversetzt (`pickTimers`), legendär mit `.shake`, `.rays`, `flashScreen`.
+- Seltenheit: `rarityWeights()` verschiebt mit Welle und Werkstatt-Glück; `drawHand(chest)` zieht 3 verschiedene
+  freigeschaltete Karten unter Max-Stufe; Kiste erzwingt Slot 1 episch/legendär (sonst +25 Chips).
+- Effekte: Schaden `dmgFor(crit,o)` (Krit 2, Körper 1+Armor Piercer, Glass ×2, `o.mul` für Overcharge ×2 /
+  Last Word ×3). `hitEnemy(e,part,point,{bonus,mul})` – Bonus-Treffer (Ricochet, Chain, Durchschlag, Schrot,
+  Explosion, Deflect) zählen nicht für Trefferquote/Krit-Serie und lösen keine Kettenreaktion aus.
+  `onCritHit` (Recycler, Vampire, Time Warp), `onCritKill` (Chain, Ricochet), `blast()` Explosion,
+  `slowMo(dur,f)` Zeitlupe über `timeScale()` (Gegner, Spawns, Kugeln; Spieler/Nachladen/Messung in Echtzeit).
+  Barrier = `shield` pro Welle, Deflect nutzt `duckPressT` und `f.shooter`.
+- Variabel statt Konstanten: `maxAmmo`, `maxLives` (`recalcRun()`), `reloadTime()`; Gegner-HP + `D.hpBonus()` ab Welle 6.
+- Meta: `localStorage.reflexArenaMeta = {chips, earned, up:{heart,mag,reroll,luck,start}, unlocked:[ids]}`.
+  Start-Pool `START_UNLOCKED` (alle gewöhnlichen + barrier, recycler, pierce), Freischalten 40/90/200 Chips,
+  Werkstatt-Stufen `SHOP`. Chips: Kill 1, Krit-Kill 2, Welle 3+wave, ×Bounty; Gutschrift bei Game Over oder Beenden (`awardChips`).
+- Gemessen (Bot, 3 Herzen, nimmt immer Karte 1): Welle 2–3, 40–66 Chips pro Run. Alles freischalten/kaufen ≈ 2.500 Chips.
 
 ### Statistik-Bildschirm
 Tabs Reaktionstest/Wellen (`stMode`), Kennzahl je Modus in `METRIC` (Reaktion: Ø ms, niedriger besser;
@@ -230,7 +250,7 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     wieder hochkommt → Ausweichen durch Positionswechsel).
   - **R** = Nachladen, **nur noch mit R** (kein automatisches Nachladen in der Deckung mehr).
   - Noch zu klären: Rechtsklick/Leertaste als Alternative für Deckung behalten? R überall oder nur in Deckung?
-- **v0.11 Upgrades + Meta-Fortschritt** (Konzept abgenommen von Fabian, 12.12.2026)
+- **v0.11 Upgrades + Meta-Fortschritt** — umgesetzt auf Branch `feature/v0.11`, wartet auf Test. Konzept (abgenommen 12.12.2026):
   - **Designregel:** Upgrades belohnen Treffsicherheit und Tempo, ersetzen das Zielen nicht
     (kein Auto-Aim, keine Riesen-AoE). Reaktionstest bleibt ohne Buffs.
   - **Auswahl nach jeder Welle, 1 aus 3 Karten** (Pack-Opening-Gefühl):

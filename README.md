@@ -51,6 +51,13 @@ Lautstärke im Menü oder in der Pause einstellbar.
 
 Nach jeder Welle fährt die Kamera zum nächsten, zufällig erzeugten Abschnitt mit neuer Deckung und Neonfarbe.
 
+## Upgrades & Werkstatt
+
+- Nach jeder Welle **1 aus 3 Karten** wählen (Fadenkreuz-Klick oder 1/2/3, R = neu ziehen); alle 5 Wellen eine Kiste
+- 23 Karten in 4 Seltenheiten (gewöhnlich, selten, episch, legendär), Stufen I–III, verfluchte Karten mit Risiko
+- **Chips** aus dem Wellenmodus in der **Werkstatt** (Menü) gegen dauerhafte Verbesserungen und neue Karten tauschen
+- Start bewusst schwer (3 Herzen), Fortschritt über die Werkstatt. Der Reaktionstest bleibt ohne Upgrades
+
 ## Treffer-Feedback
 
 - **Munition:** Ring ums Fadenkreuz, Display auf der Waffe und Zahl unten rechts; die letzten 3 Schuss
