@@ -324,6 +324,16 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     W ist ebenfalls frei. Achtung: Karte „Scatter Shot“ überschneidet sich mit der Schrotflinte → umbauen
     (z. B. „+Schrotkugeln“ nur für die Schrotflinte) oder ersetzen. Designregel bleibt: Waffen belohnen Zielen,
     der Granatwerfer braucht deshalb wenig Munition/lange Ladezeit.
+  - **Entscheidungspunkt nach v0.14: Steam / Plattform** (besprochen 12.12.2026). Erst wechseln, wenn die
+    Spielmechanik steht. Optionen:
+    1. **Schnell auf Steam:** Web-Version mit Tauri oder Electron verpacken, Steam-Funktionen über
+       steamworks.js. Wenig Aufwand, gleiches Spiel.
+    2. **Besser auf Steam:** Neubau in **Godot** (natives Programm: weniger Eingabeverzögerung, freie Bildrate,
+       Editor, echte 3D-Modelle, saubere Projektstruktur; **GodotSteam** liefert Erfolge, Steam-Ranglisten,
+       Cloud-Saves → würde v0.16 ohne eigenen Server lösen). Nachteil: kompletter Neubau, Spielen per Link
+       umständlicher (Web-Export ~30–40 MB), langsamere Iteration.
+    Steam: 100 US-Dollar Gebühr pro Spiel (zurück ab 1.000 US-Dollar Umsatz), 30 % Umsatzanteil.
+    Wird entschieden, bevor v0.16 (Rangliste) gebaut wird, da Steam-Ranglisten das Backend ersetzen könnten.
   - **v0.15 Langzeit-Motivation („Grind“)** (Wunsch Fabian): mehr Karten und **aufwertbare Karten** (dauerhafte
     Kartenstufen in der Werkstatt, z. B. über Karten-Fragmente aus Kisten), ggf. Waffen-Upgrades;
     alternativ/zusätzlich **weniger Chips** pro Run. Ziel: Fortschritt über viele Runs spürbar halten.
