@@ -341,6 +341,21 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     | v0.23+ | Mörser- und Tarn-Roboter, Mk-II-Bosse (Welle 30–45), Elite-Varianten |
     | Ende | **Final Boss Overmind** (Welle 50) |
     | dazwischen | Grind (aufwertbare Karten), Spielernamen + Rangliste; optional Winter-/Jahreszeiten-Theme |
+  - **Feedback Raphael (12.12.2026, 20:44), für später einplanen:**
+    - **Treffer-Feedback muss „geiler“ werden:** z. B. kurzer Hit-Stop (wenige ms Einfrieren) bei Kills/Krits,
+      größere Explosionen und Trümmer, Schadenszahlen, Bildschirm-Puls bei Krits, kräftigere Sounds.
+    - **Krit-Combo fett sichtbar:** große Serienanzeige (z. B. unten mittig) mit steigender Intensität
+      (Größe, Farbe, Flammen/Glühen), Meilensteine bildschirmfüllend statt nur Text oben.
+    - **Karten sollen das Gameplay optisch verändern, keine reinen Passivboni:** jede Karte bekommt einen
+      sichtbaren Effekt (z. B. Extended Mag → größere Trommel an der Waffe, Speed Loader → Nachlade-Animation
+      mit Funken, Barrier → sichtbarer Schild vor dir). Reine Zahlenkarten überarbeiten oder ersetzen.
+    - **Elemente** (Feuer, Eis, Blitz …): Element-Munition als Karten, z. B. Feuer = Brennschaden + Flammen-
+      Tracer, Eis = verlangsamt/friert bei Krit ein (zerspringt), Blitz = Kettenblitz; ggf. Element-Kombos.
+      Passt gut zum Waffen-Update (v0.18/v0.19) oder als eigene Version davor.
+  - **Herzen wieder auffüllen** (Wunsch Fabian, Vorschlag offen): Optionen Herz-Drohne (seltenes schnelles
+    Ziel, Abschuss = +1 Herz), Heilung nach jedem Boss, „Perfekte Welle“ (kein Treffer) = +1 Herz,
+    Heilkarte (sofortige Wirkung, aufwertbar), Werkstatt-Upgrade „Zweite Chance“ (einmal pro Run mit 1 Herz
+    überleben). Goldener Kristall gibt aktuell +1 Herz.
   - **Boss- und Gegner-Konzept (v0.15 ff.):** Bosse: W5 Bulwark (rotierende Schildplatten, Kern kurz frei,
     3er-Salven), W10 Hive (Mutterschiff, Kamikaze-Drohnen, erst 4 Triebwerke, dann Kern), W15 Twin Sentinels
     (zwei Türme, abwechselnd, Schwachstelle nur beim Laden offen), W20 Juggernaut (marschiert auf dich zu,
