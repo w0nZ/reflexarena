@@ -10,7 +10,8 @@ Der Spieler bewegt sich nicht, kann aber in Deckung gehen.
 - Kommunikation mit Fabian: Deutsch, direkt und knapp.
 - Arbeitsweise: **git** nutzen, kleine, sinnvolle Commits mit deutschen Commit-Messages.
 - Größere Features auf eigenem Branch (`feature/...`), Merge nach `main` erst nach Fabians OK
-  (`main` wird sofort auf GitHub Pages veröffentlicht).
+  (`main` wird sofort auf GitHub Pages veröffentlicht). Getestet wird inzwischen oft direkt online
+  nach dem Merge (noch kaum externe Spieler, Stand 12.12.2026).
 - **Versionierung:** Bei jeder Spieländerung `VERSION`/`VERSION_DATE` in `index.html` erhöhen
   (Feature = Minor, Fix = Patch), Eintrag in `CHANGELOG.md`, Git-Tag `vX.Y.Z` setzen.
 
@@ -33,7 +34,8 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Treffer-Feedback (v0.9): Munitionsring/Waffen-Display, kritische Treffer, Krit-Serien, Mehrfach-Kills
 - Stationen & Ausweichen (v0.10): A/W/D-Positionen, S Deckung, R Nachladen, Kamerafahrt zu zufälligen Stationen
 - Upgrades & Meta (v0.11): Kartenwahl 1 aus 3, Kiste alle 5 Wellen, 23 Karten, Chips, Werkstatt, Start mit 3 Herzen
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.11.0**, Details in `CHANGELOG.md`)
+- Ausweichen (v0.12): 5 Positionen (A/D), Zielerfassung mit Laser + Reaktionszeit, Feuerabstand, Auto-Nachladen
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.12.0**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -102,6 +104,7 @@ Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm
 - `localStorage`: `reflexArenaMusic` = `{vol, on}`.
 
 ### Upgrades & Meta (v0.11, Abschnitt „Upgrades“ vor „Schießen“)
+- Upgrade-Karten im DOM haben die Klasse `.pcard` (nicht `.card` – die gehört zu den Statistik-Boxen).
 - `CARDS` (23, Felder `id,name,r,ic,d(level),crit?,cursed?,max?`), `RARITY` (Farbe, Grundgewicht), `L(id)` = Stufe im Run.
 - Ablauf: `waveCleared → break (1,2 s) → openPick() → [Kiste bei wave%5===0] → dealHand/renderPick →
   choosePick → closePick → startTravel`. `waveState='pick'` friert Spawns ein, Reste der Welle werden entfernt.
@@ -307,7 +310,7 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     Herzen über Werkstatt zurückkaufen.
   - **Balancing:** Die meisten Gegner haben 1 HP → ab Welle 6 mehr HP oder Schilde, damit Schadens-Upgrades
     zählen. Abstimmung per Auto-Aim-Bot-Vergleich.
-- **v0.12 Ausweichen überarbeitet** — umgesetzt auf Branch `feature/v0.12`, wartet auf Test.
+- **v0.12 Ausweichen überarbeitet** — erledigt (v0.12.0).
 - **Notiz für später (Fabian, 12.12.2026):** Rechte Maustaste (seit v0.10 frei, ebenso W seit v0.12) für einen **Spezialangriff**;
   **Mausrad oder Q** für **Waffenwechsel**. Passt ggf. zu den Upgrades (v0.11) oder als eigene Version danach.
 - **Rangliste Reaktionstest:** lokal einfach; online z. B. Supabase (fälschbar, Hardware-Unterschiede).

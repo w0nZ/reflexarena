@@ -3,7 +3,7 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
-## Unveröffentlicht (Branch `feature/v0.12`)
+## 0.12.0 – 12.12.2026
 Ausweichen überarbeitet (Feedback Fabian):
 - **5 Positionen** (links, Mitte links, Mitte, Mitte rechts, rechts): **A** = einen Schritt nach links,
   **D** = einen nach rechts, **S** = Deckung. W entfällt (frei für später)
@@ -13,6 +13,8 @@ Ausweichen überarbeitet (Feedback Fabian):
   geschossen wird auf den Laserpunkt. Ist die Ladung fertig, steht das Ziel fest
 - **Mindestabstand 0,45 s** zwischen Gegnerschüssen → keine unausweichlichen Doppeltreffer
 - **Automatisch nachladen**, wenn das Magazin leer ist (R bleibt für taktisches Nachladen)
+- GUI: Werkstatt-Karten nach Seltenheit sortiert (verfluchte zuletzt), Statistik-Boxen repariert
+  (Klassenkonflikt mit den Upgrade-Karten, jetzt `.pcard`), FPS-Anzeige oben rechts
 - Gemessen (Bot, Welle 4, je 3 Läufe): Schritt bei 50 % Ladung → Gegner treffen 18 % statt 52 %;
   bei 75 % → 6 % statt 8 %; sehr früher Schritt (30 %) → 39 % statt 30 % (Gegner zielen nach)
 
