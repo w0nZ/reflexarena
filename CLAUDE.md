@@ -214,11 +214,55 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
   Steuerung (Vorgabe Fabian, 12.12.2026): **A** = linke Deckung, **D** = rechte Deckung, **S** = Mitte,
   **R** = Nachladen. Ducken bleibt auf Rechtsklick/Leertaste. Offen: Nachladen nur noch mit R oder
   zusätzlich weiterhin automatisch in der Deckung?
-- **v0.11 Upgrades + Meta-Fortschritt:** nach jeder Welle 1 aus 3 Run-Modifikatoren (Roguelite-light).
-  Dazu eine Währung (z. B. Kristalle/Chips), die man im Run sammelt und dauerhaft gegen Buffs tauscht:
-  Start bewusst schwer, Motivation durch Freischalten. Designregel: Upgrades verstärken Treffsicherheit
-  und Tempo, ersetzen das Zielen nicht (kein Auto-Aim, keine Riesen-AoE). Reaktionstest bleibt ohne Buffs.
-  Passt zu Krits: z. B. „Krit lädt 1 Schuss nach“, „Krit-Serie verlangsamt kurz die Zeit“.
+- **v0.11 Upgrades + Meta-Fortschritt** (Konzept abgenommen von Fabian, 12.12.2026)
+  - **Designregel:** Upgrades belohnen Treffsicherheit und Tempo, ersetzen das Zielen nicht
+    (kein Auto-Aim, keine Riesen-AoE). Reaktionstest bleibt ohne Buffs.
+  - **Auswahl nach jeder Welle, 1 aus 3 Karten** (Pack-Opening-Gefühl):
+    1. Welle geschafft → Zeitlupe/Freeze, Musik gedämpft + Riser.
+    2. 3 Karten fliegen verdeckt rein, Rückseite leuchtet in Seltenheitsfarbe (Vorahnung).
+    3. Aufdecken per Klick oder automatisch nacheinander mit Flip-Sound. Episch: lila Blitz, tieferer Sound.
+       Legendär: Verzögerung, Karte zittert, goldene Lichtstrahlen, Bildschirm-Flash, eigener Sting.
+    4. Wahl per Klick oder Taste 1/2/3; gewählte Karte fliegt in Upgrade-Leiste unten links, Rest zerfällt.
+    5. 1× „Neu ziehen“ pro Run (mehr über Meta-Fortschritt).
+    6. Alle 5 Wellen **Kiste** statt Karten: springt auf, mind. eine Karte episch oder besser.
+    Während der Wahl läuft keine Spielzeit.
+  - **Seltenheiten:** Gewöhnlich (Cyan) 60 %, Selten (Blau) 28 %, Episch (Lila) 10 %, Legendär (Gold) 2 %;
+    Chancen steigen leicht mit der Welle. Gleiche Karte erneut → Stufe I → II → III.
+  - **Karten** (englische Namen, Effekt deutsch):
+    | Karte | Seltenheit | Effekt |
+    |---|---|---|
+    | Armor Piercer | gewöhnlich | Körpertreffer knacken Panzer sofort |
+    | Piercing Rounds | selten | Schuss durchschlägt erstes Ziel, trifft das dahinter |
+    | Scatter Shot | selten | 3 Schrotkugeln im kleinen Kegel, nur die mittlere kann kritten; kostet 2 Schuss |
+    | Ricochet | episch | Krit-Kill: Kugel springt auf nächsten Gegner |
+    | Overcharge | episch | Jeder 5. Schuss doppelter Schaden + kleine Explosion |
+    | Chain Lightning | legendär | Krit-Kill: Blitz springt auf 2 Gegner in der Nähe |
+    | Extended Mag | gewöhnlich | +3 Schuss pro Stufe |
+    | Speed Loader | gewöhnlich | 40 % schneller nachladen |
+    | Recycler | selten | Jeder Krit gibt 1 Schuss zurück |
+    | Last Word | episch | Letzte Kugel im Magazin: dreifacher Schaden + Explosion |
+    | Extra Heart | gewöhnlich | +1 Herz (maximal und sofort) |
+    | Early Warning | gewöhnlich | Gegner laden 15 % langsamer auf |
+    | Barrier | selten | Schild blockt 1 Treffer pro Welle |
+    | Vampire | episch | Alle 12 Krits +1 Herz |
+    | Deflect | legendär | Abtauchen in den letzten 150 ms vor dem Einschlag wirft die Kugel zurück, tötet den Schützen |
+    | Quickdraw | gewöhnlich | Kills unter 400 ms doppelte Punkte |
+    | Steady Hands | selten | Ein Fehlschuss alle 10 s bricht die Combo nicht |
+    | Focus | episch | Kill unter 300 ms → 1,5 s Zeitlupe |
+    | Time Warp | legendär | Krit-Serie 5 → 3 s Zeitlupe für alles außer dem Spieler |
+    | Gold Rush | gewöhnlich | Goldene Kristalle doppelt so oft |
+    | Bounty | selten | +50 % Meta-Währung in diesem Run |
+    | Glass Cannon (verflucht) | episch | Doppelte Punkte und Schaden, −2 Herzen |
+    | All In (verflucht) | episch | Krits dreifache Punkte, jeder Fehlschuss −100 |
+    Verfluchte Karten rot gerahmt. **Set-Bonus „Precision Build“** bei 3 Krit-Karten (z. B. Recycler,
+    Ricochet, Vampire): Schwachstellen leuchten heller und sind 15 % größer.
+  - **Meta-Fortschritt (Idee Raphael):** Währung **„Chips“** für Kills, mehr für Krits, Bonus pro Welle;
+    bleibt nach dem Run. **„Werkstatt“** im Menü: +1 Start-Herz (2×), +1 Basis-Magazin, +1 Neu ziehen pro Run,
+    Glück (bessere Seltenheiten), Start mit 1 zufälligen gewöhnlichen Karte und **Freischalten neuer Karten**
+    (Pool startet nur mit gewöhnlichen + einigen seltenen). **Start bewusst schwer: 3 statt 5 Herzen**,
+    Herzen über Werkstatt zurückkaufen.
+  - **Balancing:** Die meisten Gegner haben 1 HP → ab Welle 6 mehr HP oder Schilde, damit Schadens-Upgrades
+    zählen. Abstimmung per Auto-Aim-Bot-Vergleich.
 - **Rangliste Reaktionstest:** lokal einfach; online z. B. Supabase (fälschbar, Hardware-Unterschiede).
 - Messwerkzeug: Auto-Aim-Bot-Vergleich (Ziele/min, Kills, Welle) zwischen Versionen hat sich bewährt.
 
