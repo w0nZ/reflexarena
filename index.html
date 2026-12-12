@@ -98,6 +98,44 @@ button.sec{background:transparent;color:var(--cy);border:2px solid var(--cy);box
 .modes p{margin:8px 0 0;font-size:13px;color:#9fb3d9}
 button.alt{background:var(--pk);box-shadow:0 0 26px rgba(255,58,138,.6)}button.alt:hover{background:#ff7ab0}
 #wave.low{color:var(--rd);text-shadow:0 0 12px var(--rd)}
+/* Statistik */
+.panel.wide{width:min(860px,100%)}
+.panel h1.h2{font-size:clamp(32px,6vw,52px);margin-bottom:14px}
+.tabs{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:rgba(20,30,55,.6);border:1px solid rgba(53,224,255,.2);margin-bottom:16px}
+.tab{font:600 15px Inter;background:transparent;color:#9fb3d9;box-shadow:none;padding:8px 18px;min-height:40px;border-radius:9px}
+.tab:hover{background:rgba(53,224,255,.12)}
+.tab.on{background:var(--cy);color:#05070d}
+body.stats-open #hud{visibility:hidden}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:10px;margin-bottom:14px}
+.tiles div{background:rgba(20,30,55,.65);border:1px solid rgba(53,224,255,.2);border-radius:12px;padding:10px 8px}
+.tiles b{display:block;font:400 24px 'Russo One';color:#fff}
+.tiles span{font-size:12px;color:#9fb3d9}
+.tiles em{display:block;font-style:normal;font-size:12px;color:#9fb3d9}
+.card{background:rgba(12,18,36,.8);border:1px solid rgba(53,224,255,.2);border-radius:14px;padding:14px 14px 10px;margin-bottom:12px;text-align:left}
+.cardHead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.cardHead b{font:400 17px 'Russo One';color:#fff}
+.cardHead span{font-size:13px;color:#9fb3d9}
+.legend{display:flex;gap:16px;font-size:13px;color:#c8d6f0;margin:6px 0 2px;flex-wrap:wrap}
+.legend i{display:inline-block;vertical-align:middle;margin-right:6px}
+.legend .dot{width:9px;height:9px;border-radius:50%;background:var(--cy)}
+.legend .ln{width:16px;height:2px;background:var(--gd)}
+#chart{position:relative;height:250px}
+#chSvg{width:100%;height:100%;display:block;overflow:visible}
+#chSvg text{font:12px Inter;fill:#7f93b8}
+#chSvg .empty{font-size:15px;fill:#9fb3d9}
+#tip{position:absolute;top:0;pointer-events:none;background:#0b1224;border:1px solid rgba(53,224,255,.4);border-radius:9px;padding:7px 10px;font-size:13px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+#tip .d{color:#9fb3d9;font-size:12px}
+#tip .r{display:flex;align-items:center;gap:7px}
+#tip .r i{width:12px;height:2px}
+#tip .r b{color:#fff;font:400 15px 'Russo One'}
+details.card summary{cursor:pointer;color:#c8d6f0;font-size:14px;min-height:28px}
+.tblWrap{overflow-x:auto}
+#stTable{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px;font-variant-numeric:tabular-nums}
+#stTable th{color:#9fb3d9;font-weight:600;text-align:right;padding:5px 8px;border-bottom:1px solid rgba(53,224,255,.2)}
+#stTable td{text-align:right;padding:5px 8px;border-bottom:1px solid rgba(53,224,255,.08)}
+#stTable th:first-child,#stTable td:first-child{text-align:left}
+button.danger{color:#ff8a9a;border-color:#ff8a9a;margin-left:8px}
+button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
 </style>
 <div id="menu" class="screen">
   <div class="panel">
@@ -121,7 +159,26 @@ button.alt{background:var(--pk);box-shadow:0 0 26px rgba(255,58,138,.6)}button.a
       <div><button id="start">WELLEN</button><p>Arcade-Modus mit Deckung, Gegenfeuer und steigendem Tempo</p></div>
       <div><button id="startRT" class="alt">REAKTIONSTEST</button><p>60 Sekunden, nur Pop-up-Ziele, saubere Messung</p></div>
     </div>
+    <button class="sec" id="openStats">Statistik</button>
     <div class="best" id="best"></div>
+  </div>
+</div>
+<div id="statsS" class="screen hidden">
+  <div class="panel wide">
+    <h1 class="h2">STATISTIK</h1>
+    <div class="tabs" role="tablist">
+      <button class="tab on" role="tab" data-m="reaction" aria-selected="true">Reaktionstest</button>
+      <button class="tab" role="tab" data-m="waves" aria-selected="false">Wellen</button>
+    </div>
+    <div class="tiles" id="stTiles"></div>
+    <div class="card">
+      <div class="cardHead"><b id="chT"></b><span id="chSub"></span></div>
+      <div class="legend" id="chLeg"></div>
+      <div id="chart"><svg id="chSvg" role="img"></svg><div id="tip" class="hidden"></div></div>
+    </div>
+    <details class="card"><summary>Letzte Runden als Tabelle</summary><div class="tblWrap"><table id="stTable"></table></div></details>
+    <button class="sec" id="stBack">Zurück</button>
+    <button class="sec danger" id="stReset">Verlauf löschen</button>
   </div>
 </div>
 <div id="pause" class="screen hidden">
@@ -687,6 +744,127 @@ function saveHistory(entry){
 }
 const median=a=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return Math.round(s.length%2?s[m]:(s[m-1]+s[m])/2)};
 const stdev=a=>{if(a.length<2)return 0;const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.round(Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1)))};
+// ---------- Statistik-Bildschirm ----------
+const loadHistory=()=>{try{const h=JSON.parse(localStorage.getItem('reflexArenaHistory')||'[]');return Array.isArray(h)?h:[]}catch(e){return[]}};
+const fmtDate=d=>new Date(d).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'});
+const fmtDateTime=d=>new Date(d).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+let stMode='reaction';
+// Kennzahl je Modus: Reaktionstest → Ø Reaktion (niedriger besser), Wellen → Punkte (höher besser)
+const METRIC={
+  reaction:{key:'avg',title:'Ø Reaktionszeit pro Runde',sub:'niedriger = besser',unit:' ms',fmt:v=>Math.round(v)+' ms',ok:r=>r.avg>0,lowBetter:true},
+  waves:{key:'score',title:'Punkte pro Runde',sub:'höher = besser',unit:'',fmt:v=>Math.round(v).toLocaleString('de-DE'),ok:()=>true,lowBetter:false}
+};
+function openStats(){$('menu').classList.add('hidden');$('statsS').classList.remove('hidden');document.body.classList.add('stats-open');renderStats()}
+function closeStats(){$('statsS').classList.add('hidden');$('menu').classList.remove('hidden');document.body.classList.remove('stats-open');disarmReset()}
+function renderStats(){
+  const all=loadHistory().filter(r=>r&&r.m===stMode);
+  const M=METRIC[stMode];
+  document.querySelectorAll('.tab').forEach(t=>{const on=t.dataset.m===stMode;t.classList.toggle('on',on);t.setAttribute('aria-selected',on)});
+  // Kacheln
+  const rt=all.filter(r=>r.avg>0),avgs=rt.map(r=>r.avg);
+  const last5=avgs.slice(-5),prev5=avgs.slice(-10,-5);
+  const tiles=[['Runden',all.length]];
+  if(stMode==='reaction'){
+    tiles.push(['Bester Ø',avgs.length?Math.min(...avgs)+' ms':'–']);
+    const bests=rt.map(r=>r.best).filter(v=>v>0);
+    tiles.push(['Beste Einzelreaktion',bests.length?Math.min(...bests)+' ms':'–']);
+  }else{
+    tiles.push(['Highscore',all.length?Math.max(...all.map(r=>r.score||0)).toLocaleString('de-DE'):'–']);
+    tiles.push(['Beste Welle',all.length?Math.max(...all.map(r=>r.wave||0)):'–']);
+  }
+  tiles.push(['Ø Reaktion letzte 5',last5.length?Math.round(mean(last5))+' ms':'–']);
+  if(prev5.length){
+    const d=Math.round(mean(last5)-mean(prev5));
+    tiles.push(['Trend ggü. 5 davor',(d>0?'+':d<0?'−':'±')+Math.abs(d)+' ms',d<0?'schneller':d>0?'langsamer':'gleich']);
+  }else tiles.push(['Trend','–','ab 6 Runden']);
+  tiles.push(['Ø Trefferquote',all.length?Math.round(mean(all.map(r=>r.acc||0)))+' %':'–']);
+  const tEl=$('stTiles');tEl.innerHTML='';
+  for(const[l,v,s]of tiles){
+    const d=document.createElement('div'),b=document.createElement('b'),sp=document.createElement('span');
+    b.textContent=v;sp.textContent=l;d.append(b,sp);
+    if(s){const em=document.createElement('em');em.textContent=s;d.append(em)}
+    tEl.append(d);
+  }
+  // Diagramm
+  $('chT').textContent=M.title;$('chSub').textContent=M.sub;
+  drawChart(all.filter(M.ok).slice(-100),M);
+  // Tabelle (neueste zuerst)
+  const cols=stMode==='reaction'
+    ?[['Datum',r=>fmtDateTime(r.d)],['Ø',r=>r.avg?r.avg+' ms':'–'],['Median',r=>r.med?r.med+' ms':'–'],['Beste',r=>r.best?r.best+' ms':'–'],['Treffer',r=>r.n],['Quote',r=>r.acc+' %']]
+    :[['Datum',r=>fmtDateTime(r.d)],['Punkte',r=>(r.score||0).toLocaleString('de-DE')],['Welle',r=>r.wave],['Ø Reaktion',r=>r.avg?r.avg+' ms':'–'],['Quote',r=>r.acc+' %']];
+  const tb=$('stTable');tb.innerHTML='';
+  const hr=tb.insertRow();for(const[h]of cols){const th=document.createElement('th');th.textContent=h;hr.append(th)}
+  for(const r of all.slice(-15).reverse()){const tr=tb.insertRow();for(const[,f]of cols)tr.insertCell().textContent=f(r)}
+  if(!all.length){const c=tb.insertRow().insertCell();c.colSpan=cols.length;c.textContent='Noch keine Runden.'}
+}
+const SVGNS='http://www.w3.org/2000/svg';
+function svgEl(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.append(e);return e}
+function niceStep(range,target){const raw=range/target,p=10**Math.floor(Math.log10(raw)),f=raw/p;return(f<1.5?1:f<3?2:f<7?5:10)*p}
+function drawChart(rows,M){
+  const svg=$('chSvg'),box=$('chart'),tip=$('tip');
+  svg.innerHTML='';tip.classList.add('hidden');svg.onpointermove=svg.onpointerleave=null;
+  const W=box.clientWidth,H=box.clientHeight;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const vals=rows.map(r=>r[M.key]);
+  // gleitender Durchschnitt über 5 Runden glättet das Rauschen einzelner Runden
+  const ma=vals.map((_,i)=>i>=4?mean(vals.slice(i-4,i+1)):null);
+  const leg=$('chLeg');leg.innerHTML='';
+  const legItem=(cls,txt)=>{const s=document.createElement('span'),i=document.createElement('i');i.className=cls;s.append(i,txt);leg.append(s)};
+  legItem('dot','Einzelne Runde');if(vals.length>=5)legItem('ln','Gleitender Ø (5 Runden)');
+  svg.setAttribute('aria-label',`${M.title}: ${vals.length} Runden`);
+  if(!vals.length){
+    svgEl('text',{x:W/2,y:H/2,'text-anchor':'middle',class:'empty'},svg).textContent=
+      stMode==='reaction'?'Noch keine Runden – spiel einen Reaktionstest.':'Noch keine Runden im Wellenmodus.';
+    return;
+  }
+  const L=52,R=14,T=12,B=28,pw=W-L-R,ph=H-T-B;
+  let lo=Math.min(...vals),hi=Math.max(...vals);
+  if(hi-lo<1){lo-=10;hi+=10}
+  if(!M.lowBetter)lo=Math.min(lo,0);   // Punkte ab 0, damit Abstände ehrlich bleiben
+  const step=niceStep(hi-lo,4);lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;
+  const n=vals.length;
+  const X=i=>L+(n===1?pw/2:i/(n-1)*pw),Y=v=>T+ph-(v-lo)/(hi-lo)*ph;
+  // Raster + Achsen (zurückhaltend)
+  for(let v=lo;v<=hi+1e-9;v+=step){
+    svgEl('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:'rgba(127,147,184,.15)','stroke-width':1},svg);
+    svgEl('text',{x:L-8,y:Y(v)+4,'text-anchor':'end'},svg).textContent=Math.round(v).toLocaleString('de-DE');
+  }
+  const xt=Math.min(n,6);
+  for(let k=0;k<xt;k++){
+    const i=xt===1?0:Math.round(k*(n-1)/(xt-1));
+    svgEl('text',{x:X(i),y:H-8,'text-anchor':xt===1?'middle':k===0?'start':k===xt-1?'end':'middle'},svg).textContent=fmtDate(rows[i].d);
+  }
+  // Gleitender Ø als Linie
+  const mp=ma.map((v,i)=>v==null?null:`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).filter(Boolean);
+  if(mp.length>1)svgEl('polyline',{points:mp.join(' '),fill:'none',stroke:'#ffc93a','stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'},svg);
+  // Runden als Punkte mit Ring in Flächenfarbe
+  for(let i=0;i<n;i++)svgEl('circle',{cx:X(i),cy:Y(vals[i]),r:4,fill:'#35e0ff',stroke:'#0c1224','stroke-width':2},svg);
+  // Bestwert direkt beschriften
+  const bi=vals.indexOf(M.lowBetter?Math.min(...vals):Math.max(...vals));
+  const bl=svgEl('text',{x:X(bi),y:Y(vals[bi])+(M.lowBetter?18:-10),'text-anchor':bi<n/2?'start':'end'},svg);
+  bl.textContent='Bestwert '+M.fmt(vals[bi]);bl.style.fill='#c8d6f0';
+  // Hover: Fadenlinie rastet auf der nächsten Runde ein
+  const hair=svgEl('line',{y1:T,y2:T+ph,stroke:'rgba(200,214,240,.45)','stroke-width':1,visibility:'hidden'},svg);
+  const hl=svgEl('circle',{r:6,fill:'none',stroke:'#fff','stroke-width':2,visibility:'hidden'},svg);
+  svg.onpointermove=ev=>{
+    const rc=svg.getBoundingClientRect(),px=(ev.clientX-rc.left)*W/rc.width;
+    const i=n===1?0:clamp(Math.round((px-L)/pw*(n-1)),0,n-1);
+    hair.setAttribute('x1',X(i));hair.setAttribute('x2',X(i));hair.setAttribute('visibility','visible');
+    hl.setAttribute('cx',X(i));hl.setAttribute('cy',Y(vals[i]));hl.setAttribute('visibility','visible');
+    tip.innerHTML='';
+    const d=document.createElement('div');d.className='d';d.textContent=fmtDateTime(rows[i].d)+' · Runde '+(loadHistory().filter(r=>r.m===stMode&&M.ok(r)).length-n+i+1);tip.append(d);
+    const row=(col,val,lab)=>{const r=document.createElement('div');r.className='r';const k=document.createElement('i');k.style.background=col;const b=document.createElement('b');b.textContent=val;const s=document.createElement('span');s.textContent=lab;r.append(k,b,s);tip.append(r)};
+    row('#35e0ff',M.fmt(vals[i]),'Runde');
+    if(ma[i]!=null)row('#ffc93a',M.fmt(ma[i]),'Gleitender Ø');
+    tip.classList.remove('hidden');
+    const tx=X(i)*rc.width/W,tw=tip.offsetWidth;
+    tip.style.left=clamp(tx+12+tw>rc.width?tx-12-tw:tx+12,0,Math.max(0,rc.width-tw))+'px';
+  };
+  svg.onpointerleave=()=>{hair.setAttribute('visibility','hidden');hl.setAttribute('visibility','hidden');tip.classList.add('hidden')};
+}
+let resetArmed=0;
+function disarmReset(){clearTimeout(resetArmed);resetArmed=0;$('stReset').classList.remove('armed');$('stReset').textContent='Verlauf löschen'}
 const ratingFor=avg=>!avg?'Weiter üben!':avg<380?'Übermenschliche Reflexe':avg<480?'Profi-Niveau':avg<600?'Starke Reaktion':avg<750?'Solide – da geht noch was':'Aufwärmphase beendet';
 
 // Optionen: raw = Pointer Lock ohne OS-Beschleunigung, perf = Pixelratio 1
@@ -787,6 +965,16 @@ $('resume').addEventListener('click',resume);
 function toMenu(){state='menu';clearScene();['pause','over'].forEach(id=>$(id).classList.add('hidden'));$('menu').classList.remove('hidden');$('best').textContent=bestText();hudAll()}
 $('quit').addEventListener('click',toMenu);
 $('toMenu').addEventListener('click',toMenu);
+$('openStats').addEventListener('click',openStats);
+$('stBack').addEventListener('click',closeStats);
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{stMode=t.dataset.m;renderStats()}));
+// Löschen in zwei Schritten statt confirm()-Dialog
+$('stReset').addEventListener('click',()=>{
+  const b=$('stReset');
+  if(!resetArmed){b.classList.add('armed');b.textContent='Wirklich löschen?';resetArmed=setTimeout(disarmReset,3000);return}
+  try{localStorage.removeItem('reflexArenaHistory')}catch(e){}
+  disarmReset();renderStats();
+});
 // Empfindlichkeit: Regler im Menü und in der Pause bleiben synchron
 function setSens(v){
   sens=v;
@@ -817,6 +1005,7 @@ addEventListener('keydown',e=>{
   if(e.code==='Space'||e.code==='ShiftLeft'){if(state==='play'){if(mode!=='reaction')duckHeld=true;e.preventDefault()}}
   else if(e.code==='KeyM')muted=!muted;
   else if(e.code==='KeyF')$('fps').classList.toggle('hidden');
+  else if(e.code==='Escape'&&!$('statsS').classList.contains('hidden'))closeStats();
   else if(e.code==='KeyP'||e.code==='Escape'){if(state==='play')pause();else if(state==='pause'&&e.code==='KeyP')resume()}
 });
 addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='ShiftLeft')duckHeld=false});
@@ -825,6 +1014,7 @@ document.addEventListener('pointerlockchange',()=>{if(!locked()&&state==='play'&
 let wasLocked=false;
 addEventListener('resize',()=>{
   renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+  if(!$('statsS').classList.contains('hidden'))renderStats();
   cx=clamp(cx,0,innerWidth);cy=clamp(cy,0,innerHeight);
   placeCross();
 });

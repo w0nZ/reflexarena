@@ -100,6 +100,34 @@ async def main():
         if not hist:
             problems.append('Verlauf wurde nicht gespeichert')
 
+        # --- Statistik mit künstlichem Verlauf (25 Reaktionstests mit Lernkurve, 8 Wellenrunden)
+        await pg.evaluate("""() => {
+          const h=[], t0=Date.now()-25*86400000;
+          for(let i=0;i<25;i++){const avg=Math.round(620-i*7+(Math.random()-.5)*80);
+            h.push({d:t0+i*86400000,m:'reaction',avg,med:avg-12,best:avg-150,n:30,acc:80,score:9000,wave:0});}
+          for(let i=0;i<8;i++)h.push({d:t0+i*3*86400000,m:'waves',avg:700,med:690,best:420,n:20,acc:65,score:4000+i*900,wave:3+(i>>1)});
+          localStorage.setItem('reflexArenaHistory',JSON.stringify(h));
+        }""")
+        await pg.click('#toMenu'); await pg.wait_for_timeout(300)
+        await pg.click('#openStats'); await pg.wait_for_timeout(300)
+        box = await pg.locator('#chSvg').bounding_box()
+        await pg.mouse.move(box['x'] + box['width'] * 0.7, box['y'] + box['height'] / 2)
+        await pg.wait_for_timeout(200)
+        if await pg.locator('#tip').is_hidden():
+            problems.append('Tooltip im Diagramm erscheint nicht')
+        await shot(pg, '8_stats_reaction.png')
+        dots = await pg.locator('#chSvg circle[fill="#35e0ff"]').count()
+        if dots != 25:
+            problems.append(f'Diagramm: {dots} statt 25 Punkte')
+        await pg.click('.tab[data-m="waves"]'); await pg.wait_for_timeout(200)
+        await shot(pg, '9_stats_waves.png')
+        await pg.click('#stReset'); await pg.click('#stReset'); await pg.wait_for_timeout(200)
+        if await pg.evaluate("localStorage.getItem('reflexArenaHistory')"):
+            problems.append('Verlauf löschen funktioniert nicht')
+        await pg.set_viewport_size({'width': 390, 'height': 800}); await pg.wait_for_timeout(300)
+        await shot(pg, '10_stats_narrow.png')
+        await pg.keyboard.press('Escape')
+
         print('Fehler:', errs or 'keine')
         await b.close()
     problems += errs

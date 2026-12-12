@@ -22,6 +22,7 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Empfindlichkeitsregler auch im Pause-Menü
 - **Reaktionstest-Modus** (60 s) und Rundenverlauf in `localStorage`
 - Zielgefühl: Szene steht beim Zielen still, Optionen „Rohe Mausdaten“/„Leistungsmodus“, FPS-Anzeige (F)
+- **Statistik-Bildschirm** (Menü → Statistik): Kacheln, SVG-Verlaufsdiagramm mit gleitendem Ø (5), Tabelle
 
 ## Dateien
 - `index.html` – das komplette Spiel (HTML, CSS, JS in einer Datei, ~800 Zeilen)
@@ -52,7 +53,13 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 ### Code-Aufbau in `index.html` (Abschnitte im Script)
 Renderer/Szene → Audio (`sfx`) → Zustand + Schwierigkeit (`D`) → Gegner (spawn/build) →
 Effekte (Partikel, Tracer, schwebender Text) → HUD → Schießen/Treffer → Gegner-Update →
-Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over) → Eingaben
+Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm) → Eingaben
+
+### Statistik-Bildschirm
+Tabs Reaktionstest/Wellen (`stMode`), Kennzahl je Modus in `METRIC` (Reaktion: Ø ms, niedriger besser;
+Wellen: Punkte, Achse ab 0). Diagramm handgebaut als SVG (`drawChart`): Punkte = Runden (Cyan),
+Linie = gleitender Ø über 5 Runden (Gold), Bestwert beschriftet, Hover-Fadenlinie + Tooltip, max. 100 Runden.
+Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm()`, blockiert sonst Tests).
 
 ## Modi
 - `mode='waves'`: Wellenmodus (unten beschrieben)
@@ -102,11 +109,10 @@ Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over) → Eingaben
 - Robotermodell skaliert per `RS=1.25`, Versteck-Tiefe `HID=2.8`.
 
 ## Ideen für nächste Schritte
-1. **Fortschritt:** Statistik-Bildschirm mit Diagramm aus `reflexArenaHistory` (Daten werden schon gespeichert)
-2. Empfindlichkeit eher als „Pixel pro cm Mausweg“ statt cm/360° (Lightgun-Cursor, keine Kameradrehung)
-3. Bossgegner alle 5 Wellen, mehr Gegnertypen (z. B. Schild-Roboter, Kamikaze-Drohnen)
-4. Bessere Modelle/Effekte, Treffer-Feedback, Musik
-5. Desktop-App-Version (z. B. Tauri/Electron) oder Port nach Godot, falls es ein „echtes“ Spiel werden soll
+1. Empfindlichkeit eher als „Pixel pro cm Mausweg“ statt cm/360° (Lightgun-Cursor, keine Kameradrehung)
+2. Bossgegner alle 5 Wellen, mehr Gegnertypen (z. B. Schild-Roboter, Kamikaze-Drohnen)
+3. Bessere Modelle/Effekte, Treffer-Feedback, Musik
+4. Desktop-App-Version (z. B. Tauri/Electron) oder Port nach Godot, falls es ein „echtes“ Spiel werden soll
 
 ## Testen
 ```

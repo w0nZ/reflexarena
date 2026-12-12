@@ -15,6 +15,11 @@ keine Installation nötig. Three.js liegt in `vendor/`, das Spiel läuft also au
 - **Reaktionstest:** 60 Sekunden, je ein Pop-up-Ziel mit zufälliger Wartezeit, kein Gegenfeuer.
   Auswertung: Ø, Median, beste Zeit, Streuung (σ), Treffer, Verpasst, Trefferquote
 
+## Statistik
+
+Im Menü unter **Statistik**: Verlauf aller Runden (lokal im Browser gespeichert) mit Diagramm,
+gleitendem Durchschnitt und Trend, getrennt nach Modus.
+
 ## Steuerung
 
 - Maus: zielen · Linksklick: schießen
