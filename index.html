@@ -87,6 +87,11 @@ button.sec{background:transparent;color:var(--cy);border:2px solid var(--cy);box
 .stats span{font-size:13px;color:#9fb3d9}
 .stats .hl b{color:var(--gd)}
 #rating{font:400 24px 'Russo One';color:var(--pk);text-shadow:0 0 18px var(--pk)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px}
+.modes button{width:100%;padding:14px 10px}
+.modes p{margin:8px 0 0;font-size:13px;color:#9fb3d9}
+button.alt{background:var(--pk);box-shadow:0 0 26px rgba(255,58,138,.6)}button.alt:hover{background:#ff7ab0}
+#wave.low{color:var(--rd);text-shadow:0 0 12px var(--rd)}
 </style>
 <div id="menu" class="screen">
   <div class="panel">
@@ -101,7 +106,10 @@ button.sec{background:transparent;color:var(--cy);border:2px solid var(--cy);box
       <div class="w"><b>Goldene Kristalle</b> = Bonuspunkte und ein Extraleben</div>
     </div>
     <div class="sens"><label for="sens">Maus-Empfindlichkeit</label><input id="sens" type="range" min="0.3" max="3" step="0.05" value="1"><span id="sensV">1.00</span></div>
-    <button id="start">START</button>
+    <div class="modes">
+      <div><button id="start">WELLEN</button><p>Arcade-Modus mit Deckung, Gegenfeuer und steigendem Tempo</p></div>
+      <div><button id="startRT" class="alt">REAKTIONSTEST</button><p>60 Sekunden, nur Pop-up-Ziele, saubere Messung</p></div>
+    </div>
     <div class="best" id="best"></div>
   </div>
 </div>
@@ -109,21 +117,24 @@ button.sec{background:transparent;color:var(--cy);border:2px solid var(--cy);box
   <div class="panel">
     <h1>PAUSE</h1>
     <p class="sub">Esc oder P zum Pausieren · M = Ton an/aus</p>
+    <div class="sens"><label for="sens2">Maus-Empfindlichkeit</label><input id="sens2" type="range" min="0.3" max="3" step="0.05" value="1"><span id="sensV2">1.00</span></div>
     <button id="resume">WEITER</button><br>
     <button class="sec" id="quit">Beenden</button>
   </div>
 </div>
 <div id="over" class="screen hidden">
   <div class="panel">
-    <h1>GAME <span>OVER</span></h1>
+    <h1 id="overT">GAME <span>OVER</span></h1>
     <div id="rating"></div>
     <div class="stats" id="stats"></div>
-    <button id="again">NOCHMAL</button>
+    <button id="again">NOCHMAL</button><br>
+    <button class="sec" id="toMenu">Menü</button>
     <div class="best" id="best2"></div>
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="vendor/three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -232,18 +243,21 @@ const sfx={
 
 // ---------- Zustand ----------
 const MAX_AMMO=8,MAX_LIVES=5,RS=1.25,HID=2.8;
+const RT_DUR=60,RT_LIFE=1.5;          // Reaktionstest: Dauer, Standzeit eines Ziels (s)
+let mode='waves',rtLeft=0,rtNext=0;    // mode: 'waves' | 'reaction'
 let state='menu',wave=1,score=0,lives=MAX_LIVES,ammo=MAX_AMMO,combo=0,maxCombo=0;
 let duckHeld=false,duckT=0,reloadT=0,invuln=0,shake=0,gunKick=0,gameTime=0,clock=0;
 let waveState='active',toSpawn=0,spawnT=0,breakT=0,friendlyT=8,goldT=12,waveDamage=0;
 let cx=innerWidth/2,cy=innerHeight/2,sens=1;
 let enemies=[];const fx=[];
 let stats;
-const resetStats=()=>stats={shots:0,hits:0,kills:0,heads:0,reactions:[],preempt:0,robots:0,friendly:0,gold:0,damage:0,escaped:0};
+const resetStats=()=>stats={shots:0,hits:0,kills:0,heads:0,reactions:[],preempt:0,robots:0,friendly:0,gold:0,damage:0,escaped:0,missed:0};
 
 const D={
-  tele:()=>Math.max(0.42,1.5-(wave-1)*0.12),
-  aim:()=>rand(0.15,0.45)*Math.max(0.4,1-(wave-1)*0.08),
-  maxActive:()=>Math.min(7,1+Math.ceil(wave*0.7)),
+  tele:()=>Math.max(0.42,1.8-(wave-1)*0.15),
+  aim:()=>rand(0.35,0.8)*Math.max(0.35,1-(wave-1)*0.09),
+  maxActive:()=>Math.min(7,Math.ceil(wave*0.75)),
+  maxCharge:()=>wave<=2?1:wave<=5?2:9,
   interval:()=>Math.max(0.3,1.7-(wave-1)*0.15),
   count:()=>6+wave*3,
   droneChance:()=>Math.min(0.5,0.15+wave*0.05),
@@ -298,7 +312,9 @@ function spawnRobot(){
   const orb=new THREE.Mesh(G.orb,orbMat);orb.position.set(0.6,1.1,0.55);orb.scale.setScalar(0.01);
   g.add(body,chest,head,eye,ant,armL,armR,orb);
   g.scale.setScalar(RS);g.position.set(c.x+rand(-0.5,0.5),-HID,c.z-1.0);scene.add(g);
-  const e={type:'robot',g,head,eyeMat,orb,crate:c,state:'rise',t:0,hp:armored?2:1,armored,shots:0,fired:false,alive:true,charge:0,reactStart:gameTime+0.08,wait:0};
+  // Reaktionstest: fast sofort sichtbar (ab ~30 ms über der Kiste), Messung ab da
+  const quick=mode==='reaction';
+  const e={type:'robot',g,head,eyeMat,orb,crate:c,state:'rise',t:0,riseT:quick?0.08:0.2,hp:armored?2:1,armored,shots:0,fired:false,alive:true,charge:0,reactStart:gameTime+(quick?0.03:0.08),wait:0};
   tag(e,[body,chest,head,eye,armL,armR],[head,eye]);
   enemies.push(e);stats.robots++;
 }
@@ -338,6 +354,7 @@ function spawnGold(){
 }
 function removeEnemy(e){e.alive=false;scene.remove(e.g);if(e.crate)e.crate.busy=false}
 const hostiles=()=>enemies.filter(e=>e.alive&&(e.type==='robot'||e.type==='drone')).length;
+const charging=()=>enemies.filter(e=>e.alive&&e.state==='charge').length;
 
 // ---------- Effekte ----------
 function explode(pos,color,n,size){
@@ -383,7 +400,10 @@ function updFx(dt){
 const mult=()=>1+Math.min(3,Math.floor(combo/5))*0.5;
 function hudAll(){
   $('score').textContent=score.toLocaleString('de-DE');
-  $('wave').textContent='WELLE '+wave;
+  const rt=mode==='reaction';
+  if(!rt)$('wave').textContent='WELLE '+wave;
+  $('wave').classList.toggle('low',rt&&rtLeft<10);
+  $('lives').classList.toggle('hidden',rt);$('ammo').classList.toggle('hidden',rt);
   $('combo').textContent=combo>=3?`x${mult().toFixed(1)} · COMBO ${combo}`:'';
   $('lives').textContent='♥'.repeat(Math.max(0,lives));
   $('ammo').innerHTML=Array.from({length:MAX_AMMO},(_,i)=>`<i class="${i<ammo?'':'e'}"></i>`).join('');
@@ -411,7 +431,8 @@ function castHit(){
 function shoot(){
   if(state!=='play'||duckT>0.3)return;
   if(ammo<=0){sfx.empty();return}
-  ammo--;stats.shots++;sfx.shot();gunKick=1;muzzleMat.opacity=1;
+  if(mode!=='reaction')ammo--;
+  stats.shots++;sfx.shot();gunKick=1;muzzleMat.opacity=1;
   updRay();const h=castHit();
   if(h&&h.object.userData.e&&h.object.userData.e.alive)hitEnemy(h.object.userData.e,h.object.userData.part,h.point);
   else{combo=0;if(h)explode(h.point,0xffb050,4,0.4)}
@@ -474,10 +495,11 @@ function updRobot(e,dt){
   e.t+=dt;const p=e.g.position;
   e.g.lookAt(camera.position.x,p.y,camera.position.z);
   if(e.state==='rise'){
-    const k=Math.min(1,e.t/0.2);p.y=-HID*(1-k)*(1-k);
-    if(k>=1){p.y=0;e.state='aim';e.t=0;e.wait=D.aim()}
+    const k=Math.min(1,e.t/e.riseT);p.y=-HID*(1-k)*(1-k);
+    if(k>=1){p.y=0;e.state='aim';e.t=0;e.wait=mode==='reaction'?RT_LIFE:D.aim()}
   }else if(e.state==='aim'){
-    if(e.t>=e.wait){e.state='charge';e.t=0}
+    if(mode==='reaction'){if(e.t>=e.wait){e.missed=true;e.state='sink';e.t=0}}
+    else if(e.t>=e.wait&&charging()<D.maxCharge()){e.state='charge';e.t=0}
   }else if(e.state==='charge'){
     const T=D.tele();e.charge=e.t/T;
     e.orb.scale.setScalar(0.2+e.charge*1.4);
@@ -489,7 +511,7 @@ function updRobot(e,dt){
     }
   }else if(e.state==='sink'){
     const k=Math.min(1,e.t/0.25);p.y=-HID*k;
-    if(k>=1){stats.escaped++;removeEnemy(e)}
+    if(k>=1){if(e.missed){stats.missed++;combo=0;hudAll()}else stats.escaped++;removeEnemy(e)}
   }
 }
 function updDrone(e,dt){
@@ -504,7 +526,7 @@ function updDrone(e,dt){
   e.g.rotation.z=-e.vel.x*0.06;e.g.rotation.x=e.vel.z*0.05;
   if(e.state==='patrol'){
     e.cool-=dt;e.lightMat.color.setHex(0x35e0ff);
-    if(e.cool<=0){e.state='charge';e.t=0}
+    if(e.cool<=0&&charging()<D.maxCharge()){e.state='charge';e.t=0}
   }else if(e.state==='charge'){
     const T=D.tele()*1.15;e.charge=e.t/T;
     e.lightMat.color.setHex(Math.sin(e.t*(10+40*e.charge))>0?0xff2a3a:0xffffff);
@@ -539,10 +561,22 @@ function waveCleared(){
   score+=bonus;banner('WELLE '+wave+' GESCHAFFT',small);sfx.gold();hudAll();
 }
 
+const fmtTime=s=>{s=Math.ceil(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function updReaction(dt){
+  rtLeft-=dt;
+  $('wave').textContent=fmtTime(Math.max(0,rtLeft));
+  $('wave').classList.toggle('low',rtLeft<10);
+  if(rtLeft<=0){gameOver();return}
+  // genau ein Ziel; nach dessen Ende zufällige Wartezeit, damit man den Takt nicht vorhersehen kann
+  if(!enemies.some(e=>e.alive)){rtNext-=dt;if(rtNext<=0){spawnRobot();rtNext=rand(0.6,1.8)}}
+}
 function update(dt){
   gameTime+=dt;invuln-=dt;
+  if(mode==='reaction')updReaction(dt);
+  if(state!=='play')return;
   if(duckT>0.85&&ammo<MAX_AMMO){reloadT+=dt;if(reloadT>0.28){ammo=MAX_AMMO;sfx.reload();hudAll()}}else reloadT=0;
-  if(waveState==='active'){
+  const waves=mode==='waves';
+  if(waves&&waveState==='active'){
     if(toSpawn>0){
       spawnT-=dt;
       if(spawnT<=0&&hostiles()<D.maxActive()){
@@ -552,7 +586,7 @@ function update(dt){
     }else if(hostiles()===0)waveCleared();
     friendlyT-=dt;if(friendlyT<=0){if(wave>=2)spawnFriendly();friendlyT=rand(7,13)}
     goldT-=dt;if(goldT<=0){spawnGold();goldT=rand(10,18)}
-  }else if(waveState==='break'){breakT-=dt;if(breakT<=0)startWave(wave+1)}
+  }else if(waves&&waveState==='break'){breakT-=dt;if(breakT<=0)startWave(wave+1)}
   let danger=0;
   for(const e of enemies){
     if(!e.alive)continue;
@@ -609,11 +643,24 @@ requestAnimationFrame(loop);
 let best={score:0,rt:0};
 try{best=Object.assign(best,JSON.parse(localStorage.getItem('reflexArenaBest')||'{}'))}catch(e){}
 try{const s=parseFloat(localStorage.getItem('reflexArenaSens'));if(s)sens=s}catch(e){}
-$('sens').value=sens;$('sensV').textContent=sens.toFixed(2);
 function bestText(){
-  return best.score?`Highscore: ${best.score.toLocaleString('de-DE')}`+(best.rt?` · Beste Ø-Reaktion: ${best.rt} ms`:''):'';
+  const p=[];
+  if(best.score)p.push(`Highscore: ${best.score.toLocaleString('de-DE')}`);
+  if(best.rt)p.push(`Beste Ø-Reaktion (Wellen): ${best.rt} ms`);
+  if(best.rtTest)p.push(`Reaktionstest-Rekord: Ø ${best.rtTest} ms`);
+  return p.join(' · ');
 }
 $('best').textContent=bestText();
+// Verlauf aller Runden, Grundlage für die spätere Fortschrittsanzeige
+function saveHistory(entry){
+  try{
+    const h=JSON.parse(localStorage.getItem('reflexArenaHistory')||'[]');
+    h.push(entry);localStorage.setItem('reflexArenaHistory',JSON.stringify(h.slice(-300)));
+  }catch(e){}
+}
+const median=a=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return Math.round(s.length%2?s[m]:(s[m-1]+s[m])/2)};
+const stdev=a=>{if(a.length<2)return 0;const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.round(Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1)))};
+const ratingFor=avg=>!avg?'Weiter üben!':avg<380?'Übermenschliche Reflexe':avg<480?'Profi-Niveau':avg<600?'Starke Reaktion':avg<750?'Solide – da geht noch was':'Aufwärmphase beendet';
 
 function lock(){
   try{
@@ -623,13 +670,19 @@ function lock(){
 }
 const locked=()=>document.pointerLockElement===canvas;
 function clearScene(){for(const e of enemies)removeEnemy(e);enemies=[];for(const c of crates)c.busy=false}
-function startGame(){
+function startGame(m){
+  if(m)mode=m;
   initAudio();clearScene();resetStats();
   score=0;lives=MAX_LIVES;ammo=MAX_AMMO;combo=0;maxCombo=0;gameTime=0;invuln=0;duckHeld=false;
   friendlyT=8;goldT=rand(9,14);
   cx=innerWidth/2;cy=innerHeight/2;
   ['menu','over','pause'].forEach(id=>$(id).classList.add('hidden'));
-  state='play';startWave(1);hudAll();lock();
+  state='play';
+  if(mode==='reaction'){
+    wave=1;rtLeft=RT_DUR;rtNext=2.2;$('wave').textContent=fmtTime(RT_DUR);
+    banner('REAKTIONSTEST','60 Sekunden · Ziele so schnell wie möglich treffen');sfx.wave();
+  }else startWave(1);
+  hudAll();lock();
 }
 function pause(){if(state!=='play')return;state='pause';duckHeld=false;$('pause').classList.remove('hidden');if(locked())document.exitPointerLock()}
 function resume(){state='play';$('pause').classList.add('hidden');last=performance.now();initAudio();lock()}
@@ -638,12 +691,35 @@ function gameOver(){
   const r=stats.reactions,avg=r.length?Math.round(r.reduce((a,b)=>a+b,0)/r.length):0,bestR=r.length?Math.min(...r):0;
   const acc=stats.shots?Math.round(stats.hits/stats.shots*100):0;
   const pre=stats.kills?Math.round(stats.preempt/stats.kills*100):0;
+  const med=median(r);
+  saveHistory({d:Date.now(),m:mode,avg,med,best:bestR,n:r.length,acc,score,wave:mode==='waves'?wave:0});
+  $('rating').textContent=ratingFor(avg);
+  let cells;
+  if(mode==='reaction'){
+    const rec=avg&&r.length>=10&&(!best.rtTest||avg<best.rtTest);
+    if(rec)best.rtTest=avg;
+    try{localStorage.setItem('reflexArenaBest',JSON.stringify(best))}catch(e){}
+    $('overT').innerHTML='ZEIT <span>UM</span>';
+    cells=[
+      ['Ø Reaktionszeit'+(rec?' (neuer Rekord!)':''),avg?avg+' ms':'–',true],
+      ['Median',med?med+' ms':'–',true],
+      ['Beste Reaktion',bestR?bestR+' ms':'–'],
+      ['Streuung (σ)',r.length>1?'±'+stdev(r)+' ms':'–'],
+      ['Treffer',stats.kills],
+      ['Verpasst',stats.missed],
+      ['Trefferquote',acc+' %'],
+      ['Kopftreffer',stats.heads],
+      ['Punkte',score.toLocaleString('de-DE')]
+    ];
+    if(r.length<10)$('rating').textContent='Mind. 10 Treffer für eine Wertung';
+    return showOver(cells);
+  }
+  $('overT').innerHTML='GAME <span>OVER</span>';
   const newHS=score>best.score;
   if(newHS)best.score=score;
   if(avg&&r.length>=5&&(!best.rt||avg<best.rt))best.rt=avg;
   try{localStorage.setItem('reflexArenaBest',JSON.stringify(best))}catch(e){}
-  $('rating').textContent=!avg?'Weiter üben!':avg<380?'Übermenschliche Reflexe':avg<480?'Profi-Niveau':avg<600?'Starke Reaktion':avg<750?'Solide – da geht noch was':'Aufwärmphase beendet';
-  const cells=[
+  cells=[
     ['Punkte'+(newHS?' (neuer Rekord!)':''),score.toLocaleString('de-DE'),true],
     ['Welle erreicht',wave],
     ['Ø Reaktionszeit',avg?avg+' ms':'–',true],
@@ -654,6 +730,9 @@ function gameOver(){
     ['Max. Combo',maxCombo],
     ['Grüne erwischt',stats.friendly]
   ];
+  showOver(cells);
+}
+function showOver(cells){
   $('stats').innerHTML='';
   for(const[l,v,h]of cells){
     const d=document.createElement('div');if(h)d.className='hl';
@@ -665,23 +744,34 @@ function gameOver(){
 }
 
 // ---------- Eingaben ----------
-$('start').addEventListener('click',startGame);
-$('again').addEventListener('click',startGame);
+$('start').addEventListener('click',()=>startGame('waves'));
+$('startRT').addEventListener('click',()=>startGame('reaction'));
+$('again').addEventListener('click',()=>startGame());
 $('resume').addEventListener('click',resume);
-$('quit').addEventListener('click',()=>{state='menu';clearScene();$('pause').classList.add('hidden');$('menu').classList.remove('hidden');hudAll()});
-$('sens').addEventListener('input',e=>{sens=parseFloat(e.target.value);$('sensV').textContent=sens.toFixed(2);try{localStorage.setItem('reflexArenaSens',sens)}catch(x){}});
+function toMenu(){state='menu';clearScene();['pause','over'].forEach(id=>$(id).classList.add('hidden'));$('menu').classList.remove('hidden');$('best').textContent=bestText();hudAll()}
+$('quit').addEventListener('click',toMenu);
+$('toMenu').addEventListener('click',toMenu);
+// Empfindlichkeit: Regler im Menü und in der Pause bleiben synchron
+function setSens(v){
+  sens=v;
+  for(const id of['sens','sens2'])$(id).value=v;
+  for(const id of['sensV','sensV2'])$(id).textContent=v.toFixed(2);
+  try{localStorage.setItem('reflexArenaSens',v)}catch(x){}
+}
+for(const id of['sens','sens2'])$(id).addEventListener('input',e=>setSens(parseFloat(e.target.value)));
+setSens(sens);
 addEventListener('mousemove',e=>{
   if(locked()){cx+=e.movementX*sens;cy+=e.movementY*sens}else{cx=e.clientX;cy=e.clientY}
   cx=clamp(cx,0,innerWidth);cy=clamp(cy,0,innerHeight);
 });
 addEventListener('mousedown',e=>{
   if(state!=='play')return;
-  if(e.button===0)shoot();else if(e.button===2)duckHeld=true;
+  if(e.button===0)shoot();else if(e.button===2&&mode!=='reaction')duckHeld=true;
 });
 addEventListener('mouseup',e=>{if(e.button===2)duckHeld=false});
 addEventListener('contextmenu',e=>{if(state==='play'||e.target===canvas)e.preventDefault()});
 addEventListener('keydown',e=>{
-  if(e.code==='Space'||e.code==='ShiftLeft'){if(state==='play'){duckHeld=true;e.preventDefault()}}
+  if(e.code==='Space'||e.code==='ShiftLeft'){if(state==='play'){if(mode!=='reaction')duckHeld=true;e.preventDefault()}}
   else if(e.code==='KeyM')muted=!muted;
   else if(e.code==='KeyP'||e.code==='Escape'){if(state==='play')pause();else if(state==='pause'&&e.code==='KeyP')resume()}
 });
@@ -694,6 +784,14 @@ addEventListener('resize',()=>{
   cx=clamp(cx,0,innerWidth);cy=clamp(cy,0,innerHeight);
 });
 resetStats();hudAll();
+// Nur für automatisierte Tests (index.html?test): Zustand und Bildschirmposition der Ziele
+if(/[?&]test\b/.test(location.search))window.__ra={
+  info:()=>({state,mode,wave,lives,score,rtLeft,stats}),
+  targets:()=>enemies.filter(e=>e.alive&&e.state!=='rise').map(e=>{
+    const v=(e.head||e.g).getWorldPosition(V()).project(camera);
+    return{type:e.type,x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight};
+  })
+};
 }
 </script>
 </body>

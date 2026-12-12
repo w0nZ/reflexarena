@@ -6,13 +6,20 @@ Fokus: Reaktionszeit und Hand-Auge-Koordination.
 ## Starten
 
 `index.html` im Browser öffnen (Chrome, Edge, Firefox, Safari). Läuft auf Mac und Windows,
-keine Installation nötig. Three.js wird vom CDN geladen, beim ersten Start braucht es also Internet.
+keine Installation nötig. Three.js liegt in `vendor/`, das Spiel läuft also auch offline
+(Fonts fallen ohne Internet auf Systemschriften zurück).
+
+## Modi
+
+- **Wellen:** Arcade-Modus mit Deckung, Gegenfeuer und steigendem Tempo
+- **Reaktionstest:** 60 Sekunden, je ein Pop-up-Ziel mit zufälliger Wartezeit, kein Gegenfeuer.
+  Auswertung: Ø, Median, beste Zeit, Streuung (σ), Treffer, Verpasst, Trefferquote
 
 ## Steuerung
 
 - Maus: zielen · Linksklick: schießen
 - Rechtsklick oder Leertaste halten: Deckung (lädt nach)
-- Esc / P: Pause · M: Ton an/aus
+- Esc / P: Pause (Empfindlichkeit auch dort einstellbar) · M: Ton an/aus
 
 ## Gegner
 
@@ -27,6 +34,9 @@ keine Installation nötig. Three.js wird vom CDN geladen, beim ersten Start brau
 
 ```
 pip install playwright && playwright install chromium
-npm i three@0.128.0   # lokale Kopie, falls das CDN nicht erreichbar ist
 python3 tests/smoke_test.py
 ```
+
+Der Test blockiert das CDN (prüft den Offline-Start), misst den Lebensverlust in Welle 1
+ohne Gegenwehr und spielt den Reaktionstest per Auto-Aim durch. Dafür stellt `index.html?test`
+einen kleinen Hook `window.__ra` bereit.

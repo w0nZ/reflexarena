@@ -15,34 +15,46 @@ Spielbarer Prototyp, headless getestet (Playwright + Chrome/SwiftShader): keine 
 Gegner, Deckung, Nachladen, Warnanzeige und Game-Over-Auswertung funktionieren.
 **Noch nicht mit echter Maus getestet** → Spielgefühl und Schwierigkeit brauchen Feintuning.
 
-Commits bisher:
-1. Erster spielbarer Prototyp
-2. README und Playwright-Smoke-Test
-3. Diese Datei (CLAUDE.md)
+Git-Historie: Die ursprünglichen Commits gingen verloren, das Repo wurde am 12.12.2026 neu
+angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
+- Three.js lokal in `vendor/` (CDN nur noch Fallback) → läuft offline
+- Welle 1–2 entschärft, max. gleichzeitig aufladende Gegner begrenzt
+- Empfindlichkeitsregler auch im Pause-Menü
+- **Reaktionstest-Modus** (60 s) und Rundenverlauf in `localStorage`
 
 ## Dateien
-- `index.html` – das komplette Spiel (HTML, CSS, JS in einer Datei, ~700 Zeilen)
+- `index.html` – das komplette Spiel (HTML, CSS, JS in einer Datei, ~800 Zeilen)
+- `vendor/three.min.js` – Three.js r128 (lokale Kopie)
 - `README.md` – Kurzbeschreibung, Steuerung, Teststart
-- `tests/smoke_test.py` – spielt das Spiel headless an, speichert Screenshots in `tests/shots/`
+- `tests/smoke_test.py` – Menü, Wellen, Pause, Reaktionstest per Auto-Aim; CDN geblockt; Screenshots in `tests/shots/`
 - `.gitignore` – ignoriert `node_modules/`, `tests/shots/`, `.DS_Store`
 
 ## Technik
-- **Three.js r128** vom CDN (`cdnjs.cloudflare.com`), kein Build-Schritt
+- **Three.js r128** aus `vendor/`, Fallback CDN (`cdnjs.cloudflare.com`), kein Build-Schritt
 - Schriften: Russo One + Inter (Google Fonts)
 - Sound: komplett per WebAudio synthetisiert (keine Audiodateien)
 - Maus: Pointer Lock mit `unadjustedMovement` (rohe Mausdaten); Fallback auf normalen Cursor,
   falls Pointer Lock verweigert wird
 - Zielen im Lightgun-Stil: virtueller Cursor bewegt sich über den Bildschirm,
   Kamera folgt nur leicht (Parallaxe)
-- Highscore, beste Ø-Reaktionszeit und Empfindlichkeit in `localStorage`
-  (Keys: `reflexArenaBest`, `reflexArenaSens`)
+- `localStorage`: `reflexArenaBest` (`score`, `rt` = beste Ø Wellen, `rtTest` = Rekord Reaktionstest),
+  `reflexArenaSens`, `reflexArenaHistory` (Array, max. 300 Runden:
+  `{d, m:'waves'|'reaction', avg, med, best, n, acc, score, wave}`)
+- Test-Hook: `index.html?test` setzt `window.__ra` (`info()`, `targets()` mit Bildschirmkoordinaten)
 
 ### Code-Aufbau in `index.html` (Abschnitte im Script)
 Renderer/Szene → Audio (`sfx`) → Zustand + Schwierigkeit (`D`) → Gegner (spawn/build) →
 Effekte (Partikel, Tracer, schwebender Text) → HUD → Schießen/Treffer → Gegner-Update →
 Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over) → Eingaben
 
-## Gameplay
+## Modi
+- `mode='waves'`: Wellenmodus (unten beschrieben)
+- `mode='reaction'`: 60 s (`RT_DUR`), immer genau ein Roboter, nach dessen Ende zufällige Pause
+  0,6–1,8 s. Ziel steigt in 0,08 s auf, Messung ab 30 ms nach Spawn, steht `RT_LIFE`=1,5 s,
+  danach „verpasst“. Kein Gegenfeuer, keine Deckung, unendlich Munition.
+  Auswertung: Ø, Median, Beste, σ, Treffer, Verpasst, Trefferquote; Rekord ab 10 Treffern.
+
+## Gameplay (Wellen)
 - **Steuerung:** Maus zielen, Linksklick schießen, Rechtsklick/Leertaste halten = Deckung
   (lädt nach 0,28 s auf 8 Schuss nach), Esc/P Pause, M Ton
 - **Leben:** 5. Treffer machen 0,8 s unverwundbar.
@@ -65,33 +77,33 @@ Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over) → Eingaben
 ### Schwierigkeit (Objekt `D`, abhängig von `wave`)
 | Parameter | Formel |
 |---|---|
-| Aufladezeit bis Schuss | `max(0.42, 1.5 - (wave-1)*0.12)` s |
+| Aufladezeit bis Schuss | `max(0.42, 1.8 - (wave-1)*0.15)` s |
+| Wartezeit vor dem Aufladen | `rand(0.35,0.8) * max(0.35, 1-(wave-1)*0.09)` s |
 | Gegner pro Welle | `6 + wave*3` |
-| Max. gleichzeitig | `min(7, 1 + ceil(wave*0.7))` |
+| Max. gleichzeitig | `min(7, ceil(wave*0.75))` |
+| Max. gleichzeitig aufladend | Welle 1–2: 1, 3–5: 2, danach unbegrenzt |
 | Spawn-Intervall | `max(0.3, 1.7 - (wave-1)*0.15)` s |
 | Drohnen-Anteil | `min(0.5, 0.15 + wave*0.05)` |
 | Drohnen-Tempo | `2.2 + wave*0.45` |
 | Panzer-Anteil | ab Welle 4: `min(0.4, (wave-3)*0.1)` |
 
 ## Bekannte Punkte / offen
-- Schwierigkeit und Empfindlichkeit mit echter Maus abstimmen (Welle 1 evtl. zu hart:
-  im Test gingen ohne Gegenwehr in ~6 s 2 Leben verloren).
+- Schwierigkeit und Empfindlichkeit mit echter Maus abstimmen (Welle 1 entschärft:
+  ohne Gegenwehr jetzt 1 statt 2 Leben in 6 s verloren).
+- Bewertungsstufen (`ratingFor`) gelten für beide Modi; für den Reaktionstest evtl. eigene Stufen.
 - Waffenmodell ist sehr simpel (Boxen), Gegner ebenfalls Low-Poly.
-- Ohne Internet startet das Spiel nicht (Three.js vom CDN) → ggf. lokal einbinden.
 - Robotermodell skaliert per `RS=1.25`, Versteck-Tiefe `HID=2.8`.
 
 ## Ideen für nächste Schritte
-1. **Modi:** 60-Sekunden-Reaktionstest (nur Pop-up-Ziele, saubere Messung) neben dem Wellenmodus
-2. **Fortschritt:** Verlauf der Ø-Reaktionszeit über mehrere Sessions (Diagramm)
-3. **Empfindlichkeit in cm/360°** passend zu anderen Shootern einstellbar
-4. Bossgegner alle 5 Wellen, mehr Gegnertypen (z. B. Schild-Roboter, Kamikaze-Drohnen)
-5. Bessere Modelle/Effekte, Treffer-Feedback, Musik
-6. Desktop-App-Version (z. B. Tauri/Electron) oder Port nach Godot, falls es ein „echtes“ Spiel werden soll
+1. **Fortschritt:** Statistik-Bildschirm mit Diagramm aus `reflexArenaHistory` (Daten werden schon gespeichert)
+2. Empfindlichkeit eher als „Pixel pro cm Mausweg“ statt cm/360° (Lightgun-Cursor, keine Kameradrehung)
+3. Bossgegner alle 5 Wellen, mehr Gegnertypen (z. B. Schild-Roboter, Kamikaze-Drohnen)
+4. Bessere Modelle/Effekte, Treffer-Feedback, Musik
+5. Desktop-App-Version (z. B. Tauri/Electron) oder Port nach Godot, falls es ein „echtes“ Spiel werden soll
 
 ## Testen
 ```
 pip install playwright && playwright install chromium
 python3 tests/smoke_test.py
 ```
-Optional `npm i three@0.128.0` im Projektordner: Der Test nutzt dann die lokale Kopie statt des CDN.
 Manuell: `index.html` im Browser öffnen (unter macOS: `open index.html`).
