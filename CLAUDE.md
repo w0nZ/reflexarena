@@ -209,13 +209,16 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
        Bonus +10 % Punkte pro Serienstufe (max. +50 %), getrennt von der normalen Combo.
     5. Statistik: Krit-Quote und längste Krit-Serie in Auswertung und Verlauf. Im Reaktionstest gibt es
        Sound/Anzeige, aber keinen Punkte-Einfluss.
-- **v0.10 Upgrades + Meta-Fortschritt:** nach jeder Welle 1 aus 3 Run-Modifikatoren (Roguelite-light).
+- **v0.10 Stationen & Ausweichen:** Kamerafahrt zwischen Wellen zu neuen, zufälligen Abschnitten; Deckungswechsel mit A/D.
+  Kein freies WASD-Movement (würde Lightgun-Zielprinzip und Messbarkeit aufgeben).
+  Steuerung (Vorgabe Fabian, 12.12.2026): **A** = linke Deckung, **D** = rechte Deckung, **S** = Mitte,
+  **R** = Nachladen. Ducken bleibt auf Rechtsklick/Leertaste. Offen: Nachladen nur noch mit R oder
+  zusätzlich weiterhin automatisch in der Deckung?
+- **v0.11 Upgrades + Meta-Fortschritt:** nach jeder Welle 1 aus 3 Run-Modifikatoren (Roguelite-light).
   Dazu eine Währung (z. B. Kristalle/Chips), die man im Run sammelt und dauerhaft gegen Buffs tauscht:
   Start bewusst schwer, Motivation durch Freischalten. Designregel: Upgrades verstärken Treffsicherheit
   und Tempo, ersetzen das Zielen nicht (kein Auto-Aim, keine Riesen-AoE). Reaktionstest bleibt ohne Buffs.
   Passt zu Krits: z. B. „Krit lädt 1 Schuss nach“, „Krit-Serie verlangsamt kurz die Zeit“.
-- **v0.11 Stationen:** Kamerafahrt zwischen Wellen zu neuen, zufälligen Abschnitten; Deckungswechsel mit A/D.
-  Kein freies WASD-Movement (würde Lightgun-Zielprinzip und Messbarkeit aufgeben).
 - **Rangliste Reaktionstest:** lokal einfach; online z. B. Supabase (fälschbar, Hardware-Unterschiede).
 - Messwerkzeug: Auto-Aim-Bot-Vergleich (Ziele/min, Kills, Welle) zwischen Versionen hat sich bewährt.
 
