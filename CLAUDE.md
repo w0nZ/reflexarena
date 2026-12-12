@@ -341,14 +341,17 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     |---|---|
     | v0.13 | (erledigt, v0.13.0) **Testmodus** (`?dev`): unendlich Chips, alles freigeschaltet, Startwelle wählen, unverwundbar, Karten geben, Welle überspringen, Gegner spawnen; eigener Spielstand, nichts wird gewertet |
     | v0.14 | (erledigt, v0.14.0, inkl. Herz-Optionen 1–4) **Sektoren** (10 × 5 Wellen) mit eigener Optik, Schwierigkeit auf 50 Wellen gestreckt, HUD „Sektor 2 · Welle 7“, **Sektoren als Speicherpunkte**: Start ab jedem erreichten Sektor wählbar (Balancing offen: weniger Chips / Ausgleichskarten beim späteren Einstieg) |
-    | v0.15 | **Boss-System** (Lebensbalken, Phasen, Salven-Angriff) + Boss **Bulwark** (Welle 5) |
-    | v0.16 | **Schild-Roboter + Kamikaze-Drohne** |
-    | v0.17 | Boss **Hive** (Welle 10), Angriffsart Beschwörung |
-    | v0.18 | **Waffen 1:** Waffenwechsel (Mausrad/Q), Gewehr + Schrotflinte, Scatter-Shot-Karte umbauen |
-    | v0.19 | **Waffen 2:** MP + Granatwerfer, Spezialangriff (rechte Maustaste) |
+    | v0.15 | **Neuer Startbildschirm + Einstellungen**: Reiter Steuerung (frei belegbare Tasten inkl. Maustasten/Mausrad, Konflikterkennung, Standard), Maus, Grafik, Audio (neu: Effekt-Lautstärke), Anleitung; aus Menü und Pause erreichbar |
+    | v0.16 | **Gegner-Enzyklopädie** (Karten mit 3D-Vorschau, Leben, Schwachstellen, Tipps; erst nach Abschuss bzw. Sichtung sichtbar, Rest „?“; Abschuss-Zähler) + **Kiste als Sektor-Belohnung** (zusätzlich Chip-Paket, später Fragmente) |
+    | danach | Treffer-Feedback/Krit-Combo (Feedback Raphael), dann Boss-System |
+    | v0.17 | **Boss-System** (Lebensbalken, Phasen, Salven-Angriff) + Boss **Bulwark** (Welle 5) |
+    | v0.18 | **Schild-Roboter + Kamikaze-Drohne** |
+    | v0.19 | Boss **Hive** (Welle 10), Angriffsart Beschwörung |
+    | v0.20 | **Waffen 1:** Waffenwechsel (Mausrad/Q), Gewehr + Schrotflinte, Scatter-Shot-Karte umbauen |
+    | v0.21 | **Waffen 2:** MP + Granatwerfer, Spezialangriff (rechte Maustaste) |
     | → | Entscheidungspunkt Steam/Godot |
-    | v0.20–v0.22 | je 1 Boss + 1 Gegner + 1 Angriffsart: Sentinels + Scharfschütze + Laserwalze; Juggernaut + Splitter + Schockwelle; Phantom + Reparatur-Drohne |
-    | v0.23+ | Mörser- und Tarn-Roboter, Mk-II-Bosse (Welle 30–45), Elite-Varianten |
+    | v0.22–v0.24 | je 1 Boss + 1 Gegner + 1 Angriffsart: Sentinels + Scharfschütze + Laserwalze; Juggernaut + Splitter + Schockwelle; Phantom + Reparatur-Drohne |
+    | v0.25+ | Mörser- und Tarn-Roboter, Mk-II-Bosse (Welle 30–45), Elite-Varianten |
     | Ende | **Final Boss Overmind** (Welle 50) |
     | dazwischen | Grind (aufwertbare Karten), Spielernamen + Rangliste; optional Winter-/Jahreszeiten-Theme |
   - **Feedback Raphael (12.12.2026, 20:44), für später einplanen:**
