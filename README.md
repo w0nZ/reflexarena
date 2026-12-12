@@ -5,7 +5,9 @@ Fokus: Reaktionszeit und Hand-Auge-Koordination.
 
 ## Starten
 
-`index.html` im Browser öffnen (Chrome, Edge, Firefox, Safari). Läuft auf Mac und Windows,
+**Online spielen:** https://w0nz.github.io/reflexarena/
+
+Lokal: `index.html` im Browser öffnen (Chrome, Edge, Firefox, Safari). Läuft auf Mac und Windows,
 keine Installation nötig. Three.js liegt in `vendor/`, das Spiel läuft also auch offline
 (Fonts fallen ohne Internet auf Systemschriften zurück).
 

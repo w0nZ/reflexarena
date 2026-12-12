@@ -27,6 +27,13 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - **Statistik-Bildschirm** (Menü → Statistik): Kacheln, SVG-Verlaufsdiagramm mit gleitendem Ø (5), Tabelle
 - Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.5.0**, Details in `CHANGELOG.md`)
 
+## Hosting / GitHub
+- Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
+- GitHub Pages aus `main` / Root: https://w0nz.github.io/reflexarena/ (`.nojekyll` vorhanden)
+- Pages cached ca. 10 min → der eingebaute Update-Check lädt neue Versionen im Menü automatisch
+- Commits mit noreply-Adresse (repo-lokale git-Config), keine private E-Mail verwenden
+- Nach jedem Versions-Commit: `git push && git push --tags`
+
 ## Dateien
 - `index.html` – das komplette Spiel (HTML, CSS, JS in einer Datei, ~800 Zeilen)
 - `vendor/three.min.js` – Three.js r128 (lokale Kopie)
