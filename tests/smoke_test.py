@@ -44,6 +44,26 @@ async def main():
         await shot(pg, '4_duck.png')
         await pg.keyboard.up('Space')
 
+        # --- Projektil sichtbar im Flug, dann Ausweichen: 8 s Deckung → kein Treffer, mind. 1x ausgewichen
+        for _ in range(200):
+            if await pg.evaluate('__ra.bullets()'):
+                await shot(pg, '4b_bullet.png'); break
+            await pg.wait_for_timeout(25)
+        else:
+            problems.append('Kein Gegnerprojektil gesehen')
+        await pg.wait_for_timeout(400)
+        before = (await pg.evaluate('__ra.info()'))['stats']
+        await pg.keyboard.down('Space'); await pg.wait_for_timeout(8000)
+        after = (await pg.evaluate('__ra.info()'))['stats']
+        await pg.keyboard.up('Space')
+        print(f"Deckung 8 s: {after['damage'] - before['damage']} Treffer, {after['dodged'] - before['dodged']}x ausgewichen")
+        if after['damage'] != before['damage']:
+            problems.append('Treffer trotz Deckung')
+        if after['dodged'] <= before['dodged']:
+            problems.append('Kein Ausweichen gezählt')
+        if (await pg.evaluate('__ra.info()'))['state'] != 'play':
+            problems.append('Runde vorzeitig beendet (zu schwer für den Test?)')
+
         # --- Pause mit Empfindlichkeitsregler, Wert muss im Menü übernommen werden
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
         await pg.fill('#sens2', '1.7')

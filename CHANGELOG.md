@@ -3,6 +3,14 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## 0.6.0 – 12.12.2026
+- Gegnerschüsse sind sichtbare Projektile (0,3 s Flugzeit, ab Welle 9 0,22 s); der Treffer
+  zählt erst beim Einschlag → Ausweichen in letzter Sekunde möglich
+- Rote Warnung ab Beginn des Aufladens (schwach → stark), voll während ein Projektil fliegt
+- Lade-Ton pro Gegner, steigend, links/rechts nach Position
+- „AUSGEWICHEN!“ mit Sound, Zähler in der Auswertung
+- Aufladezeit neu: `max(0.45, 1.6 - (wave-1)*0.13)` s
+
 ## 0.5.0 – 12.12.2026
 - Versionsanzeige im Menü
 - Update-Check (nur gehostet, nicht unter `file://`): neue Version wird im Menü automatisch

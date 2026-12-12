@@ -25,7 +25,8 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - **Reaktionstest-Modus** (60 s) und Rundenverlauf in `localStorage`
 - Zielgefühl: Szene steht beim Zielen still, Optionen „Rohe Mausdaten“/„Leistungsmodus“, FPS-Anzeige (F)
 - **Statistik-Bildschirm** (Menü → Statistik): Kacheln, SVG-Verlaufsdiagramm mit gleitendem Ø (5), Tabelle
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.5.0**, Details in `CHANGELOG.md`)
+- Faires Ausweichen: sichtbare Projektile, frühe Warnung, Lade-Ton, „AUSGEWICHEN!“
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.6.0**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -94,19 +95,28 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
   Ab Welle 6 teils 2 HP.
 - **Grüne Drohnen** (ab Welle 2): nicht schießen → kostet ein Leben und 250 Punkte.
 - **Goldene Kristalle:** schnell, +300 Punkte und +1 Leben.
-- **Warnung:** roter Bildschirmrand, wenn ein Gegner kurz vorm Schuss ist und man nicht in Deckung ist.
+- **Gegnerschuss:** sichtbares Projektil (`fireBullet`, fx-Typ `'b'`), fliegt `D.bulletT()` auf die
+  stehende Kopfhöhe. Treffer wird erst bei Ankunft entschieden: `duckT>0.55` → „AUSGEWICHEN!“
+  (`stats.dodged`), sonst `playerHit`. Projektile frieren in der Pause ein, werden bei Spielende entfernt.
+- **Warnung:** roter Bildschirmrand ab Ladebeginn (Stärke ~ charge², Pulsfrequenz steigt), voll solange
+  ein Projektil fliegt; nur sichtbar, wenn man nicht in Deckung ist.
+- **Lade-Ton** (`chargeTone`): steigt 320→1400 Hz über die Aufladezeit, Stereo-Pan nach Bildschirm-x;
+  wird bei Tod/Entfernen gestoppt, Pause suspendiert den AudioContext.
+- Gemessen (Welle 1, headless): Ducken 300 ms nach Ladebeginn → 0 Treffer; 150 ms nach Abschuss → 0;
+  280 ms nach Abschuss → zu spät.
 - **Punkte:** Roboter 100 (+50 Kopf, +100 unter 400 ms, +50 unter 700 ms), Drohne 150/220,
   Combo-Multiplikator bis x2,5 (alle 5 Treffer +0,5). Fehlschuss setzt die Combo zurück.
   Wellenbonus 200 × Welle, verdoppelt ohne kassierten Treffer.
 - **Reaktionszeit** wird bei Robotern gemessen: vom Auftauchen bis zum Abschuss,
   nach jedem Kill als „xxx ms“ am Fadenkreuz angezeigt.
 - **Auswertung am Ende:** Punkte, Welle, Ø/beste Reaktion, Trefferquote,
-  „vor dem Schuss erledigt“, Kopftreffer, Max. Combo, grüne Treffer.
+  „vor dem Schuss erledigt“, Kopftreffer, Max. Combo, Ausgewichen, grüne Treffer.
 
 ### Schwierigkeit (Objekt `D`, abhängig von `wave`)
 | Parameter | Formel |
 |---|---|
-| Aufladezeit bis Schuss | `max(0.42, 1.8 - (wave-1)*0.15)` s |
+| Aufladezeit bis Schuss | `max(0.45, 1.6 - (wave-1)*0.13)` s (Drohnen ×1,15) |
+| Projektil-Flugzeit | `max(0.22, 0.3 - (wave-1)*0.01)` s |
 | Wartezeit vor dem Aufladen | `rand(0.35,0.8) * max(0.35, 1-(wave-1)*0.09)` s |
 | Gegner pro Welle | `6 + wave*3` |
 | Max. gleichzeitig | `min(7, ceil(wave*0.75))` |
@@ -119,6 +129,8 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
 ## Bekannte Punkte / offen
 - Schwierigkeit und Empfindlichkeit mit echter Maus abstimmen (Welle 1 entschärft:
   ohne Gegenwehr jetzt 1 statt 2 Leben in 6 s verloren).
+- Dauer-Deckung ist ohne Nachteil: Roboter verschwinden nach 2 Schüssen, Wellen lassen sich „aussitzen“
+  → ggf. Strafe für entkommene Gegner oder Zeitlimit pro Welle.
 - Bewertungsstufen (`ratingFor`) gelten für beide Modi; für den Reaktionstest evtl. eigene Stufen.
 - Waffenmodell ist sehr simpel (Boxen), Gegner ebenfalls Low-Poly.
 - Robotermodell skaliert per `RS=1.25`, Versteck-Tiefe `HID=2.8`.

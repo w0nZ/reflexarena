@@ -216,7 +216,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
 <script>
 {
 // Version: bei jeder Änderung am Spiel erhöhen (einzige Quelle, auch für den Update-Check)
-const VERSION='0.5.0',VERSION_DATE='12.12.2026';
+const VERSION='0.6.0',VERSION_DATE='12.12.2026';
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -318,8 +318,27 @@ const sfx={
   hurt(){tone(190,55,0.4,0.4,'sawtooth');noise(0.3,500,0.45)},
   gold(){seq([880,1175,1568],0.09,0.15,'triangle')},
   wave(){seq([523,659,784,1047],0.1,0.13,'triangle')},
-  bad(){tone(320,140,0.35,0.3)}
+  bad(){tone(320,140,0.35,0.3)},
+  dodge(){tone(2600,700,0.22,0.12,'sine');noise(0.18,4000,0.25)}
 };
+// Lade-Ton eines Gegners: steigt über die Aufladezeit an, links/rechts nach Position
+function chargeTone(T,pan){
+  if(!AC||muted)return null;
+  try{
+    const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
+    o.type='triangle';o.frequency.setValueAtTime(320,t);o.frequency.exponentialRampToValueAtTime(1400,t+T);
+    g.gain.setValueAtTime(0.012,t);g.gain.exponentialRampToValueAtTime(0.08,t+T);
+    o.connect(g);
+    if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);p.connect(master)}
+    else g.connect(master);
+    o.start(t);o.stop(t+T+0.02);
+    return{o,g};
+  }catch(e){return null}
+}
+function stopTone(s){
+  if(!s||!AC)return;
+  try{const t=AC.currentTime;s.g.gain.cancelScheduledValues(t);s.g.gain.setValueAtTime(0.0001,t+0.03);s.o.stop(t+0.04)}catch(e){}
+}
 
 // ---------- Zustand ----------
 const MAX_AMMO=8,MAX_LIVES=5,RS=1.25,HID=2.8;
@@ -331,10 +350,12 @@ let waveState='active',toSpawn=0,spawnT=0,breakT=0,friendlyT=8,goldT=12,waveDama
 let cx=innerWidth/2,cy=innerHeight/2,sens=1;
 let enemies=[];const fx=[];
 let stats;
-const resetStats=()=>stats={shots:0,hits:0,kills:0,heads:0,reactions:[],preempt:0,robots:0,friendly:0,gold:0,damage:0,escaped:0,missed:0};
+const resetStats=()=>stats={shots:0,hits:0,kills:0,heads:0,reactions:[],preempt:0,robots:0,friendly:0,gold:0,damage:0,escaped:0,missed:0,dodged:0};
 
 const D={
-  tele:()=>Math.max(0.42,1.8-(wave-1)*0.15),
+  // Reaktionsfenster = Aufladezeit + Flugzeit des Projektils, minimal 0,45 + 0,22 s
+  tele:()=>Math.max(0.45,1.6-(wave-1)*0.13),
+  bulletT:()=>Math.max(0.22,0.3-(wave-1)*0.01),
   aim:()=>rand(0.35,0.8)*Math.max(0.35,1-(wave-1)*0.09),
   maxActive:()=>Math.min(7,Math.ceil(wave*0.75)),
   maxCharge:()=>wave<=2?1:wave<=5?2:9,
@@ -354,7 +375,8 @@ const G={
   dBody:new THREE.SphereGeometry(0.45,16,12),dArm:new THREE.BoxGeometry(1.3,0.06,0.1),
   rotor:new THREE.CylinderGeometry(0.28,0.28,0.02,14),dLight:new THREE.SphereGeometry(0.13,10,10),
   gold:new THREE.OctahedronGeometry(0.42),part:new THREE.BoxGeometry(0.12,0.12,0.12),
-  tracer:new THREE.CylinderGeometry(0.03,0.03,1,6)
+  tracer:new THREE.CylinderGeometry(0.03,0.03,1,6),
+  bullet:new THREE.SphereGeometry(0.13,12,10),trail:new THREE.CylinderGeometry(0.02,0.07,1,8)
 };
 const M={
   robot:new THREE.MeshStandardMaterial({color:0x8a94a8,metalness:0.5,roughness:0.45}),
@@ -364,7 +386,10 @@ const M={
   drone:new THREE.MeshStandardMaterial({color:0x50586c,metalness:0.7,roughness:0.35}),
   friend:new THREE.MeshStandardMaterial({color:0x2fbf6a,metalness:0.4,roughness:0.4,emissive:0x0a4020}),
   rotor:new THREE.MeshBasicMaterial({color:0x9fd8ff,transparent:true,opacity:0.35}),
-  gold:new THREE.MeshStandardMaterial({color:0xffc93a,emissive:0xa06a00,metalness:0.8,roughness:0.2})
+  gold:new THREE.MeshStandardMaterial({color:0xffc93a,emissive:0xa06a00,metalness:0.8,roughness:0.2}),
+  bullet:new THREE.MeshBasicMaterial({color:0xffd0d4}),
+  halo:new THREE.MeshBasicMaterial({color:0xff2a3a,transparent:true,opacity:0.45,depthWrite:false,blending:THREE.AdditiveBlending}),
+  trail:new THREE.MeshBasicMaterial({color:0xff2a3a,transparent:true,opacity:0.55,depthWrite:false})
 };
 const partMats={};
 const pmat=c=>partMats[c]||(partMats[c]=new THREE.MeshBasicMaterial({color:c}));
@@ -432,7 +457,7 @@ function spawnGold(){
   const e={type:'gold',g:m,dir,speed:rand(8,11),alive:true,t:0,baseY:m.position.y};
   tag(e,[m],[]);enemies.push(e);
 }
-function removeEnemy(e){e.alive=false;scene.remove(e.g);if(e.crate)e.crate.busy=false}
+function removeEnemy(e){e.alive=false;scene.remove(e.g);if(e.crate)e.crate.busy=false;stopTone(e.snd);e.snd=null}
 const hostiles=()=>enemies.filter(e=>e.alive&&(e.type==='robot'||e.type==='drone')).length;
 const charging=()=>enemies.filter(e=>e.alive&&e.state==='charge').length;
 
@@ -458,9 +483,40 @@ function floatText(pos,text,cls){
   const d=document.createElement('div');d.className='ft '+(cls||'');d.textContent=text;hud.appendChild(d);
   fx.push({k:'x',d,p:pos.clone(),life:0.9,max:0.9});
 }
+// Gegnerprojektil: sichtbar, fliegt bulletT Sekunden; Treffer wird erst beim Ankommen entschieden
+function fireBullet(from){
+  const to=camera.position.clone();to.y=BASE_Y;   // zielt immer auf die stehende Kopfhöhe
+  to.add(V(rand(-0.35,0.35),-0.15,-0.5));
+  const dir=to.clone().sub(from),dist=dir.length();dir.normalize();
+  const m=new THREE.Mesh(G.bullet,M.bullet),trail=new THREE.Mesh(G.trail,M.trail);
+  const halo=new THREE.Mesh(G.bullet,M.halo);halo.scale.setScalar(2.3);m.add(halo);
+  m.position.copy(from);scene.add(m,trail);
+  fx.push({k:'b',m,trail,from:from.clone(),dir,dist,speed:dist/D.bulletT(),d:0,resolved:false,life:99,max:99});
+}
+function updBullet(f,dt){
+  f.d+=f.speed*dt;
+  f.m.position.copy(f.from).addScaledVector(f.dir,f.d);
+  const tl=Math.min(f.d,1.4);
+  f.trail.scale.set(1,tl,1);
+  f.trail.position.copy(f.m.position).addScaledVector(f.dir,-tl/2);
+  f.trail.quaternion.setFromUnitVectors(UP,f.dir);
+  if(!f.resolved&&f.d>=f.dist){
+    f.resolved=true;
+    if(duckT>0.55){                         // fliegt über den Kopf hinweg
+      f.life=0.2;stats.dodged++;sfx.dodge();
+      floatText(V(rand(-0.5,0.5),BASE_Y-0.2,CAM_Z-2.6),'AUSGEWICHEN!','c');
+    }else{f.life=0;playerHit(false)}
+  }
+}
+const bulletsInFlight=()=>fx.some(f=>f.k==='b'&&!f.resolved);
+function clearBullets(){
+  for(let i=fx.length-1;i>=0;i--)if(fx[i].k==='b'){scene.remove(fx[i].m,fx[i].trail);fx.splice(i,1)}
+}
 function updFx(dt){
   for(let i=fx.length-1;i>=0;i--){
-    const f=fx[i];f.life-=dt;
+    const f=fx[i];
+    if(f.k==='b'){if(state!=='play')continue;updBullet(f,dt)}   // in der Pause eingefroren
+    f.life-=dt;
     if(f.k==='p'){f.v.y-=12*dt;f.m.position.addScaledVector(f.v,dt);f.m.scale.setScalar(Math.max(0.01,f.life/f.max))}
     else if(f.k==='t'){f.m.material.opacity=Math.max(0,f.life/f.max)}
     else if(f.k==='x'){
@@ -469,7 +525,9 @@ function updFx(dt){
       f.d.style.opacity=Math.min(1,f.life*2.5);
     }
     if(f.life<=0){
-      if(f.k==='x')f.d.remove();else{scene.remove(f.m);if(f.k==='t')f.m.material.dispose()}
+      if(f.k==='x')f.d.remove();
+      else if(f.k==='b')scene.remove(f.m,f.trail);
+      else{scene.remove(f.m);if(f.k==='t')f.m.material.dispose()}
       fx.splice(i,1);
     }
   }
@@ -556,13 +614,12 @@ function hitEnemy(e,part,point){
   maxCombo=Math.max(maxCombo,combo);
 }
 function enemyFire(from){
-  sfx.efire();
-  const safe=duckT>0.55;
-  const to=safe?V(rand(-1.6,1.6),rand(0.9,1.1),6.48):camera.position.clone().add(V(rand(-0.5,0.5),rand(-0.5,-0.25),-0.6));
-  tracer(from,to,0xff3344);
-  if(safe)explode(to,0xff6a5a,5,0.4);else playerHit(false);
+  sfx.efire();fireBullet(from);
+  flash.position.copy(from);flash.color.setHex(0xff3344);flash.intensity=3;
 }
+const panOf=pos=>pos.clone().project(camera).x;
 function playerHit(force){
+  if(state!=='play')return;
   if(invuln>0&&!force)return;
   lives--;invuln=0.8;combo=0;shake=0.35;stats.damage++;waveDamage++;sfx.hurt();
   const d=$('dmg');d.style.transition='none';d.style.opacity=1;void d.offsetWidth;d.style.transition='opacity .45s';d.style.opacity=0;
@@ -579,7 +636,7 @@ function updRobot(e,dt){
     if(k>=1){p.y=0;e.state='aim';e.t=0;e.wait=mode==='reaction'?RT_LIFE:D.aim()}
   }else if(e.state==='aim'){
     if(mode==='reaction'){if(e.t>=e.wait){e.missed=true;e.state='sink';e.t=0}}
-    else if(e.t>=e.wait&&charging()<D.maxCharge()){e.state='charge';e.t=0}
+    else if(e.t>=e.wait&&charging()<D.maxCharge()){e.state='charge';e.t=0;e.snd=chargeTone(D.tele(),panOf(p))}
   }else if(e.state==='charge'){
     const T=D.tele();e.charge=e.t/T;
     e.orb.scale.setScalar(0.2+e.charge*1.4);
@@ -606,7 +663,7 @@ function updDrone(e,dt){
   e.g.rotation.z=-e.vel.x*0.06;e.g.rotation.x=e.vel.z*0.05;
   if(e.state==='patrol'){
     e.cool-=dt;e.lightMat.color.setHex(0x35e0ff);
-    if(e.cool<=0&&charging()<D.maxCharge()){e.state='charge';e.t=0}
+    if(e.cool<=0&&charging()<D.maxCharge()){e.state='charge';e.t=0;e.snd=chargeTone(D.tele()*1.15,panOf(p))}
   }else if(e.state==='charge'){
     const T=D.tele()*1.15;e.charge=e.t/T;
     e.lightMat.color.setHex(Math.sin(e.t*(10+40*e.charge))>0?0xff2a3a:0xffffff);
@@ -676,7 +733,9 @@ function update(dt){
     if(e.charge)danger=Math.max(danger,e.charge);
   }
   enemies=enemies.filter(e=>e.alive);
-  $('warn').style.opacity=danger>0.55&&duckT<0.55?((danger-0.55)/0.45*(0.55+0.45*Math.sin(clock*30))).toFixed(2):0;
+  // Warnung ab Beginn des Aufladens: erst schwach, dann stärker und schneller pulsierend; voll, solange ein Projektil fliegt
+  if(bulletsInFlight())danger=1;
+  $('warn').style.opacity=danger>0&&duckT<0.55?((0.12+0.88*danger*danger)*(0.65+0.35*Math.sin(clock*(8+30*danger)))).toFixed(2):0;
 }
 
 // ---------- Kamera / Loop ----------
@@ -890,7 +949,7 @@ function lock(){
   }catch(e){try{canvas.requestPointerLock()}catch(e2){}}
 }
 const locked=()=>document.pointerLockElement===canvas;
-function clearScene(){for(const e of enemies)removeEnemy(e);enemies=[];for(const c of crates)c.busy=false}
+function clearScene(){for(const e of enemies)removeEnemy(e);enemies=[];for(const c of crates)c.busy=false;clearBullets();$('warn').style.opacity=0}
 function startGame(m){
   if(m)mode=m;
   $('upd').classList.add('hidden');
@@ -906,10 +965,13 @@ function startGame(m){
   }else startWave(1);
   hudAll();lock();
 }
-function pause(){if(state!=='play')return;state='pause';duckHeld=false;$('pause').classList.remove('hidden');if(locked())document.exitPointerLock()}
+function pause(){if(state!=='play')return;state='pause';duckHeld=false;if(AC)AC.suspend();   // friert auch Lade-Töne ein
+$('pause').classList.remove('hidden');if(locked())document.exitPointerLock()}
 function resume(){state='play';$('pause').classList.add('hidden');last=performance.now();initAudio();lock()}
 function gameOver(){
   state='over';if(locked())document.exitPointerLock();hudAll();
+  for(const e of enemies){stopTone(e.snd);e.snd=null}
+  clearBullets();$('warn').style.opacity=0;
   const r=stats.reactions,avg=r.length?Math.round(r.reduce((a,b)=>a+b,0)/r.length):0,bestR=r.length?Math.min(...r):0;
   const acc=stats.shots?Math.round(stats.hits/stats.shots*100):0;
   const pre=stats.kills?Math.round(stats.preempt/stats.kills*100):0;
@@ -950,6 +1012,7 @@ function gameOver(){
     ['Vor dem Schuss erledigt',pre+' %'],
     ['Kopftreffer',stats.heads],
     ['Max. Combo',maxCombo],
+    ['Ausgewichen',stats.dodged],
     ['Grüne erwischt',stats.friendly]
   ];
   showOver(cells);
@@ -1062,6 +1125,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdat
 if(/[?&]test\b/.test(location.search))window.__ra={
   info:()=>({state,mode,wave,lives,score,rtLeft,stats,version:VERSION}),
   checkUpdate,
+  bullets:()=>fx.filter(f=>f.k==='b'&&!f.resolved).length,
+  charging,
   targets:()=>enemies.filter(e=>e.alive&&e.state!=='rise').map(e=>{
     const v=(e.head||e.g).getWorldPosition(V()).project(camera);
     return{type:e.type,x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight};
