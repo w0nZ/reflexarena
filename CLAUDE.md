@@ -9,6 +9,8 @@ Der Spieler bewegt sich nicht, kann aber in Deckung gehen.
   weil Touch-Zielen nicht auf Maus-Aim übertragbar ist.
 - Kommunikation mit Fabian: Deutsch, direkt und knapp.
 - Arbeitsweise: **git** nutzen, kleine, sinnvolle Commits mit deutschen Commit-Messages.
+- Größere Features auf eigenem Branch (`feature/...`), Merge nach `main` erst nach Fabians OK
+  (`main` wird sofort auf GitHub Pages veröffentlicht).
 - **Versionierung:** Bei jeder Spieländerung `VERSION`/`VERSION_DATE` in `index.html` erhöhen
   (Feature = Minor, Fix = Patch), Eintrag in `CHANGELOG.md`, Git-Tag `vX.Y.Z` setzen.
 
@@ -27,7 +29,8 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - **Statistik-Bildschirm** (Menü → Statistik): Kacheln, SVG-Verlaufsdiagramm mit gleitendem Ø (5), Tabelle
 - Faires Ausweichen: sichtbare Projektile, frühe Warnung, Lade-Ton, „AUSGEWICHEN!“
 - Mehr Tempo (v0.7): Kanonenfutter (Läufer, Pop-up-Ziele), bewegte/spähende Roboter, Combo-Bruch bei Entkommen
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.7.0**, Details in `CHANGELOG.md`)
+- Prozedurale Synthwave-Musik (v0.8), Taste N, Musik-Regler
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.8.0**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -170,11 +173,11 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
 - Robotermodell skaliert per `RS=1.25`, Versteck-Tiefe `HID=2.8`.
 
 ## Roadmap (mit Feedback von Raphael, 12.12.2026)
-- **v0.8 Upgrades + Meta-Fortschritt:** nach jeder Welle 1 aus 3 Run-Modifikatoren (Roguelite-light).
+- **v0.9 Upgrades + Meta-Fortschritt:** nach jeder Welle 1 aus 3 Run-Modifikatoren (Roguelite-light).
   Dazu eine Währung (z. B. Kristalle/Chips), die man im Run sammelt und dauerhaft gegen Buffs tauscht:
   Start bewusst schwer, Motivation durch Freischalten. Designregel: Upgrades verstärken Treffsicherheit
   und Tempo, ersetzen das Zielen nicht (kein Auto-Aim, keine Riesen-AoE). Reaktionstest bleibt ohne Buffs.
-- **v0.9 Stationen:** Kamerafahrt zwischen Wellen zu neuen, zufälligen Abschnitten; Deckungswechsel mit A/D.
+- **v0.10 Stationen:** Kamerafahrt zwischen Wellen zu neuen, zufälligen Abschnitten; Deckungswechsel mit A/D.
   Kein freies WASD-Movement (würde Lightgun-Zielprinzip und Messbarkeit aufgeben).
 - **Rangliste Reaktionstest:** lokal einfach; online z. B. Supabase (fälschbar, Hardware-Unterschiede).
 - Messwerkzeug: Auto-Aim-Bot-Vergleich (Ziele/min, Kills, Welle) zwischen Versionen hat sich bewährt.

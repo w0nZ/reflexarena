@@ -3,7 +3,7 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
-## Unveröffentlicht (Branch `feature/music`)
+## 0.8.0 – 12.12.2026
 - Prozedurale Synthwave-Musik (WebAudio): Bass, Arpeggio mit Echo, Pad, Drums, zweites Lead
 - Dynamik: Menü ruhig (100 BPM), Spiel 110 + 3 BPM pro Welle (max. 150), Ebenen ab Welle 2/3/5,
   Wellenpause mit Filter-Sweep ohne Drums, Pause leise/gefiltert, Game Over blendet aus
