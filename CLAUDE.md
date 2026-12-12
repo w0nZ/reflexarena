@@ -9,6 +9,8 @@ Der Spieler bewegt sich nicht, kann aber in Deckung gehen.
   weil Touch-Zielen nicht auf Maus-Aim übertragbar ist.
 - Kommunikation mit Fabian: Deutsch, direkt und knapp.
 - Arbeitsweise: **git** nutzen, kleine, sinnvolle Commits mit deutschen Commit-Messages.
+- **Versionierung:** Bei jeder Spieländerung `VERSION`/`VERSION_DATE` in `index.html` erhöhen
+  (Feature = Minor, Fix = Patch), Eintrag in `CHANGELOG.md`, Git-Tag `vX.Y.Z` setzen.
 
 ## Stand (12.12.2026)
 Spielbarer Prototyp, headless getestet (Playwright + Chrome/SwiftShader): keine JS-Fehler,
@@ -23,11 +25,14 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - **Reaktionstest-Modus** (60 s) und Rundenverlauf in `localStorage`
 - Zielgefühl: Szene steht beim Zielen still, Optionen „Rohe Mausdaten“/„Leistungsmodus“, FPS-Anzeige (F)
 - **Statistik-Bildschirm** (Menü → Statistik): Kacheln, SVG-Verlaufsdiagramm mit gleitendem Ø (5), Tabelle
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.5.0**, Details in `CHANGELOG.md`)
 
 ## Dateien
 - `index.html` – das komplette Spiel (HTML, CSS, JS in einer Datei, ~800 Zeilen)
 - `vendor/three.min.js` – Three.js r128 (lokale Kopie)
 - `README.md` – Kurzbeschreibung, Steuerung, Teststart
+- `CHANGELOG.md` – Versionen
+- `tests/update_test.py` – Update-Check über lokalen HTTP-Server (neue Version simuliert)
 - `tests/smoke_test.py` – Menü, Wellen, Pause, Reaktionstest per Auto-Aim; CDN geblockt; Screenshots in `tests/shots/`
 - `.gitignore` – ignoriert `node_modules/`, `tests/shots/`, `.DS_Store`
 
@@ -48,6 +53,9 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - `localStorage`: `reflexArenaBest` (`score`, `rt` = beste Ø Wellen, `rtTest` = Rekord Reaktionstest),
   `reflexArenaSens`, `reflexArenaHistory` (Array, max. 300 Runden:
   `{d, m:'waves'|'reaction', avg, med, best, n, acc, score, wave}`)
+- Update-Check: nur über http(s). Lädt `index.html?nocache=…` mit `cache:'no-store'`, liest `VERSION` per Regex.
+  Neue Version → im Menü `location.replace(...?v=<neu>)`, in Pause/Ergebnis Hinweis `#upd`, im Spiel nichts.
+  Prüft 3 s nach Start, jede Minute und bei Tab-Rückkehr.
 - Test-Hook: `index.html?test` setzt `window.__ra` (`info()`, `targets()` mit Bildschirmkoordinaten)
 
 ### Code-Aufbau in `index.html` (Abschnitte im Script)
@@ -118,5 +126,6 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
 ```
 pip install playwright && playwright install chromium
 python3 tests/smoke_test.py
+python3 tests/update_test.py
 ```
 Manuell: `index.html` im Browser öffnen (unter macOS: `open index.html`).

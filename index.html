@@ -48,6 +48,9 @@ h1,.big{font-family:'Russo One',Inter,sans-serif;font-weight:400}
 @keyframes bn{0%{opacity:0;transform:scale(1.4)}12%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
 #warn{position:absolute;inset:0;box-shadow:inset 0 0 140px 40px rgba(255,40,60,.9);opacity:0}
 #dmg{position:absolute;inset:0;background:rgba(255,30,50,.45);opacity:0;transition:opacity .35s}
+.ver{margin-top:10px;font-size:12px;color:#6c7fa3}
+#upd{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:12px;background:#0b1224;border:1px solid var(--cy);border-radius:12px;padding:8px 10px 8px 16px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:calc(100% - 32px)}
+#upd button{font-size:15px;padding:6px 14px;min-height:36px}
 #fps{position:absolute;top:64px;left:18px;font:600 12px ui-monospace,Menlo,monospace;color:#9fb3d9;background:rgba(5,7,13,.6);padding:3px 7px;border-radius:6px}
 </style>
 <div id="hud">
@@ -161,6 +164,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
     </div>
     <button class="sec" id="openStats">Statistik</button>
     <div class="best" id="best"></div>
+    <div class="ver" id="ver"></div>
   </div>
 </div>
 <div id="statsS" class="screen hidden">
@@ -206,10 +210,13 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
   </div>
 </div>
 
+<div id="upd" class="hidden" role="status"><span id="updT"></span><button id="updB">Jetzt neu laden</button></div>
 <script src="vendor/three.min.js"></script>
 <script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
 <script>
 {
+// Version: bei jeder Änderung am Spiel erhöhen (einzige Quelle, auch für den Update-Check)
+const VERSION='0.5.0',VERSION_DATE='12.12.2026';
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -756,7 +763,7 @@ const METRIC={
   waves:{key:'score',title:'Punkte pro Runde',sub:'höher = besser',unit:'',fmt:v=>Math.round(v).toLocaleString('de-DE'),ok:()=>true,lowBetter:false}
 };
 function openStats(){$('menu').classList.add('hidden');$('statsS').classList.remove('hidden');document.body.classList.add('stats-open');renderStats()}
-function closeStats(){$('statsS').classList.add('hidden');$('menu').classList.remove('hidden');document.body.classList.remove('stats-open');disarmReset()}
+function closeStats(){$('statsS').classList.add('hidden');$('menu').classList.remove('hidden');document.body.classList.remove('stats-open');disarmReset();applyUpdate()}
 function renderStats(){
   const all=loadHistory().filter(r=>r&&r.m===stMode);
   const M=METRIC[stMode];
@@ -886,6 +893,7 @@ const locked=()=>document.pointerLockElement===canvas;
 function clearScene(){for(const e of enemies)removeEnemy(e);enemies=[];for(const c of crates)c.busy=false}
 function startGame(m){
   if(m)mode=m;
+  $('upd').classList.add('hidden');
   initAudio();clearScene();resetStats();
   score=0;lives=MAX_LIVES;ammo=MAX_AMMO;combo=0;maxCombo=0;gameTime=0;invuln=0;duckHeld=false;
   friendlyT=8;goldT=rand(9,14);
@@ -954,7 +962,7 @@ function showOver(cells){
     d.append(b,s);$('stats').append(d);
   }
   $('best2').textContent=bestText();$('best').textContent=bestText();
-  setTimeout(()=>$('over').classList.remove('hidden'),700);
+  setTimeout(()=>{$('over').classList.remove('hidden');applyUpdate()},700);
 }
 
 // ---------- Eingaben ----------
@@ -962,7 +970,7 @@ $('start').addEventListener('click',()=>startGame('waves'));
 $('startRT').addEventListener('click',()=>startGame('reaction'));
 $('again').addEventListener('click',()=>startGame());
 $('resume').addEventListener('click',resume);
-function toMenu(){state='menu';clearScene();['pause','over'].forEach(id=>$(id).classList.add('hidden'));$('menu').classList.remove('hidden');$('best').textContent=bestText();hudAll()}
+function toMenu(){state='menu';clearScene();['pause','over'].forEach(id=>$(id).classList.add('hidden'));$('menu').classList.remove('hidden');$('best').textContent=bestText();hudAll();applyUpdate()}
 $('quit').addEventListener('click',toMenu);
 $('toMenu').addEventListener('click',toMenu);
 $('openStats').addEventListener('click',openStats);
@@ -1019,9 +1027,41 @@ addEventListener('resize',()=>{
   placeCross();
 });
 resetStats();hudAll();
+
+// ---------- Version / Update-Check ----------
+// Gehostet: eigene index.html am Cache vorbei laden und VERSION vergleichen.
+// Neue Version → im Menü sofort neu laden (mit ?v= gegen Cache), sonst Hinweis, nie mitten im Spiel.
+$('ver').textContent=`v${VERSION} · ${VERSION_DATE}`;
+let newVersion=null;
+const VER_RE=new RegExp("const VERSION="+"'([0-9][0-9.]*)'");
+async function checkUpdate(){
+  if(location.protocol==='file:')return;
+  if(newVersion)return applyUpdate();   // schon gefunden, z. B. während einer Runde
+  try{
+    const r=await fetch(location.pathname+'?nocache='+Date.now(),{cache:'no-store'});
+    if(!r.ok)return;
+    const m=(await r.text()).match(VER_RE);
+    if(m&&m[1]!==VERSION){newVersion=m[1];applyUpdate()}
+  }catch(e){}
+}
+function reloadFresh(){
+  const q=new URLSearchParams(location.search);q.set('v',newVersion||VERSION);
+  location.replace(location.pathname+'?'+q.toString());
+}
+function applyUpdate(){
+  if(!newVersion||state==='play')return;
+  if(state==='menu'&&$('statsS').classList.contains('hidden'))return reloadFresh();
+  $('updT').textContent=`Neue Version v${newVersion} verfügbar`;
+  $('upd').classList.remove('hidden');
+}
+$('updB').addEventListener('click',reloadFresh);
+setTimeout(checkUpdate,3000);setInterval(checkUpdate,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+
 // Nur für automatisierte Tests (index.html?test): Zustand und Bildschirmposition der Ziele
 if(/[?&]test\b/.test(location.search))window.__ra={
-  info:()=>({state,mode,wave,lives,score,rtLeft,stats}),
+  info:()=>({state,mode,wave,lives,score,rtLeft,stats,version:VERSION}),
+  checkUpdate,
   targets:()=>enemies.filter(e=>e.alive&&e.state!=='rise').map(e=>{
     const v=(e.head||e.g).getWorldPosition(V()).project(camera);
     return{type:e.type,x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight};

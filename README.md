@@ -15,6 +15,12 @@ keine Installation nötig. Three.js liegt in `vendor/`, das Spiel läuft also au
 - **Reaktionstest:** 60 Sekunden, je ein Pop-up-Ziel mit zufälliger Wartezeit, kein Gegenfeuer.
   Auswertung: Ø, Median, beste Zeit, Streuung (σ), Treffer, Verpasst, Trefferquote
 
+## Version und Updates
+
+Die Version steht unten im Menü (Änderungen: `CHANGELOG.md`). Gehostet prüft das Spiel jede Minute,
+ob eine neuere Version online ist, und lädt sie im Menü automatisch neu (nie mitten in einer Runde).
+Lokal per `file://` ist das abgeschaltet und auch nicht nötig.
+
 ## Statistik
 
 Im Menü unter **Statistik**: Verlauf aller Runden (lokal im Browser gespeichert) mit Diagramm,
@@ -43,6 +49,7 @@ Optionen: **Rohe Mausdaten** (ohne OS-Mausbeschleunigung, empfohlen) und **Leist
 ```
 pip install playwright && playwright install chromium
 python3 tests/smoke_test.py
+python3 tests/update_test.py   # Update-Check / Auto-Reload
 ```
 
 Der Test blockiert das CDN (prüft den Offline-Start), misst den Lebensverlust in Welle 1
