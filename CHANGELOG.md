@@ -3,7 +3,7 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
-## Unveröffentlicht (Branch `feature/v0.9`)
+## 0.9.0 – 12.12.2026
 Treffer-Feedback & Übersicht:
 - **Munitionsanzeige:** Ring ums Fadenkreuz (ein Segment pro Schuss, letzte 3 rot, letzter blinkt),
   „NACHLADEN ▼“ direkt am Fadenkreuz, Display auf der Waffe (cyan → rot, leer blinkt „00“),

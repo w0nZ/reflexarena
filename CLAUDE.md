@@ -30,7 +30,8 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Faires Ausweichen: sichtbare Projektile, frühe Warnung, Lade-Ton, „AUSGEWICHEN!“
 - Mehr Tempo (v0.7): Kanonenfutter (Läufer, Pop-up-Ziele), bewegte/spähende Roboter, Combo-Bruch bei Entkommen
 - Prozedurale Synthwave-Musik (v0.8), Taste N, Musik-Regler
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.8.0**, Details in `CHANGELOG.md`)
+- Treffer-Feedback (v0.9): Munitionsring/Waffen-Display, kritische Treffer, Krit-Serien, Mehrfach-Kills
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.9.0**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -186,7 +187,7 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
 - Robotermodell skaliert per `RS=1.25`, Versteck-Tiefe `HID=2.8`.
 
 ## Roadmap (mit Feedback von Raphael, 12.12.2026)
-- **v0.9 Treffer-Feedback & Übersicht** — umgesetzt auf Branch `feature/v0.9`, wartet auf Test durch Fabian/Raphael
+- **v0.9 Treffer-Feedback & Übersicht** — erledigt (v0.9.0)
   - **Munitionsanzeige** (Feedback Raphael: „Munition unübersichtlich“), gleiche Farblogik überall:
     1. Munitionsring ums Fadenkreuz (Hauptanzeige, Blick bleibt am Ziel): ein Segment pro Schuss,
        letzte 3 rot, letzter pulsiert; bei 0 „NACHLADEN ▼“ direkt am Fadenkreuz statt unten rechts.
