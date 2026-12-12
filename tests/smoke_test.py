@@ -28,6 +28,16 @@ async def main():
         await pg.wait_for_timeout(1500)
         await shot(pg, '1_menu.png')
 
+        # --- Musik: vor der ersten Interaktion still, danach Menü-Stimmung mit 100 BPM
+        m = await pg.evaluate('__ra.music()')
+        if m['running']:
+            problems.append('Musik läuft vor der ersten Interaktion')
+        await pg.mouse.click(20, 700); await pg.wait_for_timeout(400)
+        m = await pg.evaluate('__ra.music()')
+        print(f"Musik Menü: läuft={m['running']}, Stimmung={m['mood']}, {m['bpm']} BPM")
+        if not m['running'] or m['mood'] != 'menu' or m['bpm'] != 100:
+            problems.append(f'Menümusik falsch: {m}')
+
         # --- Wellenmodus: 6 s ohne Gegenwehr, wie viele Leben gehen verloren?
         await pg.click('#start')
         await pg.mouse.move(640, 330)
@@ -41,6 +51,10 @@ async def main():
               f"{info['stats']['spawned']} Ziele erschienen, Typen: {sorted(seen)}")
         if info['stats']['spawned'] < 5:
             problems.append('Zu wenig los in den ersten 6 s')
+        m = await pg.evaluate('__ra.music()')
+        print(f"Musik Spiel: Stimmung={m['mood']}, {m['bpm']} BPM (Ziel {m['target']})")
+        if m['mood'] != 'game' or m['bpm'] != 110:
+            problems.append(f'Spielmusik falsch: {m}')
         await shot(pg, '2_play.png')
         for i in range(10):
             await pg.mouse.move(300 + i * 70, 300 + (i % 3) * 30)
@@ -78,10 +92,28 @@ async def main():
 
         # --- Pause mit Empfindlichkeitsregler, Wert muss im Menü übernommen werden
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
+        if (await pg.evaluate('__ra.music()'))['mood'] != 'pause':
+            problems.append('Musik nicht in Pause-Stimmung')
         await pg.fill('#sens2', '1.7')
         await pg.dispatch_event('#sens2', 'input')
+        # Musikregler in der Pause → im Menü synchron und gespeichert; N schaltet Musik aus und wieder an
+        await pg.fill('#mus2', '0.35'); await pg.dispatch_event('#mus2', 'input')
+        await pg.keyboard.press('KeyN'); await pg.wait_for_timeout(600)
+        m = await pg.evaluate('__ra.music()')
+        if m['on'] or m['running'] or 'aus' not in await pg.inner_text('#musV2'):
+            problems.append(f'Taste N schaltet Musik nicht aus: {m}')
+        await pg.keyboard.press('KeyN'); await pg.wait_for_timeout(200)
+        if not (await pg.evaluate('__ra.music()'))['running']:
+            problems.append('Taste N schaltet Musik nicht wieder an')
         await shot(pg, '5_pause.png')
         await pg.click('#quit'); await pg.wait_for_timeout(300)
+        if await pg.input_value('#mus') != '0.35':
+            problems.append('Musikregler nicht synchron')
+        saved = await pg.evaluate("JSON.parse(localStorage.getItem('reflexArenaMusic')||'{}')")
+        if saved.get('vol') != 0.35 or saved.get('on') is not True:
+            problems.append(f'Musik-Einstellung nicht gespeichert: {saved}')
+        if (await pg.evaluate('__ra.music()'))['mood'] != 'menu':
+            problems.append('Musik nach Beenden nicht in Menü-Stimmung')
         menu_val = await pg.input_value('#sens')
         if menu_val != '1.7':
             problems.append(f'Empfindlichkeit nicht synchron (Menü: {menu_val})')
@@ -121,6 +153,11 @@ async def main():
             await pg.wait_for_timeout(40)
         await pg.wait_for_timeout(1200)
         await shot(pg, '7_reaction_result.png')
+        if (await pg.evaluate('__ra.music()'))['mood'] != 'over':
+            problems.append('Musik blendet bei Spielende nicht aus')
+        await pg.wait_for_timeout(3200)
+        if (await pg.evaluate('__ra.music()'))['running']:
+            problems.append('Musik-Scheduler läuft nach dem Ausblenden weiter')
         s = info['stats']
         print(f"Reaktionstest: {s['kills']} Treffer, {s['missed']} verpasst, Schüsse {s['shots']}, "
               f"Reaktionen (ms, erste 8): {s['reactions'][:8]}")

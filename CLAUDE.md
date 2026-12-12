@@ -60,7 +60,7 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Optionen `reflexArenaOpts` = `{raw, perf}`; `perf` setzt Pixelratio 1 statt bis zu 2
 - Taste F: FPS + langsamster Frame im 0,5-s-Fenster + Pixelratio
 - `localStorage`: `reflexArenaBest` (`score`, `rt` = beste Ø Wellen, `rtTest` = Rekord Reaktionstest),
-  `reflexArenaSens`, `reflexArenaHistory` (Array, max. 300 Runden:
+  `reflexArenaSens`, `reflexArenaMusic`, `reflexArenaHistory` (Array, max. 300 Runden:
   `{d, m:'waves'|'reaction', avg, med, best, n, acc, score, wave}`)
 - Update-Check: nur über http(s). Lädt `index.html?nocache=…` mit `cache:'no-store'`, liest `VERSION` per Regex.
   Neue Version → im Menü `location.replace(...?v=<neu>)`, in Pause/Ergebnis Hinweis `#upd`, im Spiel nichts.
@@ -68,9 +68,31 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Test-Hook: `index.html?test` setzt `window.__ra` (`info()`, `targets()` mit Bildschirmkoordinaten)
 
 ### Code-Aufbau in `index.html` (Abschnitte im Script)
-Renderer/Szene → Audio (`sfx`) → Zustand + Schwierigkeit (`D`) → Gegner (spawn/build) →
+Renderer/Szene → Audio (`sfx`) → Musik (`music`) → Zustand + Schwierigkeit (`D`) → Gegner (spawn/build) →
 Effekte (Partikel, Tracer, schwebender Text) → HUD → Schießen/Treffer → Gegner-Update →
 Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm) → Eingaben
+
+### Musik (`music`, Abschnitt nach `sfx`)
+- Komplett WebAudio, keine Dateien. API: `start()`, `stop()`, `setMood('menu'|'game'|'pause'|'over')`,
+  `setIntensity(wave)`, `setBreak(bool)`, `setVolume(0..1)`, `setOn(bool)`, `info()`.
+- Signalweg: Instrumente → `mix` (+ Delay-Send, punktierte Achtel, Feedback 0,38) → `moodGain` → `filt`
+  (Lowpass für Pause/Sweeps) → `volGain` (Regler × `VOL_SCALE` 0,55, Taste N) → `master` (Taste M).
+  Effekte laufen über `sfxBus` → `master`.
+- Lookahead-Scheduler: `setInterval` 25 ms plant 100 ms im Voraus auf `AC.currentTime`; Tempo wird nur
+  bei Schritt % 16 = 0 übernommen. Nach Hängern rastet `next` neu ein statt nachzuholen.
+- Loop: 8 Takte A-Moll `Am F C G Am F Dm E`, 16tel-Raster. Pad (2 verstimmte Sägezähne pro Akkordton,
+  Attack 0,6 s), Arpeggio (Square, 16tel, im Menü Achtel), Bass (Säge + Lowpass-Hüllkurve, Achtel mit
+  Oktavsprüngen), Kick/Snare/Hi-Hats aus Sinus bzw. gefiltertem Rauschen.
+- Dynamik: Menü 100 BPM ohne Bass/Drums; Spiel `min(150, 110+3*(wave-1))` BPM; ab Welle 2 Hi-Hats auf
+  16tel, ab 3 offene Hi-Hats, ab 5 zweites Lead (Säge). Wellenpause: Drums aus, Filter 1 kHz, beim
+  Wellenstart Sweep hoch (1,1 s). Pause: 40 % Lautstärke, Filter 700 Hz. Game Over: ausblenden, Scheduler
+  stoppt nach 3 s. Reaktionstest nutzt die Spielmusik in Welle-1-Besetzung.
+- Jede Note = Einweg-Oszillator mit `onended`-Disconnect. Gemessen: 12–22 aktive Quellen, stabil.
+- Lautstärke gemessen (RMS, Regler 60 %): Musik ≈ 67 % der Effekt-Spitzen beim Schießen.
+- Start erst nach erster Nutzeraktion (`audioGesture`); verborgener Tab → `AC.suspend()`.
+- Pause suspendiert den AudioContext nicht mehr; Lade-Töne: `pauseChargeTones()`/`resumeChargeTones()`
+  (`chargeTone(T, pan, from)` setzt Tonhöhe ab geladenem Anteil fort).
+- `localStorage`: `reflexArenaMusic` = `{vol, on}`.
 
 ### Statistik-Bildschirm
 Tabs Reaktionstest/Wellen (`stMode`), Kennzahl je Modus in `METRIC` (Reaktion: Ø ms, niedriger besser;
@@ -87,7 +109,7 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
 
 ## Gameplay (Wellen)
 - **Steuerung:** Maus zielen, Linksklick schießen, Rechtsklick/Leertaste halten = Deckung
-  (lädt nach 0,28 s auf 8 Schuss nach), Esc/P Pause, M Ton, F FPS-Anzeige
+  (lädt nach 0,28 s auf 8 Schuss nach), Esc/P Pause, M alles stumm, N Musik, F FPS-Anzeige
 - **Leben:** 5. Treffer machen 0,8 s unverwundbar.
 - **Roboter:** tauchen hinter 9 Kisten auf, warten kurz, laden einen roten Schuss auf
   (Auge blinkt, Kugel wächst), feuern max. 2× und verschwinden dann.

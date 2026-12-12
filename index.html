@@ -85,6 +85,8 @@ button:hover{background:#7aecff}button:focus-visible{outline:3px solid #fff;outl
 button.sec{background:transparent;color:var(--cy);border:2px solid var(--cy);box-shadow:none;font-size:18px;padding:10px 26px;margin-top:10px}
 .sens{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 18px;color:#9fb3d9;font-size:14px;flex-wrap:wrap}
 .sens input{width:200px;accent-color:var(--cy)}
+.sens span{min-width:64px;text-align:left}
+.sens label{min-width:150px;text-align:right}
 .best{margin-top:16px;color:#9fb3d9;font-size:14px}
 .opts{display:flex;justify-content:center;align-items:center;gap:8px 22px;flex-wrap:wrap;margin:-6px 0 18px;color:#9fb3d9;font-size:14px}
 .opts label{display:flex;align-items:center;gap:7px;cursor:pointer;min-height:32px}
@@ -155,10 +157,11 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
       <div class="d"><b>Entkommene Gegner</b> brechen deine Combo</div>
     </div>
     <div class="sens"><label for="sens">Maus-Empfindlichkeit</label><input id="sens" type="range" min="0.3" max="3" step="0.05" value="1"><span id="sensV">1.00</span></div>
+    <div class="sens"><label for="mus">Musik-Lautstärke</label><input id="mus" type="range" min="0" max="1" step="0.05" value="0.6"><span id="musV">60 %</span></div>
     <div class="opts">
       <label title="Ohne Mausbeschleunigung des Betriebssystems (empfohlen für Aim-Training)"><input type="checkbox" id="raw" data-opt="raw"> Rohe Mausdaten</label>
       <label title="Rendert mit niedrigerer Auflösung, für mehr FPS"><input type="checkbox" id="perf" data-opt="perf"> Leistungsmodus</label>
-      <span class="hint">F = FPS-Anzeige</span>
+      <span class="hint">F = FPS · M = Ton · N = Musik</span>
     </div>
     <div class="modes">
       <div><button id="start">WELLEN</button><p>Arcade-Modus mit Deckung, Gegenfeuer und steigendem Tempo</p></div>
@@ -190,12 +193,13 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
 <div id="pause" class="screen hidden">
   <div class="panel">
     <h1>PAUSE</h1>
-    <p class="sub">Esc oder P zum Pausieren · M = Ton an/aus</p>
+    <p class="sub">Esc oder P zum Pausieren · M = Ton an/aus · N = Musik an/aus</p>
     <div class="sens"><label for="sens2">Maus-Empfindlichkeit</label><input id="sens2" type="range" min="0.3" max="3" step="0.05" value="1"><span id="sensV2">1.00</span></div>
+    <div class="sens"><label for="mus2">Musik-Lautstärke</label><input id="mus2" type="range" min="0" max="1" step="0.05" value="0.6"><span id="musV2">60 %</span></div>
     <div class="opts">
       <label><input type="checkbox" id="raw2" data-opt="raw"> Rohe Mausdaten</label>
       <label><input type="checkbox" id="perf2" data-opt="perf"> Leistungsmodus</label>
-      <span class="hint">F = FPS-Anzeige</span>
+      <span class="hint">F = FPS · M = Ton · N = Musik</span>
     </div>
     <button id="resume">WEITER</button><br>
     <button class="sec" id="quit">Beenden</button>
@@ -283,12 +287,15 @@ const muzzle=new THREE.Mesh(new THREE.SphereGeometry(0.08,8,8),muzzleMat);muzzle
 gun.add(g1,g2,g3,muzzle);gun.rotation.order='YXZ';gun.scale.setScalar(0.7);camera.add(gun);
 
 // ---------- Audio ----------
-let AC=null,master=null,noiseBuf=null,muted=false;
+// Signalweg: Effekte → sfxBus → master; Musik → eigener Bus (siehe Abschnitt Musik) → master
+let AC=null,master=null,sfxBus=null,noiseBuf=null,muted=false;
+const MASTER_VOL=0.45;
 function initAudio(){
-  if(AC){if(AC.state==='suspended')AC.resume();return}
+  if(AC){if(AC.state==='suspended'&&!document.hidden)AC.resume();return}
   try{
     AC=new(window.AudioContext||window.webkitAudioContext)();
-    master=AC.createGain();master.gain.value=0.45;master.connect(AC.destination);
+    master=AC.createGain();master.gain.value=muted?0:MASTER_VOL;master.connect(AC.destination);
+    sfxBus=AC.createGain();sfxBus.connect(master);
     noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);
     const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   }catch(e){AC=null}
@@ -298,14 +305,14 @@ function tone(f0,f1,dur,vol,type){
   const o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';
   o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(1,f1),t+dur);
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-  o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+0.02);
+  o.connect(g);g.connect(sfxBus);o.start(t);o.stop(t+dur+0.02);
 }
 function noise(dur,freq,vol){
   if(!AC||muted)return;const t=AC.currentTime;
   const s=AC.createBufferSource();s.buffer=noiseBuf;
   const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=freq;
   const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-  s.connect(f);f.connect(g);g.connect(master);s.start(t,Math.random()*0.4);s.stop(t+dur);
+  s.connect(f);f.connect(g);g.connect(sfxBus);s.start(t,Math.random()*0.4);s.stop(t+dur);
 }
 const seq=(fs,d,v,type)=>fs.forEach((f,i)=>setTimeout(()=>tone(f,f,d,v,type),i*70));
 const sfx={
@@ -323,16 +330,18 @@ const sfx={
   bad(){tone(320,140,0.35,0.3)},
   dodge(){tone(2600,700,0.22,0.12,'sine');noise(0.18,4000,0.25)}
 };
-// Lade-Ton eines Gegners: steigt über die Aufladezeit an, links/rechts nach Position
-function chargeTone(T,pan){
+// Lade-Ton eines Gegners: steigt über die Aufladezeit an, links/rechts nach Position.
+// from (0..1) = bereits geladener Anteil, z. B. beim Fortsetzen nach der Pause; T = verbleibende Zeit
+function chargeTone(T,pan,from=0){
   if(!AC||muted)return null;
   try{
+    T=Math.max(0.02,T);
     const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
-    o.type='triangle';o.frequency.setValueAtTime(320,t);o.frequency.exponentialRampToValueAtTime(1400,t+T);
-    g.gain.setValueAtTime(0.012,t);g.gain.exponentialRampToValueAtTime(0.08,t+T);
+    o.type='triangle';o.frequency.setValueAtTime(320*(1400/320)**from,t);o.frequency.exponentialRampToValueAtTime(1400,t+T);
+    g.gain.setValueAtTime(0.012*(0.08/0.012)**from,t);g.gain.exponentialRampToValueAtTime(0.08,t+T);
     o.connect(g);
-    if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);p.connect(master)}
-    else g.connect(master);
+    if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);p.connect(sfxBus)}
+    else g.connect(sfxBus);
     o.start(t);o.stop(t+T+0.02);
     return{o,g};
   }catch(e){return null}
@@ -340,6 +349,146 @@ function chargeTone(T,pan){
 function stopTone(s){
   if(!s||!AC)return;
   try{const t=AC.currentTime;s.g.gain.cancelScheduledValues(t);s.g.gain.setValueAtTime(0.0001,t+0.03);s.o.stop(t+0.04)}catch(e){}
+}
+
+// ---------- Musik (prozedural, Synthwave) ----------
+// Lookahead-Scheduler: alle 25 ms werden die Noten der nächsten 100 ms exakt auf AC.currentTime geplant.
+// Signalweg: Instrumente → mix (+ Delay-Send) → moodGain (Stimmung/Fades) → filt (Lowpass, Sweeps)
+//            → volGain (Regler + Taste N) → master (Taste M)
+// Jede Note ist ein Einweg-Oszillator, der sich nach dem Ende selbst trennt → keine wachsende Node-Zahl.
+const music=(()=>{
+  const LOOK=0.1,TICK=25,SPB=16,BARS=8,LOOP=SPB*BARS;
+  const VOL_SCALE=0.55;   // Musik bleibt hörbar unter den Effekten (Regler 100 % = 0,55)
+  // A-Moll, 8 Takte: Am – F – C – G – Am – F – Dm – E
+  const CHORDS=[[57,60,64],[53,57,60],[48,52,55],[55,59,62],[57,60,64],[53,57,60],[50,53,57],[52,56,59]];
+  const ARP=[0,1,2,3,4,3,2,1,0,1,2,3,5,4,3,2];          // Index in Akkordtöne über 2 Oktaven
+  const BASS=[0,0,12,0,0,12,0,12];                        // Oktavsprünge pro Achtel
+  const LEAD={0:5,3:4,6:3,8:4,10:5,12:4,14:3};            // Schritt → Akkordton (zweites Lead ab Welle 5)
+  const mtof=m=>440*2**((m-69)/12);
+  const tones=ch=>[...ch,...ch.map(n=>n+12)];
+
+  let on=true,vol=0.6,mood='menu',inten=1,brk=false;
+  let timer=null,next=0,step=0,bpm=100,target=100,overT=null;
+  let volGain,filt,moodGain,mix,dlyIn,dly,drumBus,arpF,padF,leadF,bassBus;
+
+  try{const s=JSON.parse(localStorage.getItem('reflexArenaMusic')||'{}');if(typeof s.vol==='number')vol=clamp(s.vol,0,1);if(typeof s.on==='boolean')on=s.on}catch(e){}
+  const save=()=>{try{localStorage.setItem('reflexArenaMusic',JSON.stringify({vol,on}))}catch(e){}};
+
+  function build(){
+    volGain=AC.createGain();volGain.gain.value=on?vol*VOL_SCALE:0;volGain.connect(master);
+    filt=AC.createBiquadFilter();filt.type='lowpass';filt.frequency.value=18000;filt.Q.value=0.8;filt.connect(volGain);
+    moodGain=AC.createGain();moodGain.gain.value=0;moodGain.connect(filt);
+    mix=AC.createGain();mix.connect(moodGain);
+    // Echo für Arpeggio/Lead: punktierte Achtel mit Feedback
+    dlyIn=AC.createGain();dly=AC.createDelay(1.5);const fb=AC.createGain(),wet=AC.createGain();
+    fb.gain.value=0.38;wet.gain.value=0.32;
+    dlyIn.connect(dly);dly.connect(fb);fb.connect(dly);dly.connect(wet);wet.connect(mix);
+    drumBus=AC.createGain();drumBus.connect(mix);
+    bassBus=AC.createGain();bassBus.connect(mix);
+    arpF=AC.createBiquadFilter();arpF.type='lowpass';arpF.frequency.value=2600;arpF.connect(mix);arpF.connect(dlyIn);
+    padF=AC.createBiquadFilter();padF.type='lowpass';padF.frequency.value=1300;padF.connect(mix);
+    leadF=AC.createBiquadFilter();leadF.type='lowpass';leadF.frequency.value=3200;leadF.connect(mix);leadF.connect(dlyIn);
+  }
+  // Einweg-Stimme mit linearer Hüllkurve; trennt sich nach dem Ende selbst
+  function voice(type,freq,t,dur,peak,dest,a=0.005,r=0.06,detune=0){
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.type=type;o.frequency.setValueAtTime(freq,t);if(detune)o.detune.setValueAtTime(detune,t);
+    g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(peak,t+a);
+    g.gain.setValueAtTime(peak,t+Math.max(a,dur-r));g.gain.linearRampToValueAtTime(0.0001,t+dur);
+    o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+0.02);
+    o.onended=()=>{o.disconnect();g.disconnect()};
+    return o;
+  }
+  function noiseHit(t,dur,peak,ftype,freq,q,dest){
+    const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
+    s.buffer=noiseBuf;f.type=ftype;f.frequency.value=freq;f.Q.value=q;
+    g.gain.setValueAtTime(peak,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    s.connect(f);f.connect(g);g.connect(dest);s.start(t,Math.random()*0.5);s.stop(t+dur+0.01);
+    s.onended=()=>{s.disconnect();f.disconnect();g.disconnect()};
+  }
+  const kick=t=>{
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+0.12);
+    g.gain.setValueAtTime(0.9,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.38);
+    o.connect(g);g.connect(drumBus);o.start(t);o.stop(t+0.4);o.onended=()=>{o.disconnect();g.disconnect()};
+  };
+  const snare=t=>{noiseHit(t,0.2,0.42,'bandpass',1900,0.7,drumBus);voice('triangle',190,t,0.09,0.18,drumBus,0.002,0.07)};
+  const hat=(t,open)=>noiseHit(t,open?0.24:0.035,open?0.12:0.14,'highpass',open?6500:7800,0.7,drumBus);
+  function bass(n,t,len){
+    const f=AC.createBiquadFilter();f.type='lowpass';f.Q.value=6;
+    f.frequency.setValueAtTime(1500,t);f.frequency.exponentialRampToValueAtTime(260,t+len*0.9);f.connect(bassBus);
+    const o=voice('sawtooth',mtof(n),t,len*0.92,0.26,f,0.004,0.04);
+    o.addEventListener('ended',()=>f.disconnect());
+  }
+
+  function scheduleStep(s,t){
+    const st=s%SPB,bar=Math.floor(s/SPB)%BARS,ch=CHORDS[bar],sx=60/bpm/4;
+    const full=mood!=='menu',drums=full&&!brk;
+    if(st===0)for(const n of ch)for(const d of[-9,9])voice('sawtooth',mtof(n),t,sx*SPB+0.9,0.032,padF,0.6,0.9,d);
+    if(full||st%2===0){
+      const n=tones(ch)[ARP[st]]+12;
+      voice('square',mtof(n),t,sx*(full?0.9:1.8),full?0.07:0.055,arpF,0.003,0.05);
+    }
+    if(full&&st%2===0)bass(ch[0]-24+BASS[st/2],t,sx*2);
+    if(drums){
+      if(st%4===0)kick(t);
+      if(st===4||st===12)snare(t);
+      if(inten>=3&&st%4===2)hat(t,true);
+      else if(st%2===0)hat(t,false);
+      else if(inten>=2)hat(t,false);
+    }
+    if(full&&inten>=5&&LEAD[st]!==undefined)voice('sawtooth',mtof(tones(ch)[LEAD[st]]+12),t,sx*2.4,0.05,leadF,0.01,0.12,6);
+  }
+  function tick(){
+    if(!AC||AC.state!=='running')return;
+    const now=AC.currentTime;
+    if(next<now)next=now+0.05;               // nach Hänger (z. B. Tab im Hintergrund) neu einrasten statt nachholen
+    while(next<now+LOOK){
+      if(step%SPB===0)bpm=target;             // Tempowechsel nur an Taktgrenzen
+      scheduleStep(step,next);
+      next+=60/bpm/4;step=(step+1)%LOOP;
+    }
+  }
+  const ramp=(param,v,tc)=>{param.cancelScheduledValues(AC.currentTime);param.setTargetAtTime(v,AC.currentTime,tc)};
+  const gameBpm=()=>Math.min(150,110+3*(inten-1));
+  function applyMood(){
+    if(!AC||!mix)return;
+    clearTimeout(overT);
+    if(mood==='menu'){target=100;ramp(moodGain.gain,0.85,0.4);ramp(filt.frequency,18000,0.2)}
+    else if(mood==='game'){target=gameBpm();ramp(moodGain.gain,1,0.15);ramp(filt.frequency,brk?1000:18000,0.15)}
+    else if(mood==='pause'){ramp(moodGain.gain,0.4,0.1);ramp(filt.frequency,700,0.08)}
+    else if(mood==='over'){ramp(moodGain.gain,0.0001,0.6);overT=setTimeout(()=>{if(mood==='over')stop()},3000)}
+  }
+  function start(){
+    if(!AC||!on)return;
+    if(!mix)build();
+    if(!timer){next=AC.currentTime+0.08;step=0;bpm=target;timer=setInterval(tick,TICK)}
+    applyMood();
+  }
+  function stop(){clearInterval(timer);timer=null}
+  return{
+    start,stop,
+    setMood(m){mood=m;if(m!=='over'&&on&&AC&&!timer)start();else applyMood()},
+    setIntensity(w){inten=w;if(mood==='game')target=gameBpm()},
+    setBreak(b){                              // Wellenpause: Drums raus, Filter runter; danach Sweep hoch
+      brk=b;if(!AC||!mix||mood!=='game')return;
+      if(b)ramp(filt.frequency,1000,0.12);
+      else{filt.frequency.cancelScheduledValues(AC.currentTime);filt.frequency.setValueAtTime(Math.max(300,filt.frequency.value),AC.currentTime);filt.frequency.exponentialRampToValueAtTime(18000,AC.currentTime+1.1)}
+    },
+    setVolume(v){vol=clamp(v,0,1);save();if(volGain&&on)ramp(volGain.gain,vol*VOL_SCALE,0.05)},
+    setOn(b){on=b;save();if(!AC)return;if(volGain)ramp(volGain.gain,on?vol*VOL_SCALE:0,0.08);if(on)start();else setTimeout(()=>{if(!on)stop()},400)},
+    get on(){return on},get vol(){return vol},
+    info:()=>({running:!!timer,mood,bpm,target,inten,brk,on,vol,step}),
+    out:()=>volGain
+  };
+})();
+// Lade-Töne beim Pausieren stoppen und beim Weiterspielen an der richtigen Stelle fortsetzen
+function pauseChargeTones(){for(const e of enemies){stopTone(e.snd);e.snd=null}}
+function resumeChargeTones(){
+  for(const e of enemies)if(e.alive&&e.state==='charge'){
+    const T=D.tele()*(e.type==='drone'?1.15:1);
+    e.snd=chargeTone(T*(1-e.charge),panOf(e.g.position),e.charge);
+  }
 }
 
 // ---------- Zustand ----------
@@ -749,10 +898,11 @@ function updCross(e,dt){
 // ---------- Wellen ----------
 function startWave(n){
   wave=n;toSpawn=D.count();spawnT=0.8;fodderT=0.5;waveState='active';waveDamage=0;
+  music.setIntensity(n);music.setBreak(false);
   banner('WELLE '+n,n===1?'Viel Erfolg!':'Gegner werden schneller');sfx.wave();hudAll();
 }
 function waveCleared(){
-  waveState='break';breakT=1.6;
+  waveState='break';breakT=1.6;music.setBreak(true);
   let bonus=200*wave,small='Bonus +'+bonus;
   if(waveDamage===0){bonus*=2;small='PERFEKT – keine Treffer kassiert · +'+bonus}
   score+=bonus;banner('WELLE '+wave+' GESCHAFFT',small);sfx.gold();hudAll();
@@ -1026,17 +1176,19 @@ function startGame(m){
   cx=innerWidth/2;cy=innerHeight/2;
   ['menu','over','pause'].forEach(id=>$(id).classList.add('hidden'));
   state='play';
+  music.setIntensity(1);music.setBreak(false);music.setMood('game');
   if(mode==='reaction'){
     wave=1;rtLeft=RT_DUR;rtNext=2.2;$('wave').textContent=fmtTime(RT_DUR);
     banner('REAKTIONSTEST','60 Sekunden · Ziele so schnell wie möglich treffen');sfx.wave();
   }else startWave(1);
   hudAll();lock();
 }
-function pause(){if(state!=='play')return;state='pause';duckHeld=false;if(AC)AC.suspend();   // friert auch Lade-Töne ein
+// Pause: Musik läuft leise/gefiltert weiter, Lade-Töne werden angehalten und später fortgesetzt
+function pause(){if(state!=='play')return;state='pause';duckHeld=false;pauseChargeTones();music.setMood('pause');
 $('pause').classList.remove('hidden');if(locked())document.exitPointerLock()}
-function resume(){state='play';$('pause').classList.add('hidden');last=performance.now();initAudio();lock()}
+function resume(){state='play';$('pause').classList.add('hidden');last=performance.now();initAudio();resumeChargeTones();music.setMood('game');lock()}
 function gameOver(){
-  state='over';if(locked())document.exitPointerLock();hudAll();
+  state='over';if(locked())document.exitPointerLock();hudAll();music.setMood('over');
   for(const e of enemies){stopTone(e.snd);e.snd=null}
   clearBullets();$('warn').style.opacity=0;
   const r=stats.reactions,avg=r.length?Math.round(r.reduce((a,b)=>a+b,0)/r.length):0,bestR=r.length?Math.min(...r):0;
@@ -1100,7 +1252,7 @@ $('start').addEventListener('click',()=>startGame('waves'));
 $('startRT').addEventListener('click',()=>startGame('reaction'));
 $('again').addEventListener('click',()=>startGame());
 $('resume').addEventListener('click',resume);
-function toMenu(){state='menu';clearScene();['pause','over'].forEach(id=>$(id).classList.add('hidden'));$('menu').classList.remove('hidden');$('best').textContent=bestText();hudAll();applyUpdate()}
+function toMenu(){state='menu';clearScene();['pause','over'].forEach(id=>$(id).classList.add('hidden'));$('menu').classList.remove('hidden');$('best').textContent=bestText();hudAll();music.setMood('menu');applyUpdate()}
 $('quit').addEventListener('click',toMenu);
 $('toMenu').addEventListener('click',toMenu);
 $('openStats').addEventListener('click',openStats);
@@ -1128,6 +1280,34 @@ document.querySelectorAll('[data-opt]').forEach(el=>el.addEventListener('change'
   applyOpts();
 }));
 applyOpts();
+// ---- Ton: M = alles stumm, N = nur Musik; Musik-Regler im Menü und in der Pause synchron
+function setMuted(m){
+  muted=m;
+  if(AC&&master){master.gain.cancelScheduledValues(AC.currentTime);master.gain.setTargetAtTime(m?0:MASTER_VOL,AC.currentTime,0.03)}
+  if(m)pauseChargeTones();
+}
+function syncMusicUI(){
+  for(const id of['mus','mus2'])$(id).value=music.vol;
+  for(const id of['musV','musV2'])$(id).textContent=music.on?Math.round(music.vol*100)+' %':'aus (N)';
+}
+for(const id of['mus','mus2'])$(id).addEventListener('input',e=>{
+  const v=parseFloat(e.target.value);music.setVolume(v);
+  if(!music.on&&v>0){music.setOn(true)}
+  syncMusicUI();
+});
+syncMusicUI();
+// Browser erlauben Audio erst nach einer Nutzeraktion → Musik startet beim ersten Klick/Tastendruck
+function audioGesture(){
+  initAudio();
+  if(AC&&!music.info().running&&music.on)music.setMood(state==='play'?'game':state==='pause'?'pause':state==='over'?'over':'menu');
+}
+addEventListener('pointerdown',audioGesture,true);
+addEventListener('keydown',audioGesture,true);
+// Hintergrund-Tab: Timer werden gedrosselt → Audio anhalten, beim Zurückkommen sauber neu einrasten
+document.addEventListener('visibilitychange',()=>{
+  if(!AC)return;
+  if(document.hidden)AC.suspend();else AC.resume();
+});
 addEventListener('mousemove',e=>{
   if(locked()){cx+=e.movementX*sens;cy+=e.movementY*sens}else{cx=e.clientX;cy=e.clientY}
   cx=clamp(cx,0,innerWidth);cy=clamp(cy,0,innerHeight);
@@ -1141,7 +1321,8 @@ addEventListener('mouseup',e=>{if(e.button===2)duckHeld=false});
 addEventListener('contextmenu',e=>{if(state==='play'||e.target===canvas)e.preventDefault()});
 addEventListener('keydown',e=>{
   if(e.code==='Space'||e.code==='ShiftLeft'){if(state==='play'){if(mode!=='reaction')duckHeld=true;e.preventDefault()}}
-  else if(e.code==='KeyM')muted=!muted;
+  else if(e.code==='KeyM')setMuted(!muted);
+  else if(e.code==='KeyN'){music.setOn(!music.on);syncMusicUI()}
   else if(e.code==='KeyF')$('fps').classList.toggle('hidden');
   else if(e.code==='Escape'&&!$('statsS').classList.contains('hidden'))closeStats();
   else if(e.code==='KeyP'||e.code==='Escape'){if(state==='play')pause();else if(state==='pause'&&e.code==='KeyP')resume()}
@@ -1194,6 +1375,9 @@ if(/[?&]test\b/.test(location.search))window.__ra={
   checkUpdate,
   bullets:()=>fx.filter(f=>f.k==='b'&&!f.resolved).length,
   charging,
+  music:()=>music.info(),
+  musicApi:music,
+  audio:()=>({sfx:sfxBus,music:music.out(),ctx:AC}),
   targets:()=>enemies.filter(e=>e.alive&&e.state!=='rise').map(e=>{
     const v=(e.head||e.g).getWorldPosition(V()).project(camera);
     return{type:e.type,passive:!!e.passive,charge:e.charge||0,x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight};

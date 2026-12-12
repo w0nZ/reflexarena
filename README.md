@@ -32,10 +32,18 @@ gleitendem Durchschnitt und Trend, getrennt nach Modus.
 
 - Maus: zielen · Linksklick: schießen
 - Rechtsklick oder Leertaste halten: Deckung (lädt nach)
-- Esc / P: Pause (Empfindlichkeit und Optionen auch dort) · M: Ton an/aus · F: FPS-Anzeige
+- Esc / P: Pause (Empfindlichkeit, Musik-Lautstärke und Optionen auch dort)
+- M: alles stumm · **N: nur Musik an/aus** · F: FPS-Anzeige
 
 Optionen: **Rohe Mausdaten** (ohne OS-Mausbeschleunigung, empfohlen) und **Leistungsmodus**
 (niedrigere Auflösung für mehr FPS, z. B. auf Retina-Displays).
+
+## Musik
+
+Prozedural erzeugte Synthwave-Musik (WebAudio, keine Audiodateien). Startet nach dem ersten Klick.
+Im Menü ruhig (Pad + Arpeggio, 100 BPM), im Spiel mit Bass und Drums; das Tempo steigt pro Welle
+(110 BPM + 3 pro Welle, max. 150), ab Welle 3 kommen offene Hi-Hats, ab Welle 5 ein zweites Lead dazu.
+Lautstärke im Menü oder in der Pause einstellbar.
 
 ## Gegner
 

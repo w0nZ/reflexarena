@@ -3,6 +3,13 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## Unveröffentlicht (Branch `feature/music`)
+- Prozedurale Synthwave-Musik (WebAudio): Bass, Arpeggio mit Echo, Pad, Drums, zweites Lead
+- Dynamik: Menü ruhig (100 BPM), Spiel 110 + 3 BPM pro Welle (max. 150), Ebenen ab Welle 2/3/5,
+  Wellenpause mit Filter-Sweep ohne Drums, Pause leise/gefiltert, Game Over blendet aus
+- Musik-Lautstärkeregler (Menü + Pause, gespeichert), Taste N = Musik an/aus, M = alles stumm
+- Pause friert den AudioContext nicht mehr ein; Lade-Töne werden angehalten und fortgesetzt
+
 ## 0.7.0 – 12.12.2026
 Mehr Tempo im Wellenmodus (Feedback: „zu langsam, passiert zu wenig“):
 - Neue Ziele, die nicht schießen: **Läufer** (Spinnenroboter quer durchs Bild) und
