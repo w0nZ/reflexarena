@@ -177,6 +177,15 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
   Dazu eine Währung (z. B. Kristalle/Chips), die man im Run sammelt und dauerhaft gegen Buffs tauscht:
   Start bewusst schwer, Motivation durch Freischalten. Designregel: Upgrades verstärken Treffsicherheit
   und Tempo, ersetzen das Zielen nicht (kein Auto-Aim, keine Riesen-AoE). Reaktionstest bleibt ohne Buffs.
+- **v0.9 Munitionsanzeige** (Feedback Raphael: „Munition unübersichtlich“), gleiche Farblogik überall:
+  1. Munitionsring ums Fadenkreuz (Hauptanzeige, Blick bleibt am Ziel): ein Segment pro Schuss,
+     letzte 3 rot, letzter pulsiert; bei 0 „NACHLADEN ▼“ direkt am Fadenkreuz statt unten rechts.
+  2. Digitaldisplay hinten auf der Waffe zählt runter (cyan → ab 3 rot, bei 0 blinkend „00“),
+     Leuchtstreifen der Waffe (`g3`) wird mit rot.
+  3. Ton: ab den letzten 3 Schüssen leicht höherer, metallischer Unterton beim Schuss.
+  4. Leiste unten rechts bleibt, zusätzlich Zahl „5 / 8“. Nicht oben rechts (Blick ist am Fadenkreuz).
+  Alles für variable Magazingröße bauen (Upgrades können `MAX_AMMO` ändern).
+  Umsetzung auf eigenem Branch, Merge nach Test durch Fabian/Raphael.
 - **v0.10 Stationen:** Kamerafahrt zwischen Wellen zu neuen, zufälligen Abschnitten; Deckungswechsel mit A/D.
   Kein freies WASD-Movement (würde Lightgun-Zielprinzip und Messbarkeit aufgeben).
 - **Rangliste Reaktionstest:** lokal einfach; online z. B. Supabase (fälschbar, Hardware-Unterschiede).
