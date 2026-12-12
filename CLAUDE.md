@@ -211,9 +211,12 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
        Sound/Anzeige, aber keinen Punkte-Einfluss.
 - **v0.10 Stationen & Ausweichen:** Kamerafahrt zwischen Wellen zu neuen, zufälligen Abschnitten; Deckungswechsel mit A/D.
   Kein freies WASD-Movement (würde Lightgun-Zielprinzip und Messbarkeit aufgeben).
-  Steuerung (Vorgabe Fabian, 12.12.2026): **A** = linke Deckung, **D** = rechte Deckung, **S** = Mitte,
-  **R** = Nachladen. Ducken bleibt auf Rechtsklick/Leertaste. Offen: Nachladen nur noch mit R oder
-  zusätzlich weiterhin automatisch in der Deckung?
+  Steuerung (Vorgabe Fabian, 12.12.2026, präzisiert):
+  - **S** = in Deckung gehen (halten).
+  - **A / W / D** = aus der Deckung links / mittig / rechts auftauchen (wählt die Position, an der man
+    wieder hochkommt → Ausweichen durch Positionswechsel).
+  - **R** = Nachladen, **nur noch mit R** (kein automatisches Nachladen in der Deckung mehr).
+  - Noch zu klären: Rechtsklick/Leertaste als Alternative für Deckung behalten? R überall oder nur in Deckung?
 - **v0.11 Upgrades + Meta-Fortschritt** (Konzept abgenommen von Fabian, 12.12.2026)
   - **Designregel:** Upgrades belohnen Treffsicherheit und Tempo, ersetzen das Zielen nicht
     (kein Auto-Aim, keine Riesen-AoE). Reaktionstest bleibt ohne Buffs.
