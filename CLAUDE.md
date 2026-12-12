@@ -314,16 +314,30 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
   - **Balancing:** Die meisten Gegner haben 1 HP → ab Welle 6 mehr HP oder Schilde, damit Schadens-Upgrades
     zählen. Abstimmung per Auto-Aim-Bot-Vergleich.
 - **v0.12 Ausweichen überarbeitet** — erledigt (v0.12.0).
-- **Notiz für später (Fabian, 12.12.2026):** Rechte Maustaste (seit v0.10 frei, ebenso W seit v0.12) für einen **Spezialangriff**;
-  **Mausrad oder Q** für **Waffenwechsel**. Passt ggf. zu den Upgrades (v0.11) oder als eigene Version danach.
-- **Rangliste Reaktionstest:** lokal einfach; online z. B. Supabase (fälschbar, Hardware-Unterschiede).
+- **Geplante Reihenfolge ab v0.13** (Vorschlag, Stand 12.12.2026):
+  - **v0.13 Bossgegner + neue Gegnertypen:** Boss alle 5 Wellen (Kiste als Belohnung), z. B. Schild-Roboter,
+    Kamikaze-Drohnen. Liefert Gründe für verschiedene Waffen.
+  - **v0.14 Waffen** (Wunsch Fabian): **Schrotflinte** (Streuschuss), **Gewehr** (weniger Schuss, mehr Durchschlag/
+    Schaden), **MP/Maschinengewehr** (hohe Feuerrate, großes Magazin, wenig Schaden), **Granatwerfer** (Flächenschaden,
+    wenig Munition). Alle in der Werkstatt mit Chips **freischaltbar**. Waffenwechsel per **Mausrad oder Q**;
+    **rechte Maustaste** = Spezialangriff (pro Waffe eigener, z. B. Granate, Zielfernrohr, Dauerfeuer).
+    W ist ebenfalls frei. Achtung: Karte „Scatter Shot“ überschneidet sich mit der Schrotflinte → umbauen
+    (z. B. „+Schrotkugeln“ nur für die Schrotflinte) oder ersetzen. Designregel bleibt: Waffen belohnen Zielen,
+    der Granatwerfer braucht deshalb wenig Munition/lange Ladezeit.
+  - **v0.15 Langzeit-Motivation („Grind“)** (Wunsch Fabian): mehr Karten und **aufwertbare Karten** (dauerhafte
+    Kartenstufen in der Werkstatt, z. B. über Karten-Fragmente aus Kisten), ggf. Waffen-Upgrades;
+    alternativ/zusätzlich **weniger Chips** pro Run. Ziel: Fortschritt über viele Runs spürbar halten.
+  - **v0.16 Spielernamen + Online-Rangliste** (Wunsch Fabian): Spielername (nur Spitzname, keine weiteren Daten),
+    Ranglisten für Wellenmodus (Punkte/Welle) und Reaktionstest (Ø ms). Braucht ein Backend (z. B. Supabase,
+    kostenlos). Hinweise: Ergebnisse kommen vom Browser → fälschbar (Plausibilitätsprüfungen), Hardware
+    (Maus, Hz, Latenz) verzerrt Reaktionszeit-Vergleiche, Upgrades/Werkstatt verzerren Punkte → evtl. getrennte
+    Wertung oder Saison-Resets.
 - Messwerkzeug: Auto-Aim-Bot-Vergleich (Ziele/min, Kills, Welle) zwischen Versionen hat sich bewährt.
 
 ## Ideen für später
 1. Empfindlichkeit eher als „Pixel pro cm Mausweg“ statt cm/360° (Lightgun-Cursor, keine Kameradrehung)
-2. Bossgegner alle 5 Wellen, mehr Gegnertypen (z. B. Schild-Roboter, Kamikaze-Drohnen)
-3. Bessere Modelle/Effekte
-4. Desktop-App-Version (z. B. Tauri/Electron) oder Port nach Godot, falls es ein „echtes“ Spiel werden soll
+2. Bessere Modelle/Effekte
+3. Desktop-App-Version (z. B. Tauri/Electron) oder Port nach Godot, falls es ein „echtes“ Spiel werden soll
 
 ## Testen
 ```
