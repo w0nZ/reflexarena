@@ -113,6 +113,7 @@ button.sec{background:transparent;color:var(--cy);border:2px solid var(--cy);box
 .sens{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 18px;color:#9fb3d9;font-size:14px;flex-wrap:wrap}
 .sens input{width:200px;accent-color:var(--cy)}
 .sens span{min-width:64px;text-align:left}
+#sectorSel{font:inherit;font-size:14px;padding:6px 10px;border-radius:8px;border:1px solid var(--cy);background:#0b1224;color:#fff;max-width:280px}
 .sens label{min-width:150px;text-align:right}
 .best{margin-top:16px;color:#9fb3d9;font-size:14px}
 .opts{display:flex;justify-content:center;align-items:center;gap:8px 22px;flex-wrap:wrap;margin:-6px 0 18px;color:#9fb3d9;font-size:14px}
@@ -141,6 +142,7 @@ button.alt{background:var(--pk);box-shadow:0 0 26px rgba(255,58,138,.6)}button.a
 
 /* ---- Upgrades: Kartenwahl ---- */
 #chipsHud{font:400 15px 'Russo One';color:var(--gd);margin-top:4px;text-shadow:0 0 10px rgba(255,201,58,.6)}
+#lives .sc{color:#ff9ac8;text-shadow:0 0 10px #ff5fa2;margin-left:6px;font-size:22px}
 #lives .sh{color:var(--cy);text-shadow:0 0 10px var(--cy);margin-left:6px}
 #slow{position:absolute;inset:0;box-shadow:inset 0 0 180px 40px rgba(80,140,255,.55);opacity:0;transition:opacity .25s;pointer-events:none}
 #flash{position:absolute;inset:0;opacity:0;pointer-events:none}
@@ -254,7 +256,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
       <div class="d"><b>Rotes Aufladen</b> = gleich wird geschossen: schneller sein oder abtauchen</div>
       <div><b>Rote Schwachstellen</b> = kritischer Treffer (doppelter Schaden), Serien geben Bonus</div>
       <div class="x"><b>Grüne Drohnen</b> nicht abschießen (kostet ein Leben)</div>
-      <div class="w"><b>Goldene Kristalle</b> = Bonuspunkte und ein Extraleben</div>
+      <div class="w"><b>Goldene Kristalle</b> = Bonuspunkte + Chips · <b style="color:#ff5fa2">pinke Herz-Drohnen</b> = +1 Herz</div>
       <div><b>Cyan Augen &amp; Läufer</b> schießen nicht: schnelle Punkte, aber schnell weg</div>
       <div class="d"><b>Entkommene Gegner</b> brechen deine Combo</div>
     </div>
@@ -271,6 +273,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
       <label><input type="checkbox" id="devGod"> Unverwundbar</label>
       <span class="hint">Werkstatt: ∞ Chips · Im Spiel: K = Welle überspringen · Pause: Karten geben, Gegner spawnen</span>
     </div>
+    <div id="sectorRow" class="sens hidden"><label for="sectorSel">Start ab</label><select id="sectorSel"></select><span></span></div>
     <div class="modes">
       <div><button id="start">WELLEN</button><p>Arcade-Modus mit Deckung, Gegenfeuer und steigendem Tempo</p></div>
       <div><button id="startRT" class="alt">REAKTIONSTEST</button><p>60 Sekunden, nur Pop-up-Ziele, saubere Messung</p></div>
@@ -327,7 +330,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
       <select id="devSpawn">
         <option value="robot">Roboter</option><option value="armored">Gepanzerter Roboter</option>
         <option value="popup">Pop-up-Ziel</option><option value="runner">Läufer</option>
-        <option value="drone">Drohne</option><option value="gold">Goldener Kristall</option><option value="friendly">Grüne Drohne</option>
+        <option value="drone">Drohne</option><option value="heart">Herz-Drohne</option><option value="gold">Goldener Kristall</option><option value="friendly">Grüne Drohne</option>
       </select><button class="sec" id="devSpawnB">Spawnen</button>
       <button class="sec" id="devSkip">Welle überspringen</button>
       <label><input type="checkbox" id="devGod2"> Unverwundbar</label>
@@ -406,13 +409,22 @@ for(let i=0;i<30;i++){
 // zwischen den Wellen fährt die Kamera zur nächsten. SZ = z-Ursprung der aktuellen Station.
 // Station 0 hat immer die klassische Anordnung (vergleichbare Reaktionstests), alle weiteren sind zufällig.
 const STATION_LEN=40,LANES=[-3.2,-1.6,0,1.6,3.2],MID_LANE=2;   // 5 Positionen: links … rechts
-const THEMES=[
-  {edge:0xff8a2a,side:[0x1f5fff,0xff3a8a],l1:0x2a7bff,l2:0xff3a8a},
-  {edge:0x35e0ff,side:[0x7a2cff,0x35e0ff],l1:0x7a2cff,l2:0x35e0ff},
-  {edge:0xff3a8a,side:[0xff3a8a,0xffc93a],l1:0xff3a8a,l2:0xffa020},
-  {edge:0xffc93a,side:[0xffc93a,0x1f5fff],l1:0xffa020,l2:0x2a7bff},
-  {edge:0xb06bff,side:[0xb06bff,0x35e0ff],l1:0x8a3aff,l2:0x35e0ff}
+// 10 Sektoren à 5 Wellen, jeder mit eigener Optik (Kanten, Gebäude, Lichter, Himmel/Nebel, Boden).
+// Kein Grün (= grüne Drohne „nicht schießen“) und kein reines Rot (= Schwachstellen) als Kantenfarbe.
+const SECTORS=[
+  {name:'Neon-Distrikt',   edge:0xff8a2a,side:[0x1f5fff,0xff3a8a],l1:0x2a7bff,l2:0xff3a8a,bg:0x0a0f1e,floor:0x10172a},
+  {name:'Industriezone',   edge:0xffa020,side:[0xff6a00,0x8a8f9a],l1:0xff7a20,l2:0xffc060,bg:0x140d08,floor:0x1a140f},
+  {name:'Hafenanlagen',    edge:0x35e0ff,side:[0x1f8fff,0x35e0ff],l1:0x2a9bff,l2:0x35e0ff,bg:0x06121a,floor:0x0c1a24},
+  {name:'Datenzentrum',    edge:0x9fd8ff,side:[0x4a7dff,0x9fd8ff],l1:0x4a7dff,l2:0xcfe9ff,bg:0x070b18,floor:0x0e1426},
+  {name:'Hochbahn',        edge:0xff3a8a,side:[0xff3a8a,0xffc93a],l1:0xff3a8a,l2:0xffa020,bg:0x150818,floor:0x1c0f22},
+  {name:'Reaktorkern',     edge:0xff6a3a,side:[0xff6a3a,0xffc93a],l1:0xff5020,l2:0xffb040,bg:0x1a0806,floor:0x220e0a},
+  {name:'Untergrund',      edge:0xb06bff,side:[0x7a2cff,0xb06bff],l1:0x8a3aff,l2:0xb06bff,bg:0x0c0616,floor:0x150d22},
+  {name:'Dächer',          edge:0xffc93a,side:[0xffc93a,0x1f5fff],l1:0xffa020,l2:0x2a7bff,bg:0x0d0a18,floor:0x16121f},
+  {name:'Orbital-Aufzug',  edge:0xcfe9ff,side:[0x9fd8ff,0xb06bff],l1:0x9fd8ff,l2:0xb06bff,bg:0x02030a,floor:0x0a0c18},
+  {name:'Overmind-Kern',   edge:0x35e0ff,side:[0xff3a8a,0x35e0ff],l1:0xff3a8a,l2:0x35e0ff,bg:0x10020e,floor:0x1a0616}
 ];
+const WAVES_PER_SECTOR=5,MAX_WAVE=50;
+const sectorOf=w=>Math.min(SECTORS.length-1,Math.floor((w-1)/WAVES_PER_SECTOR));   // 0-basiert
 const CLASSIC=[[-5,-1],[4.5,-2],[-1.5,-5],[2.5,-6.5],[-7,-8],[7,-6],[0,-10],[-4,-12],[5,-11.5]];
 let SZ=0,stationIdx=0,station=null,cover=[],crates=[];
 function randomLayout(){
@@ -426,7 +438,7 @@ function randomLayout(){
 }
 function disposeGroup(g){g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}
 function buildStation(idx){
-  const z0=-idx*STATION_LEN,th=THEMES[idx%THEMES.length],g=new THREE.Group(),cov=[];
+  const z0=-idx*STATION_LEN,th=SECTORS[sectorOf(idx+1)],g=new THREE.Group(),cov=[];   // Station idx = Welle idx+1
   const crt=(idx===0?CLASSIC:randomLayout()).map(([x,z])=>{
     const c=neonBox(2.3,1.4,1.2,0x2b3346,th.edge);c.position.set(x,0.7,z0+z);g.add(c);cov.push(c);
     return{x,z:z0+z,busy:false};
@@ -446,8 +458,11 @@ function buildStation(idx){
   return{idx,z0,group:g,cover:cov,crates:crt,theme:th};
 }
 function useStation(st){
-  station=st;SZ=st.z0;stationIdx=st.idx;cover=st.cover;crates=st.crates;
-  pl1.color.setHex(st.theme.l1);pl2.color.setHex(st.theme.l2);   // Position folgt der Kamera (updCamera)
+  station=st;SZ=st.z0;stationIdx=st.idx;cover=st.cover;crates=st.crates;applyTheme(st.theme);
+}
+function applyTheme(th){
+  pl1.color.setHex(th.l1);pl2.color.setHex(th.l2);   // Position folgt der Kamera (updCamera)
+  scene.background.setHex(th.bg);scene.fog.color.setHex(th.bg);floor.material.color.setHex(th.floor);
 }
 function resetStations(){
   if(station&&station.idx===0)return;
@@ -660,7 +675,7 @@ const music=(()=>{
     }
   }
   const ramp=(param,v,tc)=>{param.cancelScheduledValues(AC.currentTime);param.setTargetAtTime(v,AC.currentTime,tc)};
-  const gameBpm=()=>Math.min(150,110+3*(inten-1));
+  const gameBpm=()=>Math.min(150,Math.round(110+(inten-1)*0.82));   // 110 BPM (W1) → 150 (W50)
   function applyMood(){
     if(!AC||!mix)return;
     clearTimeout(overT);
@@ -711,6 +726,7 @@ let state='menu',wave=1,score=0,lives=maxLives,ammo=maxAmmo,combo=0,maxCombo=0;
 let lane=MID_LANE,camX=0,camZ=CAM_Z,travel=null,reloading=0;
 let reloadDur=0.85;   // Dauer des laufenden Nachladens (Speed Loader verkürzt)
 let duckHeld=false,duckT=0,invuln=0,shake=0,recoil=0,gunKick=0,gameTime=0,clock=0;
+let heartT=20,startPicks=0,startPickTotal=0,startWaveN=1,runChipMul=1,secondChance=0;
 let waveState='active',toSpawn=0,spawnT=0,fodderT=0,breakT=0,friendlyT=8,goldT=12,waveDamage=0;
 let cx=innerWidth/2,cy=innerHeight/2,sens=1;
 let enemies=[];const fx=[];
@@ -719,26 +735,26 @@ const resetStats=()=>stats={shots:0,hits:0,kills:0,heads:0,reactions:[],preempt:
 
 const D={
   // Reaktionsfenster = Aufladezeit + Flugzeit des Projektils, minimal 0,45 + 0,22 s
-  tele:()=>Math.max(0.45,1.6-(wave-1)*0.13)*(1+0.15*L('early')),
-  hpBonus:()=>wave>=6?Math.floor((wave-2)/4):0,
-  track:()=>Math.min(5,1.8+wave*0.25),  // Nachschwenk-Geschwindigkeit des Zielpunkts (m/s); ein Schritt = 1,6 m
-  notice:()=>Math.max(0.15,0.4-wave*0.02),   // Reaktionszeit, bis ein Gegner deinen Positionswechsel bemerkt   // ab Welle 6 mehr HP, damit Schadens-Upgrades zählen
-  bulletT:()=>Math.max(0.22,0.3-(wave-1)*0.01),
-  aim:()=>rand(0.35,0.8)*Math.max(0.35,1-(wave-1)*0.09),
-  maxActive:()=>Math.min(7,1+Math.ceil((wave-1)*0.75)),   // schießende Gegner; Tempo kommt vom Kanonenfutter
+  tele:()=>(0.45+1.15*Math.exp(-(wave-1)/12))*(1+0.15*L('early')),   // 1,6 s → ~1,0 (W10) → ~0,5 (W40+)
+  hpBonus:()=>wave>=16?Math.floor((wave-6)/10):0,   // +1 HP ab W16, +2 ab W26, +3 ab W36, +4 ab W46
+  track:()=>Math.min(5,1.8+wave*0.065),  // Nachschwenk-Geschwindigkeit des Zielpunkts (m/s); ein Schritt = 1,6 m
+  notice:()=>Math.max(0.15,0.4-wave*0.005),   // Reaktionszeit, bis ein Gegner deinen Positionswechsel bemerkt
+  bulletT:()=>Math.max(0.22,0.3-(wave-1)*0.002),
+  aim:()=>rand(0.35,0.8)*(0.35+0.65*Math.exp(-(wave-1)/10)),
+  maxActive:()=>Math.min(7,1+Math.ceil((wave-1)*0.3)),   // schießende Gegner; Tempo kommt vom Kanonenfutter
   // Kanonenfutter (Läufer, Pop-up-Ziele): schießt nicht, sorgt für Tempo
-  fodderInterval:()=>rand(0.9,1.6)*Math.max(0.45,1-(wave-1)*0.07),
-  maxFodder:()=>3+Math.floor(wave/2),
-  popupWindow:()=>rand(0.8,1.1)*Math.max(0.6,1-(wave-1)*0.04),
-  runnerSpeed:()=>6+wave*0.35,
-  strafeChance:()=>wave>=2?Math.min(0.6,0.2+wave*0.08):0,
-  peekChance:()=>wave>=3?Math.min(0.3,(wave-2)*0.08):0,
-  maxCharge:()=>wave<=2?1:wave<=5?2:9,
-  interval:()=>Math.max(0.3,1.2-(wave-1)*0.1),
-  count:()=>5+wave*3,
-  droneChance:()=>Math.min(0.5,0.15+wave*0.05),
-  droneSpeed:()=>2.2+wave*0.45,
-  armorChance:()=>wave>=4?Math.min(0.4,(wave-3)*0.1):0
+  fodderInterval:()=>rand(0.9,1.6)*Math.max(0.45,1-(wave-1)*0.015),
+  maxFodder:()=>Math.min(7,3+Math.floor(wave/8)),
+  popupWindow:()=>rand(0.8,1.1)*Math.max(0.6,1-(wave-1)*0.01),
+  runnerSpeed:()=>6+Math.min(wave,40)*0.1,
+  strafeChance:()=>wave>=2?Math.min(0.6,0.15+wave*0.015):0,
+  peekChance:()=>wave>=4?Math.min(0.3,(wave-3)*0.012):0,
+  maxCharge:()=>Math.min(4,1+Math.floor((wave+6)/10)),   // W1–3: 1, W4–13: 2, W14–23: 3, ab W24: 4
+  interval:()=>0.3+0.9*Math.exp(-(wave-1)/12),
+  count:()=>Math.min(40,8+Math.round(wave*1.2)),          // Wellenlänge bleibt auch spät überschaubar
+  droneChance:()=>Math.min(0.45,0.15+wave*0.012),
+  droneSpeed:()=>Math.min(8,2.6+wave*0.12),
+  armorChance:()=>wave>=6?Math.min(0.45,(wave-5)*0.02):0
 };
 
 // ---------- Gegner ----------
@@ -770,6 +786,7 @@ const M={
   cyan:new THREE.MeshBasicMaterial({color:0x35e0ff}),
   weak:new THREE.MeshBasicMaterial({color:0xff2a3a}),          // Schwachstelle (kritischer Treffer)
   drone:new THREE.MeshStandardMaterial({color:0x50586c,metalness:0.7,roughness:0.35}),
+  heartD:new THREE.MeshStandardMaterial({color:0xff5fa2,metalness:0.4,roughness:0.35,emissive:0x7a1040}),
   friend:new THREE.MeshStandardMaterial({color:0x2fbf6a,metalness:0.4,roughness:0.4,emissive:0x0a4020}),
   rotor:new THREE.MeshBasicMaterial({color:0x9fd8ff,transparent:true,opacity:0.35}),
   gold:new THREE.MeshStandardMaterial({color:0xffc93a,emissive:0xa06a00,metalness:0.8,roughness:0.2}),
@@ -862,14 +879,15 @@ function spawnRunner(){
 
 function buildDrone(friendly){
   const g=new THREE.Group();
-  const body=new THREE.Mesh(G.dBody,friendly?M.friend:M.drone);body.scale.y=0.55;
+  const heart=friendly==='heart';
+  const body=new THREE.Mesh(G.dBody,heart?M.heartD:friendly?M.friend:M.drone);body.scale.y=0.55;
   const a1=new THREE.Mesh(G.dArm,M.dark);a1.rotation.y=Math.PI/4;
   const a2=new THREE.Mesh(G.dArm,M.dark);a2.rotation.y=-Math.PI/4;
   const rotors=[];
   for(const[x,z]of[[0.46,0.46],[-0.46,0.46],[0.46,-0.46],[-0.46,-0.46]]){
     const r=new THREE.Mesh(G.rotor,M.rotor);r.position.set(x,0.08,z);rotors.push(r);g.add(r);
   }
-  const lightMat=new THREE.MeshBasicMaterial({color:friendly?0x3dff8a:0x35e0ff});
+  const lightMat=new THREE.MeshBasicMaterial({color:heart?0xffb0d8:friendly?0x3dff8a:0x35e0ff});
   const light=new THREE.Mesh(G.dLight,lightMat);light.position.set(0,-0.05,0.4);
   g.add(body,a1,a2,light);
   return{g,body,light,lightMat,rotors,parts:[body,a1,a2,light]};
@@ -887,6 +905,13 @@ function spawnFriendly(){
   const d=buildDrone(true);const dir=Math.random()<0.5?1:-1;
   d.g.scale.setScalar(1.3);d.g.position.set(-dir*21,rand(2.5,4.5),SZ+rand(-10,-3));scene.add(d.g);
   const e={type:'friendly',...d,dir,speed:rand(4,6),alive:true,t:0,baseY:d.g.position.y};
+  tag(e,d.parts,[]);enemies.push(e);
+}
+// Herz-Drohne: selten, schnell, pink – Abschuss heilt 1 Herz
+function spawnHeart(){
+  const d=buildDrone('heart');const dir=Math.random()<0.5?1:-1;
+  d.g.scale.setScalar(1.2);d.g.position.set(-dir*20,rand(2.6,4.6),SZ+rand(-9,-3));scene.add(d.g);
+  const e={type:'heart',...d,dir,speed:rand(6,8),alive:true,t:0,baseY:d.g.position.y};
   tag(e,d.parts,[]);enemies.push(e);
 }
 function spawnGold(){
@@ -984,11 +1009,11 @@ const mult=()=>1+Math.min(3,Math.floor(combo/5))*0.5;
 function hudAll(){
   $('score').textContent=score.toLocaleString('de-DE');
   const rt=mode==='reaction';
-  if(!rt)$('wave').textContent='WELLE '+wave;
+  if(!rt)$('wave').textContent=`SEKTOR ${sectorOf(wave)+1} · WELLE ${wave}`;
   $('wave').classList.toggle('low',rt&&rtLeft<10);
   $('lives').classList.toggle('hidden',rt);$('ammo').classList.toggle('hidden',rt);
   $('combo').textContent=combo>=3?`x${mult().toFixed(1)} · COMBO ${combo}`:'';
-  $('lives').innerHTML='♥'.repeat(Math.max(0,lives))+'<span class="sh">'+'⛨'.repeat(Math.max(0,shield))+'</span>';
+  $('lives').innerHTML='♥'.repeat(Math.max(0,lives))+'<span class="sh">'+'⛨'.repeat(Math.max(0,shield))+'</span>'+(secondChance?'<span class="sc" title="Zweite Chance">✚</span>':'');
   $('chipsHud').classList.toggle('hidden',rt);
   updAmmoUI();
 }
@@ -1103,6 +1128,7 @@ const CARDS=[
   {id:'focus',name:'Focus',r:2,ic:'👁️',d:l=>`Kill unter 300 ms: ${1+0.5*l} s Zeitlupe`},
   {id:'timewarp',name:'Time Warp',r:3,ic:'⏳',d:l=>`Krit-Serie 5, 10, …: ${2+l} s Zeitlupe für alles außer dir`,crit:true},
   {id:'goldrush',name:'Gold Rush',r:0,ic:'💰',d:l=>`Goldene Kristalle ${l+1}× so oft`},
+  {id:'medkit',name:'Medkit',r:0,ic:'💊',d:l=>`Heilt sofort ${l} Herz${l>1?'en':''} · Herz-Drohnen ${50*l} % häufiger`},
   {id:'bounty',name:'Bounty',r:1,ic:'💎',d:l=>`+${50*l} % Chips in diesem Run`},
   {id:'glass',name:'Glass Cannon',r:2,ic:'🔮',d:()=>`Doppelte Punkte und doppelter Schaden, aber −2 Herzen`,cursed:true,max:1},
   {id:'allin',name:'All In',r:2,ic:'🎲',d:()=>`Krits geben dreifache Punkte, jeder Fehlschuss kostet 100`,cursed:true,max:1}
@@ -1117,19 +1143,20 @@ const SHOP=[
   {id:'mag',name:'Magazin',d:'+1 Schuss im Basis-Magazin',costs:[30,70,150]},
   {id:'reroll',name:'Neu ziehen',d:'+1 „Neu ziehen“ pro Run',costs:[50,150]},
   {id:'luck',name:'Glück',d:'Seltene Karten kommen öfter',costs:[60,140,300]},
-  {id:'start',name:'Startkarte',d:'Jeder Run startet mit 1 zufälligen gewöhnlichen Karte',costs:[100]}
+  {id:'start',name:'Startkarte',d:'Jeder Run startet mit 1 zufälligen gewöhnlichen Karte',costs:[100]},
+  {id:'second',name:'Zweite Chance',d:'Einmal pro Run: ein tödlicher Treffer lässt dich mit 1 Herz überleben',costs:[150]}
 ];
 const BASE_HEARTS=3,BASE_MAG=8,BASE_RELOAD=0.85;
 const CRIT_SET=['recycler','ricochet','vampire','chain','timewarp'];
 
 // ---- Meta (dauerhaft): Chips, Werkstatt-Stufen, freigeschaltete Karten
-let meta={chips:0,earned:0,up:{heart:0,mag:0,reroll:0,luck:0,start:0},unlocked:START_UNLOCKED.slice()};
+let meta={chips:0,earned:0,up:{heart:0,mag:0,reroll:0,luck:0,start:0,second:0},unlocked:START_UNLOCKED.slice(),sectorMax:1};
 try{
   const m=JSON.parse(localStorage.getItem(META_KEY)||'null');
-  if(m){meta.chips=m.chips|0;meta.earned=m.earned|0;Object.assign(meta.up,m.up||{});
+  if(m){meta.chips=m.chips|0;meta.earned=m.earned|0;Object.assign(meta.up,m.up||{});meta.sectorMax=Math.max(1,m.sectorMax|0);
     if(Array.isArray(m.unlocked))meta.unlocked=[...new Set([...START_UNLOCKED,...m.unlocked.filter(id=>CARD[id])])]}
 }catch(e){}
-if(DEV)meta.unlocked=CARDS.map(c=>c.id);   // Testmodus: alle Karten frei
+if(DEV){meta.unlocked=CARDS.map(c=>c.id);meta.sectorMax=SECTORS.length}   // Testmodus: alles frei
 const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(meta))}catch(e){}};
 const canPay=c=>DEV||meta.chips>=c,pay=c=>{if(!DEV)meta.chips-=c};
 
@@ -1148,7 +1175,7 @@ function resetRun(){
   ups={};upOrder=[];rerolls=1+meta.up.reroll;shield=0;vampN=0;shotN=0;slowT=0;slowF=1;lastSteadyT=-99;
   chipsRun=0;runAwarded=mode!=='waves';setActive=false;M.weak.color.setHex(0xff2a3a);
   $('slow').style.opacity=0;
-  recalcRun();lives=maxLives;ammo=maxAmmo;
+  recalcRun();lives=maxLives;ammo=maxAmmo;secondChance=mode==='waves'&&meta.up.second?1:0;
   let start=null;
   if(mode==='waves'&&meta.up.start){
     const pool=CARDS.filter(c=>c.r===0&&meta.unlocked.includes(c.id));
@@ -1157,16 +1184,17 @@ function resetRun(){
   renderUpbar();
   return start;
 }
-function addChips(n){if(mode!=='waves')return;chipsRun+=Math.round(n*(1+0.5*L('bounty')));$('chipsHud').textContent='◆ '+chipsRun}
+function addChips(n){if(mode!=='waves')return;chipsRun+=Math.round(n*(1+0.5*L('bounty'))*runChipMul);$('chipsHud').textContent='◆ '+chipsRun}
 function awardChips(){if(runAwarded)return;runAwarded=true;meta.chips+=chipsRun;meta.earned+=chipsRun;saveMeta()}
 
 function applyCard(id,silent){
   const c=CARD[id];ups[id]=Math.min(cardMax(c),L(id)+1);if(!upOrder.includes(id))upOrder.push(id);
   if(id==='mag')ammo+=3;
   if(id==='heart')lives+=1;
+  if(id==='medkit')lives+=L('medkit');
   if(id==='barrier')shield+=1;
   recalcRun();
-  if(id==='heart')lives=Math.min(maxLives,lives);
+  if(id==='heart'||id==='medkit')lives=Math.min(maxLives,lives);
   // Set-Bonus: drei Krit-Karten → Schwachstellen größer und heller
   if(!setActive&&CRIT_SET.filter(k=>L(k)).length>=3){
     setActive=true;M.weak.color.setHex(0xff6a7a);
@@ -1228,14 +1256,15 @@ function drawHand(chest){
   }
   return hand.sort(()=>Math.random()-0.5);
 }
-let hand=[],pickChest=false,pickReady=false,pickTimers=[],pickDone=false;
+let pickKind='wave',hand=[],pickChest=false,pickReady=false,pickTimers=[],pickDone=false;
 const clearPickTimers=()=>{pickTimers.forEach(clearTimeout);pickTimers=[]};
-function openPick(){
-  waveState='pick';pickDone=false;
+let pickSeq=0;
+function openPick(kind){
+  waveState='pick';pickDone=false;pickSeq++;pickKind=kind||'wave';
   for(const e of enemies)removeEnemy(e);enemies=[];clearBullets();
   if(slowT>0){slowT=0;slowF=1;$('slow').style.opacity=0}
   music.setMood('pause');
-  pickChest=wave%5===0;
+  pickChest=pickKind==='wave'&&wave%WAVES_PER_SECTOR===0;
   const el=$('pick');el.classList.remove('hidden');void el.offsetWidth;el.classList.add('on');
   if(pickChest){
     el.innerHTML='<div class="chest"><div class="glow"></div><div class="box"></div><div class="lid"></div></div><div id="pickTitle">KISTE!</div>';
@@ -1266,7 +1295,8 @@ function cardEl(c,i){
 function renderPick(){
   clearPickTimers();pickReady=false;
   const el=$('pick');el.innerHTML='';
-  const title=document.createElement('div');title.id='pickTitle';title.textContent=pickChest?'KISTE – WÄHLE EINE KARTE':'WÄHLE EIN UPGRADE';
+  const title=document.createElement('div');title.id='pickTitle';
+  title.textContent=pickKind==='start'?`STARTPAKET – KARTE ${startPickTotal-startPicks+1} / ${startPickTotal}`:pickChest?'KISTE – WÄHLE EINE KARTE':'WÄHLE EIN UPGRADE';
   const row=document.createElement('div');row.className='cards';
   hand.forEach((c,i)=>row.append(cardEl(c,i)));
   const foot=document.createElement('div');foot.id='pickFoot';
@@ -1308,9 +1338,13 @@ function rerollPick(){
   rerolls--;sfx.reloadStart();dealHand();
 }
 function closePick(){
-  const el=$('pick');el.classList.remove('on');pickTimers.push(setTimeout(()=>{el.classList.add('hidden');el.innerHTML=''},250));
+  const el=$('pick'),seq=pickSeq;el.classList.remove('on');
+  setTimeout(()=>{if(pickSeq===seq){el.classList.add('hidden');el.innerHTML=''}},250);   // nicht, wenn schon die nächste Wahl offen ist
   hand=[];pickReady=false;music.setMood('game');music.setBreak(true);
-  if(state==='play'||state==='pause')startTravel();
+  if(state!=='play'&&state!=='pause')return;
+  // Startpaket beim späteren Sektor-Einstieg: mehrere Karten nacheinander, dann geht die Welle los
+  if(pickKind==='start'){if(--startPicks>0)setTimeout(()=>openPick('start'),300);else startWave(startWaveN);return}
+  startTravel();
 }
 function closePickNow(){clearPickTimers();hand=[];pickDone=true;pickReady=false;const el=$('pick');el.classList.remove('on');el.classList.add('hidden');el.innerHTML=''}
 // Karten per (virtuellem) Fadenkreuz anklicken – funktioniert auch mit Pointer Lock
@@ -1448,7 +1482,10 @@ function hitEnemy(e,part,point,o={}){
   if(!bonus){stats.hits++;hmT=0.12}
   if(e.type==='gold'){                        // keine Schwachstelle → Krit-Serie bleibt unberührt
     stats.gold++;sfx.gold();explode(point,0xffc93a,20,1);removeEnemy(e);combo++;
-    addScore(300,point,lives<maxLives?'+1 ♥':'BONUS','g');lives=Math.min(maxLives,lives+1);
+    addScore(300,point,'BONUS · ◆5','g');addChips(5);
+  }else if(e.type==='heart'){                  // Herz-Drohne heilt
+    stats.hearts=(stats.hearts||0)+1;sfx.gold();explode(point,0xff5fa2,22,1);removeEnemy(e);combo++;
+    addScore(100,point,lives<maxLives?'+1 ♥':'BONUS','g');lives=Math.min(maxLives,lives+1);
   }else{
     if(!bonus){critHit(crit);if(crit)onCritHit()}else sfx.hit();
     if(!bonus)combo++;
@@ -1540,6 +1577,8 @@ function playerHit(force){
   if(invuln>0&&!force)return;
   if(!force&&shield>0){shield--;invuln=0.5;sfx.clang();floatText(V(camX,BASE_Y,camZ-2.5),'BLOCKED','c');hudAll();return}
   lives--;invuln=0.8;combo=0;shake=0.35;stats.damage++;waveDamage++;sfx.hurt();
+  // Zweite Chance (Werkstatt): einmal pro Run einen tödlichen Treffer überleben
+  if(lives<=0&&secondChance>0){secondChance=0;lives=1;invuln=2;callout('SECOND CHANCE','special');flashScreen('#ff3a8a',0.5);sfx.sting(8)}
   const d=$('dmg');d.style.transition='none';d.style.opacity=1;void d.offsetWidth;d.style.transition='opacity .45s';d.style.opacity=0;
   hudAll();
   if(lives<=0)gameOver();
@@ -1628,13 +1667,23 @@ function updCross(e,dt){
 function startWave(n){
   wave=n;toSpawn=D.count();spawnT=0.8;fodderT=0.5;waveState='active';waveDamage=0;shield=L('barrier');
   music.setIntensity(n);music.setBreak(false);
-  banner('WELLE '+n,n===1?'Viel Erfolg!':'Gegner werden schneller');sfx.wave();hudAll();
+  const s=sectorOf(n);
+  if(n%WAVES_PER_SECTOR===1)banner('SEKTOR '+(s+1),SECTORS[s].name);          // neuer Sektor
+  else banner('WELLE '+n,n%WAVES_PER_SECTOR===0?'Sektor-Finale':'Gegner werden schneller');
+  sfx.wave();hudAll();
 }
 function waveCleared(){
   waveState='break';breakT=1.2;music.setBreak(true);
   let bonus=200*wave,small='Bonus +'+bonus;
   if(waveDamage===0){bonus*=2;small='PERFEKT – keine Treffer kassiert · +'+bonus}
-  score+=bonus;banner('WELLE '+wave+' GESCHAFFT',small);sfx.gold();addChips(3+wave);hudAll();
+  // Sektor geschafft: +1 Herz und neuer Speicherpunkt
+  if(wave%WAVES_PER_SECTOR===0){
+    const s=sectorOf(wave)+1;
+    if(lives<maxLives){lives++;small+=' · +1 ♥'}
+    if(s<SECTORS.length&&s+1>meta.sectorMax){meta.sectorMax=s+1;saveMeta();small+=' · Speicherpunkt Sektor '+(s+1)}
+    score+=bonus;banner('SEKTOR '+s+' GESCHAFFT',small);
+  }else{score+=bonus;banner('WELLE '+wave+' GESCHAFFT',small)}
+  sfx.gold();addChips(3+wave);hudAll();
 }
 
 // Kamerafahrt zur nächsten Station: Reste der Welle verschwinden, neue Station wird vorab gebaut,
@@ -1644,7 +1693,7 @@ function startTravel(){
   waveState='travel';
   for(const e of enemies)removeEnemy(e);enemies=[];clearBullets();
   const next=buildStation(stationIdx+1);
-  pl1.color.setHex(next.theme.l1);pl2.color.setHex(next.theme.l2);
+  applyTheme(next.theme);
   travel={from:camZ,to:next.z0+CAM_Z,t:0,next,old:station};lane=MID_LANE;
   banner('NÄCHSTER ABSCHNITT','Station '+(next.idx+1));
 }
@@ -1708,6 +1757,7 @@ function update(rdt){
     }
     friendlyT-=dt;if(friendlyT<=0){if(wave>=2)spawnFriendly();friendlyT=rand(7,13)}
     goldT-=dt;if(goldT<=0){spawnGold();goldT=rand(10,18)/(1+L('goldrush'))}
+    heartT-=dt;if(heartT<=0){spawnHeart();heartT=rand(20,30)/(1+0.5*L('medkit'))}
   }else if(waves&&waveState==='break'){breakT-=rdt;if(breakT<=0)openPick()}   // nach jeder Welle: Kartenwahl
   else if(waves&&waveState==='travel')updTravel(rdt);
   else if(waves&&waveState==='arrive'){breakT-=rdt;if(breakT<=0)startWave(wave+1)}
@@ -1968,7 +2018,7 @@ function startGame(m){
   // Zurück zu Station 0, mittlere Position, kein Nachladen/Fahrt mehr aktiv
   if(travel){scene.remove(travel.next.group);disposeGroup(travel.next.group);travel=null}
   resetStations();lane=MID_LANE;camX=0;camZ=SZ+CAM_Z;reloading=0;waveState='active';lastEnemyFireT=-9;
-  friendlyT=8;goldT=rand(9,14);
+  friendlyT=8;goldT=rand(9,14);heartT=rand(14,22);
   cx=innerWidth/2;cy=innerHeight/2;
   ['menu','over','pause'].forEach(id=>$(id).classList.add('hidden'));
   state='play';
@@ -1977,10 +2027,15 @@ function startGame(m){
     wave=1;rtLeft=RT_DUR;rtNext=2.2;$('wave').textContent=fmtTime(RT_DUR);
     banner('REAKTIONSTEST','60 Sekunden · Ziele so schnell wie möglich treffen');sfx.wave();
   }else{
-    // Testmodus: Start in beliebiger Welle, passende Station wird gebaut
-    const n=DEV?clamp(parseInt($('devWave').value)||1,1,50):1;
+    // Start ab Sektor-Speicherpunkt (bzw. Testmodus: beliebige Welle); passende Station wird gebaut
+    const sec=clamp(parseInt($('sectorSel').value)||1,1,meta.sectorMax),devN=DEV?clamp(parseInt($('devWave').value)||1,1,MAX_WAVE):1;
+    const n=devN>1?devN:(sec-1)*WAVES_PER_SECTOR+1;
     if(n>1){scene.remove(station.group);disposeGroup(station.group);useStation(buildStation(n-1));camZ=SZ+CAM_Z}
-    startWave(n);if(startCard)banner('WELLE '+n,'Startkarte: '+startCard.ic+' '+startCard.name);
+    runChipMul=sec>1&&devN===1?0.75:1;            // späterer Einstieg: 25 % weniger Chips
+    stats.startSector=sectorOf(n)+1;
+    startPicks=devN===1?Math.min(4,sec-1):0;startPickTotal=startPicks;startWaveN=n;wave=n;
+    if(startPicks>0){hudAll();openPick('start')}   // Ausgleich: Startpaket mit (Sektor−1) Karten, max. 4
+    else{startWave(n);if(startCard)banner('WELLE '+n,'Startkarte: '+startCard.ic+' '+startCard.name)}
   }
   hudAll();lock();
 }
@@ -1998,7 +2053,7 @@ function gameOver(){
   const pre=stats.tkills?Math.round(stats.preempt/stats.tkills*100):0;
   const med=median(r);
   const critQ=stats.chits?Math.round(stats.crits/stats.chits*100):0;
-  saveHistory({d:Date.now(),m:mode,avg,med,best:bestR,n:r.length,acc,score,wave:mode==='waves'?wave:0,crit:critQ,cs:stats.maxCrit,chips:chipsRun,ups:upOrder.length});
+  saveHistory({d:Date.now(),m:mode,avg,med,best:bestR,n:r.length,acc,score,wave:mode==='waves'?wave:0,crit:critQ,cs:stats.maxCrit,chips:chipsRun,ups:upOrder.length,ss:stats.startSector||1});
   $('rating').textContent=DEV?'Testmodus – nicht gewertet':ratingFor(avg);
   let cells;
   if(mode==='reaction'){
@@ -2028,7 +2083,7 @@ function gameOver(){
   try{localStorage.setItem('reflexArenaBest',JSON.stringify(best))}catch(e){}
   cells=[
     ['Punkte'+(newHS?' (neuer Rekord!)':''),score.toLocaleString('de-DE'),true],
-    ['Welle erreicht',wave],
+    ['Welle erreicht',`${wave} (Sektor ${sectorOf(wave)+1})`],
     ['Ø Reaktionszeit',avg?avg+' ms':'–',true],
     ['Beste Reaktion',bestR?bestR+' ms':'–'],
     ['Trefferquote',acc+' %'],
@@ -2060,7 +2115,7 @@ $('start').addEventListener('click',()=>startGame('waves'));
 $('startRT').addEventListener('click',()=>startGame('reaction'));
 $('again').addEventListener('click',()=>startGame());
 $('resume').addEventListener('click',resume);
-function toMenu(){awardChips();closePickNow();slowT=0;slowF=1;$('slow').style.opacity=0;state='menu';clearScene();['pause','over'].forEach(id=>$(id).classList.add('hidden'));$('menu').classList.remove('hidden');$('best').textContent=bestText();hudAll();music.setMood('menu');applyUpdate()}
+function toMenu(){awardChips();setTimeout(renderSectorSel,0);closePickNow();slowT=0;slowF=1;$('slow').style.opacity=0;state='menu';clearScene();['pause','over'].forEach(id=>$(id).classList.add('hidden'));$('menu').classList.remove('hidden');$('best').textContent=bestText();hudAll();music.setMood('menu');applyUpdate()}
 $('quit').addEventListener('click',toMenu);
 $('toMenu').addEventListener('click',toMenu);
 $('openStats').addEventListener('click',openStats);
@@ -2160,6 +2215,18 @@ addEventListener('resize',()=>{
 });
 resetStats();hudAll();
 
+// ---------- Sektor-Speicherpunkte (Menü) ----------
+function renderSectorSel(){
+  const sel=$('sectorSel'),cur=+sel.value||1;sel.innerHTML='';
+  for(let s=1;s<=meta.sectorMax;s++){const o=document.createElement('option');o.value=s;o.textContent=`Sektor ${s} – ${SECTORS[s-1].name} (Welle ${(s-1)*WAVES_PER_SECTOR+1})`;sel.append(o)}
+  sel.value=Math.min(cur,meta.sectorMax);
+  $('sectorRow').classList.toggle('hidden',meta.sectorMax<2);
+  const pk=Math.min(4,(+sel.value||1)-1);
+  $('sectorRow').querySelector('span').textContent=pk?`Startpaket: ${pk} Karte${pk>1?'n':''} · −25 % Chips`:'';
+}
+$('sectorSel').addEventListener('change',renderSectorSel);
+renderSectorSel();
+
 // ---------- Testmodus ----------
 let devGod=false;
 function devSkip(){if(state==='play'||state==='pause'){if(mode==='waves'&&waveState==='active'){for(const e of enemies)removeEnemy(e);enemies=[];toSpawn=0}}}
@@ -2174,7 +2241,7 @@ if(DEV){
   $('devSpawnB').addEventListener('click',()=>{
     if(mode!=='waves'||(state!=='play'&&state!=='pause'))return;
     const v=$('devSpawn').value;
-    ({robot:()=>spawnRobot(),armored:()=>spawnRobot({armored:true}),popup:()=>spawnRobot({passive:true}),runner:spawnRunner,drone:spawnDrone,gold:spawnGold,friendly:spawnFriendly})[v]();
+    ({robot:()=>spawnRobot(),armored:()=>spawnRobot({armored:true}),popup:()=>spawnRobot({passive:true}),runner:spawnRunner,drone:spawnDrone,heart:spawnHeart,gold:spawnGold,friendly:spawnFriendly})[v]();
   });
   addEventListener('keydown',e=>{if(e.code==='KeyK'&&state==='play')devSkip()});
   updDevBadge();

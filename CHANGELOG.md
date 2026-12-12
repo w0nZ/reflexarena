@@ -3,6 +3,20 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## Unveröffentlicht (Branch `feature/v0.14`)
+Sektoren & Herzen:
+- **10 Sektoren à 5 Wellen** mit eigener Optik (Kanten, Gebäude, Lichter, Himmel/Nebel, Boden):
+  Neon-Distrikt, Industriezone, Hafenanlagen, Datenzentrum, Hochbahn, Reaktorkern, Untergrund, Dächer,
+  Orbital-Aufzug, Overmind-Kern. HUD „SEKTOR 2 · WELLE 7“, Banner beim Sektorwechsel, Welle 5 = Sektor-Finale
+- **Schwierigkeit auf 50 Wellen gestreckt** (Aufladezeit, Spawn-Tempo, Anzahl gleichzeitiger Schützen,
+  Panzer, Extra-HP, Zielerfassung, Musik-Tempo bis 150 BPM in Welle 50); Gegner pro Welle max. 40
+- **Sektoren als Speicherpunkte:** nach jedem geschafften Sektor ist der nächste als Start wählbar
+  (Menü „Start ab“). Späterer Einstieg: Startpaket mit (Sektor − 1) Karten (max. 4), −25 % Chips
+- **Herzen:** pinke **Herz-Drohne** (selten, schnell, +1 Herz), **+1 Herz nach jedem Sektor**,
+  neue Karte **Medkit** (heilt sofort, Herz-Drohnen häufiger), Werkstatt **Zweite Chance**
+  (einmal pro Run tödlichen Treffer mit 1 Herz überleben). Goldener Kristall gibt jetzt Punkte + 5 Chips statt Herz
+- Testmodus: Herz-Drohne spawnbar, alle Sektoren wählbar
+
 ## 0.13.0 – 12.12.2026
 - **Testmodus** über `index.html?dev` (online: `https://w0nz.github.io/reflexarena/?dev`):
   - Banner „TESTMODUS“, eigener Spielstand (`reflexArenaMetaDev`) – echter Fortschritt, Statistik und

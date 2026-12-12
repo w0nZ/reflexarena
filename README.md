@@ -53,6 +53,11 @@ Im Menü ruhig (Pad + Arpeggio, 100 BPM), im Spiel mit Bass und Drums; das Tempo
 (110 BPM + 3 pro Welle, max. 150), ab Welle 3 kommen offene Hi-Hats, ab Welle 5 ein zweites Lead dazu.
 Lautstärke im Menü oder in der Pause einstellbar.
 
+## Sektoren
+
+50 Wellen in 10 Sektoren à 5 Wellen, jeder mit eigener Optik. Nach jedem geschafften Sektor gibt es ein Herz
+und einen Speicherpunkt: Neue Runs können dann ab diesem Sektor starten (mit Startpaket-Karten, etwas weniger Chips).
+
 ## Stationen
 
 Nach jeder Welle fährt die Kamera zum nächsten, zufällig erzeugten Abschnitt mit neuer Deckung und Neonfarbe.

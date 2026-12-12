@@ -124,6 +124,19 @@ Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm
   Werkstatt-Stufen `SHOP`. Chips: Kill 1, Krit-Kill 2, Welle 3+wave, ×Bounty; Gutschrift bei Game Over oder Beenden (`awardChips`).
 - Gemessen (Bot, 3 Herzen, nimmt immer Karte 1): Welle 2–3, 40–66 Chips pro Run. Alles freischalten/kaufen ≈ 2.500 Chips.
 
+### Sektoren & Herzen (v0.14)
+- `SECTORS` (10, je `name, edge, side, l1, l2, bg, floor`), `sectorOf(wave)` (0-basiert), `WAVES_PER_SECTOR` 5,
+  `MAX_WAVE` 50. Station idx = Welle − 1 → Thema `SECTORS[sectorOf(idx+1)]`; `applyTheme()` setzt Lichter,
+  Himmel/Nebel, Boden (bei Fahrtbeginn und `useStation`).
+- Schwierigkeit `D` auf 50 Wellen: meist `a + b·exp(−(w−1)/k)` bzw. flache Lineare mit Deckel (siehe Tabelle unten).
+- Speicherpunkte: `meta.sectorMax` (höchster wählbarer Start-Sektor, steigt beim Abschluss von Welle 5·s),
+  Menü `#sectorSel` (`renderSectorSel`). Start ab Sektor s: `startPicks` = min(4, s−1) Startpaket-Karten
+  (`openPick('start')`, `pickKind`), danach `startWave(startWaveN)`; `runChipMul` 0,75. `pickSeq` verhindert,
+  dass das Ausblenden einer Kartenwahl die nächste schließt.
+- Herzen: `spawnHeart` (Typ `heart`, pinke Drohne, `heartT` 20–30 s / (1 + 0,5·Medkit)), +1 Herz bei Sektor-Abschluss
+  in `waveCleared`, Karte `medkit` (heilt Stufe Herzen beim Wählen), Werkstatt `second` → `secondChance` in `playerHit`.
+  Gold: 300 Punkte + 5 Chips, kein Herz mehr.
+
 ### Testmodus (v0.13, `?dev`)
 - `DEV` aus URL, `META_KEY` = `reflexArenaMetaDev` im Testmodus; `canPay/pay` (kostenlos), alle Karten frei.
 - `saveHistory` und Rekorde (`best.*`) werden im Testmodus nicht geschrieben, Auswertung „nicht gewertet“.
@@ -214,24 +227,21 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
 - **Auswertung am Ende:** Punkte, Welle, Ø/beste Reaktion, Trefferquote,
   „vor dem Schuss erledigt“, Krit-Quote, längste Krit-Serie, Multi-Kills, Max. Combo, Ausgewichen, grüne Treffer.
 
-### Schwierigkeit (Objekt `D`, abhängig von `wave`)
+### Schwierigkeit (Objekt `D`, abhängig von `wave`, gestreckt auf 50 Wellen seit v0.14)
 | Parameter | Formel |
 |---|---|
-| Aufladezeit bis Schuss | `max(0.45, 1.6 - (wave-1)*0.13)` s (Drohnen ×1,15) |
-| Projektil-Flugzeit | `max(0.22, 0.3 - (wave-1)*0.01)` s |
-| Wartezeit vor dem Aufladen | `rand(0.35,0.8) * max(0.35, 1-(wave-1)*0.09)` s |
-| Gegner pro Welle (schießend) | `5 + wave*3` |
-| Max. gleichzeitig (schießend) | `min(7, 1 + ceil((wave-1)*0.75))` |
-| Kanonenfutter: Intervall / max. gleichzeitig | `rand(0.9,1.6)*max(0.45, 1-(wave-1)*0.07)` s / `3 + floor(wave/2)` |
-| Pop-up Standzeit | `rand(0.8,1.1)*max(0.6, 1-(wave-1)*0.04)` s |
-| Läufer-Tempo | `6 + wave*0.35` |
-| Gleit-Anteil / Späher-Anteil | ab W2 `min(0.6, 0.2+wave*0.08)` / ab W3 `min(0.3, (wave-2)*0.08)` |
-| Wellenpause / Start der Welle | 1,6 s / erster Spawn nach 0,8 s |
-| Max. gleichzeitig aufladend | Welle 1–2: 1, 3–5: 2, danach unbegrenzt |
-| Spawn-Intervall | `max(0.3, 1.2 - (wave-1)*0.1)` s |
-| Drohnen-Anteil | `min(0.5, 0.15 + wave*0.05)` |
-| Drohnen-Tempo | `2.2 + wave*0.45` |
-| Panzer-Anteil | ab Welle 4: `min(0.4, (wave-3)*0.1)` |
+| Aufladezeit | `(0.45 + 1.15·exp(−(w−1)/12)) · (1 + 0.15·EarlyWarning)` s (Drohnen ×1,15) |
+| Wartezeit vor dem Aufladen | `rand(0.35,0.8) · (0.35 + 0.65·exp(−(w−1)/10))` s |
+| Gegner pro Welle (schießend) | `min(40, 8 + round(1.2·w))` |
+| Max. gleichzeitig (schießend) | `min(7, 1 + ceil(0.3·(w−1)))` |
+| Max. gleichzeitig aufladend | `min(4, 1 + floor((w+6)/10))` |
+| Spawn-Intervall | `0.3 + 0.9·exp(−(w−1)/12)` s |
+| Extra-HP | ab W16 `floor((w−6)/10)` |
+| Panzer-Anteil / Drohnen-Anteil | ab W6 `min(0.45, 0.02·(w−5))` / `min(0.45, 0.15 + 0.012·w)` |
+| Zielerfassung | Nachschwenken `min(5, 1.8 + 0.065·w)` m/s, Reaktionszeit `max(0.15, 0.4 − 0.005·w)` s |
+| Kanonenfutter | Intervall `rand(0.9,1.6)·max(0.45, 1 − 0.015·(w−1))`, max. `min(7, 3 + floor(w/8))` |
+| Projektil-Flugzeit | `max(0.22, 0.3 − 0.002·(w−1))` s |
+| Musik | `min(150, 110 + 0.82·(w−1))` BPM |
 
 ## Bekannte Punkte / offen
 - Schwierigkeit und Empfindlichkeit mit echter Maus abstimmen (Welle 1 entschärft:
@@ -330,7 +340,7 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     | Version | Ziel |
     |---|---|
     | v0.13 | (erledigt, v0.13.0) **Testmodus** (`?dev`): unendlich Chips, alles freigeschaltet, Startwelle wählen, unverwundbar, Karten geben, Welle überspringen, Gegner spawnen; eigener Spielstand, nichts wird gewertet |
-    | v0.14 | **Sektoren** (10 × 5 Wellen) mit eigener Optik, Schwierigkeit auf 50 Wellen gestreckt, HUD „Sektor 2 · Welle 7“, **Sektoren als Speicherpunkte**: Start ab jedem erreichten Sektor wählbar (Balancing offen: weniger Chips / Ausgleichskarten beim späteren Einstieg) |
+    | v0.14 | (umgesetzt, Branch `feature/v0.14`, inkl. Herz-Optionen 1–4) **Sektoren** (10 × 5 Wellen) mit eigener Optik, Schwierigkeit auf 50 Wellen gestreckt, HUD „Sektor 2 · Welle 7“, **Sektoren als Speicherpunkte**: Start ab jedem erreichten Sektor wählbar (Balancing offen: weniger Chips / Ausgleichskarten beim späteren Einstieg) |
     | v0.15 | **Boss-System** (Lebensbalken, Phasen, Salven-Angriff) + Boss **Bulwark** (Welle 5) |
     | v0.16 | **Schild-Roboter + Kamikaze-Drohne** |
     | v0.17 | Boss **Hive** (Welle 10), Angriffsart Beschwörung |
