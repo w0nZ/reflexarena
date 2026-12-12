@@ -3,6 +3,19 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## Unveröffentlicht (Branch `feature/v0.15`)
+Neuer Startbildschirm & Einstellungen:
+- **Aufgeräumtes Hauptmenü:** Spielmodi, Sektor-Start, Werkstatt / Statistik / Einstellungen; Hinweis für
+  neue Spieler auf die Anleitung
+- **Einstellungen** (aus Menü und Pause erreichbar) mit Reitern:
+  - **Steuerung:** jede Aktion frei belegbar (2 Belegungen je Aktion), auch Maustasten und Mausrad;
+    Konflikte werden erkannt und getauscht; „Standard wiederherstellen“; Beschriftung passend zum
+    Tastaturlayout (Chrome/Edge). Esc und Linksklick bleiben fest
+  - **Maus:** Empfindlichkeit, rohe Mausdaten · **Grafik:** Leistungsmodus, FPS-Anzeige ·
+    **Audio:** Musik, **neu: Effekt-Lautstärke**, Ton aus · **Anleitung:** Regeln mit aktueller Tastenbelegung
+- Alle Hinweistexte (Nachladen, Kartenwahl, Pause) zeigen die aktuell belegten Tasten
+- Standardbelegung erweitert: Pfeiltasten ←/→ zusätzlich für Positionswechsel
+
 ## 0.14.0 – 12.12.2026
 Sektoren & Herzen:
 - **10 Sektoren à 5 Wellen** mit eigener Optik (Kanten, Gebäude, Lichter, Himmel/Nebel, Boden):

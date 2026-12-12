@@ -124,6 +124,20 @@ Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm
   Werkstatt-Stufen `SHOP`. Chips: Kill 1, Krit-Kill 2, Welle 3+wave, ×Bounty; Gutschrift bei Game Over oder Beenden (`awardChips`).
 - Gemessen (Bot, 3 Herzen, nimmt immer Karte 1): Welle 2–3, 40–66 Chips pro Run. Alles freischalten/kaufen ≈ 2.500 Chips.
 
+### Menü, Einstellungen & Tastenbelegung (v0.15)
+- Hauptmenü: Modi, `#sectorRow`, Navigation (`#openShop`, `#openStats`, `#openSettings`). Pause: `#pauseKeys`,
+  Upgrades, `#openSettingsP`. Einstellungen `#settings` mit Reitern `.stab`/`.spane` (keys, mouse, gfx, audio, help);
+  `openSettings(from)`/`closeSettings()` kehren zu Menü oder Pause zurück; Esc schließt.
+- Tastenbelegung: `ACTIONS` (id, label, Gruppe `play|pick|global`, 2 Standardbelegungen), `binds` in
+  `localStorage.reflexArenaKeys`. Codes = `KeyboardEvent.code` bzw. `Mouse1–4`, `WheelUp/WheelDown`.
+  Eingaben laufen über `press(code)`/`release(code)` (Tastatur, Maus ≠ links, Mausrad). Konflikte nur innerhalb
+  einer Gruppe oder mit `global` → Tausch (`assignKey`). `BLOCKED` (Esc, Tab, Meta, F5/F11/F12) nicht belegbar.
+  Beschriftung `keyLabel(code)` (über `navigator.keyboard.getLayoutMap`, sonst Fallback).
+  `refreshKeyTexts()` aktualisiert Pause-Hilfe, Anleitung, Musik-Anzeige; Nachlade- und Kartenhinweise lesen `binds`.
+- Neue Aktionen (z. B. Waffenwechsel, Spezialangriff) als Eintrag in `ACTIONS` + Fall in `press()` ergänzen.
+- Effekt-Lautstärke `sfxVol` (`reflexArenaSfx`) auf `sfxBus`; Optionen `opts.fps` speichert die FPS-Anzeige.
+- Achtung Tests: bei offenen Einstellungen ist das HUD ausgeblendet (`body.stats-open`) → `inner_text` leer.
+
 ### Sektoren & Herzen (v0.14)
 - `SECTORS` (10, je `name, edge, side, l1, l2, bg, floor`), `sectorOf(wave)` (0-basiert), `WAVES_PER_SECTOR` 5,
   `MAX_WAVE` 50. Station idx = Welle − 1 → Thema `SECTORS[sectorOf(idx+1)]`; `applyTheme()` setzt Lichter,
@@ -341,7 +355,7 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     |---|---|
     | v0.13 | (erledigt, v0.13.0) **Testmodus** (`?dev`): unendlich Chips, alles freigeschaltet, Startwelle wählen, unverwundbar, Karten geben, Welle überspringen, Gegner spawnen; eigener Spielstand, nichts wird gewertet |
     | v0.14 | (erledigt, v0.14.0, inkl. Herz-Optionen 1–4) **Sektoren** (10 × 5 Wellen) mit eigener Optik, Schwierigkeit auf 50 Wellen gestreckt, HUD „Sektor 2 · Welle 7“, **Sektoren als Speicherpunkte**: Start ab jedem erreichten Sektor wählbar (Balancing offen: weniger Chips / Ausgleichskarten beim späteren Einstieg) |
-    | v0.15 | **Neuer Startbildschirm + Einstellungen**: Reiter Steuerung (frei belegbare Tasten inkl. Maustasten/Mausrad, Konflikterkennung, Standard), Maus, Grafik, Audio (neu: Effekt-Lautstärke), Anleitung; aus Menü und Pause erreichbar |
+    | v0.15 | (umgesetzt, Branch `feature/v0.15`) **Neuer Startbildschirm + Einstellungen**: Reiter Steuerung (frei belegbare Tasten inkl. Maustasten/Mausrad, Konflikterkennung, Standard), Maus, Grafik, Audio (neu: Effekt-Lautstärke), Anleitung; aus Menü und Pause erreichbar |
     | v0.16 | **Gegner-Enzyklopädie** (Karten mit 3D-Vorschau, Leben, Schwachstellen, Tipps; erst nach Abschuss bzw. Sichtung sichtbar, Rest „?“; Abschuss-Zähler) + **Kiste als Sektor-Belohnung** (zusätzlich Chip-Paket, später Fragmente) |
     | danach | Treffer-Feedback/Krit-Combo (Feedback Raphael), dann Boss-System |
     | v0.17 | **Boss-System** (Lebensbalken, Phasen, Salven-Angriff) + Boss **Bulwark** (Welle 5) |

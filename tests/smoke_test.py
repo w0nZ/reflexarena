@@ -92,48 +92,50 @@ async def main():
         if (await pg.evaluate('__ra.info()'))['state'] != 'play':
             problems.append('Runde vorzeitig beendet (zu schwer für den Test?)')
 
-        # --- Pause mit Empfindlichkeitsregler, Wert muss im Menü übernommen werden
+        # --- Pause → Einstellungen: Empfindlichkeit, Musik, Taste N; Werte werden gespeichert
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
         if (await pg.evaluate('__ra.music()'))['mood'] != 'pause':
             problems.append('Musik nicht in Pause-Stimmung')
-        await pg.fill('#sens2', '1.7')
-        await pg.dispatch_event('#sens2', 'input')
-        # Musikregler in der Pause → im Menü synchron und gespeichert; N schaltet Musik aus und wieder an
-        await pg.fill('#mus2', '0.35'); await pg.dispatch_event('#mus2', 'input')
+        await shot(pg, '5_pause.png')
+        await pg.click('#openSettingsP'); await pg.wait_for_timeout(200)
+        await pg.click('.stab[data-t="mouse"]')
+        await pg.fill('#sens', '1.7'); await pg.dispatch_event('#sens', 'input')
+        await pg.click('.stab[data-t="audio"]')
+        await pg.fill('#mus', '0.35'); await pg.dispatch_event('#mus', 'input')
         await pg.keyboard.press('KeyN'); await pg.wait_for_timeout(600)
         m = await pg.evaluate('__ra.music()')
-        if m['on'] or m['running'] or 'aus' not in await pg.inner_text('#musV2'):
+        if m['on'] or m['running'] or 'aus' not in await pg.inner_text('#musV'):
             problems.append(f'Taste N schaltet Musik nicht aus: {m}')
         await pg.keyboard.press('KeyN'); await pg.wait_for_timeout(200)
         if not (await pg.evaluate('__ra.music()'))['running']:
             problems.append('Taste N schaltet Musik nicht wieder an')
-        await shot(pg, '5_pause.png')
+        await shot(pg, '5b_settings.png')
+        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)   # zurück zur Pause
+        if await pg.locator('#pause').is_hidden():
+            problems.append('Esc in Einstellungen führt nicht zurück zur Pause')
         await pg.click('#quit'); await pg.wait_for_timeout(300)
-        if await pg.input_value('#mus') != '0.35':
-            problems.append('Musikregler nicht synchron')
         saved = await pg.evaluate("JSON.parse(localStorage.getItem('reflexArenaMusic')||'{}')")
         if saved.get('vol') != 0.35 or saved.get('on') is not True:
             problems.append(f'Musik-Einstellung nicht gespeichert: {saved}')
         if (await pg.evaluate('__ra.music()'))['mood'] != 'menu':
             problems.append('Musik nach Beenden nicht in Menü-Stimmung')
-        menu_val = await pg.input_value('#sens')
-        if menu_val != '1.7':
-            problems.append(f'Empfindlichkeit nicht synchron (Menü: {menu_val})')
+        if await pg.evaluate("localStorage.getItem('reflexArenaSens')") != '1.7':
+            problems.append('Empfindlichkeit nicht gespeichert')
 
-        # --- Optionen: Leistungsmodus muss in beiden Menüs gleich stehen und gespeichert werden
+        # --- Einstellungen aus dem Menü: Leistungsmodus speichern, FPS per Taste
+        await pg.click('#openSettings'); await pg.click('.stab[data-t="gfx"]')
         await pg.check('#perf')
-        if not await pg.is_checked('#perf2'):
-            problems.append('Leistungsmodus nicht synchron')
         saved = await pg.evaluate("JSON.parse(localStorage.getItem('reflexArenaOpts')||'{}')")
         if not saved.get('perf') or not saved.get('raw'):
             problems.append(f'Optionen nicht gespeichert: {saved}')
         await pg.uncheck('#perf')
-        await pg.keyboard.press('KeyF'); await pg.wait_for_timeout(700)
-        fps = await pg.inner_text('#fps')
+        await pg.keyboard.press('KeyF'); await pg.wait_for_timeout(1500)   # Text wird alle 0,5 s aktualisiert
+        fps = await pg.text_content('#fps')   # HUD ist hinter den Einstellungen ausgeblendet → Textinhalt lesen
         print('FPS-Anzeige:', fps)
-        if 'FPS' not in fps:
+        if 'FPS' not in fps or not await pg.is_checked('#fpsOpt'):
             problems.append('FPS-Anzeige fehlt')
         await pg.keyboard.press('KeyF')
+        await pg.click('#settingsBack')
 
         # --- Reaktionstest per Auto-Aim komplett durchspielen
         await pg.click('#startRT')

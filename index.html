@@ -131,6 +131,27 @@ button.sec{background:transparent;color:var(--cy);border:2px solid var(--cy);box
 .modes p{margin:8px 0 0;font-size:13px;color:#9fb3d9}
 button.alt{background:var(--pk);box-shadow:0 0 26px rgba(255,58,138,.6)}button.alt:hover{background:#ff7ab0}
 #wave.low{color:var(--rd);text-shadow:0 0 12px var(--rd)}
+/* ---- Menü & Einstellungen (v0.15) ---- */
+.nav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.nav button.sec{margin:0}
+.newHint{font-size:13px;color:#9fb3d9;margin:12px 0 0}
+.stabs{flex-wrap:wrap;justify-content:center}
+.stab{font:600 15px Inter;background:transparent;color:#9fb3d9;box-shadow:none;padding:8px 16px;min-height:40px;border-radius:9px}
+.stab:hover{background:rgba(53,224,255,.12)}
+.stab.on{background:var(--cy);color:#05070d}
+.spane{margin:6px 0 16px}
+.sub.small{font-size:13px;margin:4px 0 12px}
+.keyList{display:grid;gap:4px;max-width:620px;margin:0 auto;text-align:left}
+.keyList h4{margin:10px 0 2px;font:400 14px 'Russo One';color:var(--cy)}
+.keyRow{display:grid;grid-template-columns:1fr 130px 130px;gap:8px;align-items:center;padding:4px 8px;border-radius:8px;background:rgba(20,30,55,.5)}
+.keyRow span{font-size:14px;color:#dbe6ff}
+.keyRow span i{font-style:normal;color:#6c7fa3;font-size:12px;margin-left:6px}
+.keyBtn{font:600 13px Inter;color:#fff;background:#0b1224;border:1px solid rgba(53,224,255,.45);box-shadow:none;border-radius:8px;padding:6px 8px;min-height:34px}
+.keyBtn:hover{background:#13203d}
+.keyBtn.empty{color:#56657f}
+.keyBtn.capture{background:var(--gd);color:#05070d;border-color:var(--gd);animation:bl .5s infinite alternate}
+.keyMsg{min-height:20px;font-size:13px;color:var(--gd);margin:8px 0}
+
 /* ---- Testmodus ---- */
 .dev{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;margin:14px auto 0;padding:10px 14px;border:2px dashed #ff6a7a;border-radius:12px;background:rgba(60,10,20,.45);font-size:13px;color:#ffd0d6;max-width:640px}
 .dev b{font:400 14px 'Russo One';color:#ff6a7a;letter-spacing:1px}
@@ -250,23 +271,6 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
   <div class="panel">
     <h1>REFLEX<br><span>ARENA</span></h1>
     <p class="sub">Arcade-Aim-Trainer für Reaktion und Hand-Auge-Koordination</p>
-    <div class="rules">
-      <div><b>Maus</b> zielen · <b>Linksklick</b> schießen</div>
-      <div><b>A / D</b> = Position wechseln (5 Positionen) · <b>S halten</b> = Deckung · <b>R</b> = Nachladen</div>
-      <div class="d"><b>Rotes Aufladen</b> = gleich wird geschossen: schneller sein oder abtauchen</div>
-      <div><b>Rote Schwachstellen</b> = kritischer Treffer (doppelter Schaden), Serien geben Bonus</div>
-      <div class="x"><b>Grüne Drohnen</b> nicht abschießen (kostet ein Leben)</div>
-      <div class="w"><b>Goldene Kristalle</b> = Bonuspunkte + Chips · <b style="color:#ff5fa2">pinke Herz-Drohnen</b> = +1 Herz</div>
-      <div><b>Cyan Augen &amp; Läufer</b> schießen nicht: schnelle Punkte, aber schnell weg</div>
-      <div class="d"><b>Entkommene Gegner</b> brechen deine Combo</div>
-    </div>
-    <div class="sens"><label for="sens">Maus-Empfindlichkeit</label><input id="sens" type="range" min="0.3" max="3" step="0.05" value="1"><span id="sensV">1.00</span></div>
-    <div class="sens"><label for="mus">Musik-Lautstärke</label><input id="mus" type="range" min="0" max="1" step="0.05" value="0.6"><span id="musV">60 %</span></div>
-    <div class="opts">
-      <label title="Ohne Mausbeschleunigung des Betriebssystems (empfohlen für Aim-Training)"><input type="checkbox" id="raw" data-opt="raw"> Rohe Mausdaten</label>
-      <label title="Rendert mit niedrigerer Auflösung, für mehr FPS"><input type="checkbox" id="perf" data-opt="perf"> Leistungsmodus</label>
-      <span class="hint">F = FPS · M = Ton · N = Musik</span>
-    </div>
     <div id="devPanel" class="dev hidden" style="margin:0 auto 14px">
       <b>TESTMODUS</b>
       <label>Startwelle <input id="devWave" type="number" min="1" max="50" value="1"></label>
@@ -278,9 +282,47 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
       <div><button id="start">WELLEN</button><p>Arcade-Modus mit Deckung, Gegenfeuer und steigendem Tempo</p></div>
       <div><button id="startRT" class="alt">REAKTIONSTEST</button><p>60 Sekunden, nur Pop-up-Ziele, saubere Messung</p></div>
     </div>
-    <button class="sec" id="openShop">Werkstatt</button> <button class="sec" id="openStats">Statistik</button>
+    <div class="nav">
+      <button class="sec" id="openShop">Werkstatt</button>
+      <button class="sec" id="openStats">Statistik</button>
+      <button class="sec" id="openSettings">Einstellungen</button>
+    </div>
+    <p class="newHint" id="newHint">Neu hier? Steuerung und Regeln findest du unter <b>Einstellungen › Anleitung</b>.</p>
     <div class="best" id="best"></div>
     <div class="ver" id="ver"></div>
+  </div>
+</div>
+<div id="settings" class="screen hidden">
+  <div class="panel wide">
+    <h1 class="h2">EINSTELLUNGEN</h1>
+    <div class="tabs stabs" role="tablist">
+      <button class="stab on" data-t="keys">Steuerung</button><button class="stab" data-t="mouse">Maus</button>
+      <button class="stab" data-t="gfx">Grafik</button><button class="stab" data-t="audio">Audio</button>
+      <button class="stab" data-t="help">Anleitung</button>
+    </div>
+    <div class="spane" data-p="keys">
+      <p class="sub small">Feld anklicken, dann Taste, Maustaste oder Mausrad drücken. <b>Esc</b> bricht ab, <b>Entf</b> leert das Feld.
+        Linksklick (Schießen) ist fest; Esc pausiert immer zusätzlich und schließt Menüs.</p>
+      <div id="keyList" class="keyList"></div>
+      <div id="keyMsg" class="keyMsg"></div>
+      <button class="sec" id="keyReset">Standard wiederherstellen</button>
+    </div>
+    <div class="spane hidden" data-p="mouse">
+      <div class="sens"><label for="sens">Maus-Empfindlichkeit</label><input id="sens" type="range" min="0.3" max="3" step="0.05" value="1"><span id="sensV">1.00</span></div>
+      <div class="opts"><label><input type="checkbox" id="raw" data-opt="raw"> Rohe Mausdaten</label></div>
+      <p class="sub small">Rohe Mausdaten umgehen die Mausbeschleunigung des Betriebssystems – empfohlen für reproduzierbares Aim-Training.</p>
+    </div>
+    <div class="spane hidden" data-p="gfx">
+      <div class="opts"><label><input type="checkbox" id="perf" data-opt="perf"> Leistungsmodus</label><label><input type="checkbox" id="fpsOpt" data-opt="fps"> FPS-Anzeige</label></div>
+      <p class="sub small">Der Leistungsmodus rendert mit niedrigerer Auflösung – hilfreich, wenn die FPS unter die Bildwiederholrate fallen.</p>
+    </div>
+    <div class="spane hidden" data-p="audio">
+      <div class="sens"><label for="mus">Musik</label><input id="mus" type="range" min="0" max="1" step="0.05" value="0.6"><span id="musV">60 %</span></div>
+      <div class="sens"><label for="sfxVol">Effekte</label><input id="sfxVol" type="range" min="0" max="1" step="0.05" value="1"><span id="sfxV">100 %</span></div>
+      <div class="opts"><label><input type="checkbox" id="muteOpt"> Ton komplett aus</label></div>
+    </div>
+    <div class="spane hidden" data-p="help"><div class="rules" id="helpRules"></div></div>
+    <button class="sec" id="settingsBack">Zurück</button>
   </div>
 </div>
 <div id="shop" class="screen hidden">
@@ -315,14 +357,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
 <div id="pause" class="screen hidden">
   <div class="panel">
     <h1>PAUSE</h1>
-    <p class="sub">A/D Position · S Deckung · R Nachladen · Esc/P Pause · M Ton · N Musik</p>
-    <div class="sens"><label for="sens2">Maus-Empfindlichkeit</label><input id="sens2" type="range" min="0.3" max="3" step="0.05" value="1"><span id="sensV2">1.00</span></div>
-    <div class="sens"><label for="mus2">Musik-Lautstärke</label><input id="mus2" type="range" min="0" max="1" step="0.05" value="0.6"><span id="musV2">60 %</span></div>
-    <div class="opts">
-      <label><input type="checkbox" id="raw2" data-opt="raw"> Rohe Mausdaten</label>
-      <label><input type="checkbox" id="perf2" data-opt="perf"> Leistungsmodus</label>
-      <span class="hint">F = FPS · M = Ton · N = Musik</span>
-    </div>
+    <p class="sub" id="pauseKeys"></p>
     <div id="pauseUps" class="pups"></div>
     <div id="devPause" class="dev hidden">
       <b>TESTMODUS</b>
@@ -336,7 +371,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
       <label><input type="checkbox" id="devGod2"> Unverwundbar</label>
     </div>
     <button id="resume">WEITER</button><br>
-    <button class="sec" id="quit">Beenden</button>
+    <button class="sec" id="openSettingsP">Einstellungen</button> <button class="sec" id="quit">Beenden</button>
   </div>
 </div>
 <div id="over" class="screen hidden">
@@ -505,7 +540,7 @@ function initAudio(){
   try{
     AC=new(window.AudioContext||window.webkitAudioContext)();
     master=AC.createGain();master.gain.value=muted?0:MASTER_VOL;master.connect(AC.destination);
-    sfxBus=AC.createGain();sfxBus.connect(master);
+    sfxBus=AC.createGain();sfxBus.gain.value=typeof sfxVol==='number'?sfxVol:1;sfxBus.connect(master);
     noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);
     const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   }catch(e){AC=null}
@@ -1044,7 +1079,7 @@ function updAmmoUI(){
   $('ammoBars').innerHTML=Array.from({length:max},(_,i)=>`<i class="${i<ammo?'':'e'}"></i>`).join('');
   $('ammo').classList.toggle('low',low);
   const hint=$('reload');
-  hint.textContent=reloading>0?'LÄDT …':'R = NACHLADEN';hint.classList.toggle('busy',reloading>0);
+  hint.textContent=reloading>0?'LÄDT …':keyLabel(binds.reload[0])+' = NACHLADEN';hint.classList.toggle('busy',reloading>0);
   hint.classList.toggle('hidden',state!=='play'||rt||(ammo>0&&!reloading));
   gunStripMat.color.setHex(low?0xff2a3a:0x35e0ff);
   if(rt)drawGunDisplay('--','#35e0ff');
@@ -1287,7 +1322,7 @@ function cardEl(c,i){
   const front=document.createElement('div');front.className='f';
   const mk=(cls,txt)=>{const d=document.createElement('div');d.className=cls;d.textContent=txt;front.append(d)};
   mk('r',(c.cursed?'Verflucht · ':'')+RARITY[c.r].n);mk('ic',c.ic);mk('n',c.name);
-  mk('lv',L(c.id)?'Stufe '+['','I','II','III'][lvl]:'NEU');mk('d',c.d(lvl));mk('k','Taste '+(i+1));
+  mk('lv',L(c.id)?'Stufe '+['','I','II','III'][lvl]:'NEU');mk('d',c.d(lvl));mk('k','Taste '+keyLabel(binds['card'+(i+1)][0]));
   if(c.r===3){const rays=document.createElement('div');rays.className='rays';card.append(rays)}
   inner.append(back,front);card.append(inner);
   return card;
@@ -1301,7 +1336,7 @@ function renderPick(){
   hand.forEach((c,i)=>row.append(cardEl(c,i)));
   const foot=document.createElement('div');foot.id='pickFoot';
   const rr=document.createElement('button');rr.className='rr sec';rr.textContent=`Neu ziehen (${rerolls})`;rr.disabled=rerolls<=0;
-  const hint=document.createElement('span');hint.textContent='Klicken oder 1 / 2 / 3 · R = Neu ziehen';
+  const hint=document.createElement('span');hint.textContent=`Klicken oder ${[1,2,3].map(n=>keyLabel(binds['card'+n][0])).join(' / ')} · ${keyLabel(binds.reroll[0])} = Neu ziehen`;
   foot.append(rr,hint);el.append(title,row,foot);
   sfx.cardIn();
   // Nacheinander aufdecken; legendäre Karten zittern vorher und kommen mit Lichtstrahlen + Flash
@@ -1992,13 +2027,15 @@ function disarmReset(){clearTimeout(resetArmed);resetArmed=0;$('stReset').classL
 const ratingFor=avg=>!avg?'Weiter üben!':avg<380?'Übermenschliche Reflexe':avg<480?'Profi-Niveau':avg<600?'Starke Reaktion':avg<750?'Solide – da geht noch was':'Aufwärmphase beendet';
 
 // Optionen: raw = Pointer Lock ohne OS-Beschleunigung, perf = Pixelratio 1
-const opts={raw:true,perf:false};
+const opts={raw:true,perf:false,fps:false};
 try{Object.assign(opts,JSON.parse(localStorage.getItem('reflexArenaOpts')||'{}'))}catch(e){}
 function applyOpts(){
   document.querySelectorAll('[data-opt]').forEach(el=>el.checked=!!opts[el.dataset.opt]);
   renderer.setPixelRatio(opts.perf?1:Math.min(devicePixelRatio,2));
   renderer.setSize(innerWidth,innerHeight);
+  $('fps').classList.toggle('hidden',!opts.fps);
 }
+const saveOpts=()=>{try{localStorage.setItem('reflexArenaOpts',JSON.stringify(opts))}catch(x){}};
 function lock(){
   if(!opts.raw){try{const q=canvas.requestPointerLock();if(q&&q.catch)q.catch(()=>{})}catch(e){}return}
   try{
@@ -2130,40 +2167,146 @@ $('stReset').addEventListener('click',()=>{
   try{localStorage.removeItem('reflexArenaHistory')}catch(e){}
   disarmReset();renderStats();
 });
-// Empfindlichkeit: Regler im Menü und in der Pause bleiben synchron
+// ---------- Einstellungen ----------
 function setSens(v){
-  sens=v;
-  for(const id of['sens','sens2'])$(id).value=v;
-  for(const id of['sensV','sensV2'])$(id).textContent=v.toFixed(2);
+  sens=v;$('sens').value=v;$('sensV').textContent=v.toFixed(2);
   try{localStorage.setItem('reflexArenaSens',v)}catch(x){}
 }
-for(const id of['sens','sens2'])$(id).addEventListener('input',e=>setSens(parseFloat(e.target.value)));
+$('sens').addEventListener('input',e=>setSens(parseFloat(e.target.value)));
 setSens(sens);
-document.querySelectorAll('[data-opt]').forEach(el=>el.addEventListener('change',()=>{
-  opts[el.dataset.opt]=el.checked;
-  try{localStorage.setItem('reflexArenaOpts',JSON.stringify(opts))}catch(x){}
-  applyOpts();
-}));
+document.querySelectorAll('[data-opt]').forEach(el=>el.addEventListener('change',()=>{opts[el.dataset.opt]=el.checked;saveOpts();applyOpts()}));
 applyOpts();
-// ---- Ton: M = alles stumm, N = nur Musik; Musik-Regler im Menü und in der Pause synchron
+// ---- Ton: Stummschalten, Musik an/aus, getrennte Lautstärken für Musik und Effekte
 function setMuted(m){
-  muted=m;
+  muted=m;$('muteOpt').checked=m;
   if(AC&&master){master.gain.cancelScheduledValues(AC.currentTime);master.gain.setTargetAtTime(m?0:MASTER_VOL,AC.currentTime,0.03)}
   if(m)pauseChargeTones();
 }
-function syncMusicUI(){
-  for(const id of['mus','mus2'])$(id).value=music.vol;
-  for(const id of['musV','musV2'])$(id).textContent=music.on?Math.round(music.vol*100)+' %':'aus (N)';
+$('muteOpt').addEventListener('change',e=>setMuted(e.target.checked));
+function syncMusicUI(){$('mus').value=music.vol;$('musV').textContent=music.on?Math.round(music.vol*100)+' %':'aus ('+keyLabel(binds.music[0])+')'}
+$('mus').addEventListener('input',e=>{const v=parseFloat(e.target.value);music.setVolume(v);if(!music.on&&v>0)music.setOn(true);syncMusicUI()});
+let sfxVol=1;try{const v=parseFloat(localStorage.getItem('reflexArenaSfx'));if(!isNaN(v))sfxVol=clamp(v,0,1)}catch(e){}
+function setSfxVol(v){sfxVol=v;$('sfxVol').value=v;$('sfxV').textContent=Math.round(v*100)+' %';if(sfxBus)sfxBus.gain.value=v;try{localStorage.setItem('reflexArenaSfx',v)}catch(e){}}
+$('sfxVol').addEventListener('input',e=>{setSfxVol(parseFloat(e.target.value));initAudio();sfx.hit()});
+setSfxVol(sfxVol);
+
+// ---- Tastenbelegung: jede Aktion hat bis zu 2 Belegungen (Tasten-Codes, 'Mouse1–4', 'WheelUp/Down').
+// Gruppen: 'play' (im Spiel), 'pick' (Kartenwahl), 'global' (überall) – Konflikte nur innerhalb einer Gruppe oder mit 'global'.
+const ACTIONS=[
+  {id:'left',label:'Position links',g:'play',def:['KeyA','ArrowLeft']},
+  {id:'right',label:'Position rechts',g:'play',def:['KeyD','ArrowRight']},
+  {id:'cover',label:'Deckung (halten)',g:'play',def:['KeyS','Space']},
+  {id:'reload',label:'Nachladen',g:'play',def:['KeyR',null]},
+  {id:'weapon',label:'Waffe wechseln',note:'ab Waffen-Update',g:'play',def:['KeyQ','WheelDown']},
+  {id:'card1',label:'Karte 1 wählen',g:'pick',def:['Digit1','Numpad1']},
+  {id:'card2',label:'Karte 2 wählen',g:'pick',def:['Digit2','Numpad2']},
+  {id:'card3',label:'Karte 3 wählen',g:'pick',def:['Digit3','Numpad3']},
+  {id:'reroll',label:'Karten neu ziehen',g:'pick',def:['KeyR',null]},
+  {id:'pause',label:'Pause',note:'Esc pausiert immer',g:'global',def:['KeyP',null]},
+  {id:'mute',label:'Ton aus/an',g:'global',def:['KeyM',null]},
+  {id:'music',label:'Musik aus/an',g:'global',def:['KeyN',null]},
+  {id:'fps',label:'FPS-Anzeige',g:'global',def:['KeyF',null]}
+];
+const ACT=Object.fromEntries(ACTIONS.map(a=>[a.id,a]));
+const BLOCKED=['Escape','Tab','MetaLeft','MetaRight','OSLeft','OSRight','ContextMenu','F5','F11','F12'];
+const defaultBinds=()=>Object.fromEntries(ACTIONS.map(a=>[a.id,a.def.slice()]));
+let binds=defaultBinds();
+try{const b=JSON.parse(localStorage.getItem('reflexArenaKeys')||'null');if(b)for(const a of ACTIONS)if(Array.isArray(b[a.id]))binds[a.id]=[b[a.id][0]||null,b[a.id][1]||null]}catch(e){}
+const saveBinds=()=>{try{localStorage.setItem('reflexArenaKeys',JSON.stringify(binds))}catch(e){}};
+// Beschriftung passend zum Tastaturlayout (Chrome/Edge liefern die echte Belegung, sonst Fallback)
+const KEY_NAMES={Space:'Leertaste',ShiftLeft:'Shift links',ShiftRight:'Shift rechts',ControlLeft:'Strg links',ControlRight:'Strg rechts',
+  AltLeft:'Alt links',AltRight:'Alt rechts',Enter:'Enter',Backspace:'Rücktaste',CapsLock:'Feststell',ArrowUp:'↑',ArrowDown:'↓',
+  ArrowLeft:'←',ArrowRight:'→',Mouse1:'Mittelklick',Mouse2:'Rechtsklick',Mouse3:'Maustaste 4',Mouse4:'Maustaste 5',
+  WheelUp:'Mausrad ↑',WheelDown:'Mausrad ↓',Insert:'Einfg',Home:'Pos1',End:'Ende',PageUp:'Bild ↑',PageDown:'Bild ↓',NumpadEnter:'Num Enter'};
+let layoutMap=null;
+try{navigator.keyboard&&navigator.keyboard.getLayoutMap&&navigator.keyboard.getLayoutMap().then(m=>{layoutMap=m;refreshKeyTexts()}).catch(()=>{})}catch(e){}
+function keyLabel(code){
+  if(!code)return '–';
+  if(KEY_NAMES[code])return KEY_NAMES[code];
+  if(layoutMap&&layoutMap.get(code))return layoutMap.get(code).toUpperCase();
+  if(code.startsWith('Key'))return code.slice(3);
+  if(code.startsWith('Digit'))return code.slice(5);
+  if(code.startsWith('Numpad'))return 'Num '+code.slice(6);
+  return code;
 }
-for(const id of['mus','mus2'])$(id).addEventListener('input',e=>{
-  const v=parseFloat(e.target.value);music.setVolume(v);
-  if(!music.on&&v>0){music.setOn(true)}
-  syncMusicUI();
-});
-syncMusicUI();
+const conflicts=(a,b)=>a!==b&&(ACT[a].g===ACT[b].g||ACT[a].g==='global'||ACT[b].g==='global');
+let capture=null;   // {id, slot}
+function assignKey(id,slot,code){
+  let msg='';
+  if(code){
+    for(const o of ACTIONS){
+      const k=binds[o.id].indexOf(code);
+      if(k>=0&&conflicts(id,o.id)){binds[o.id][k]=binds[id][slot];msg=`${keyLabel(code)} war mit „${o.label}“ belegt – getauscht.`}
+      if(k>=0&&o.id===id&&k!==slot)binds[id][k]=null;   // nicht doppelt bei derselben Aktion
+    }
+  }
+  binds[id][slot]=code;saveBinds();capture=null;renderKeys();$('keyMsg').textContent=msg;refreshKeyTexts();
+}
+function renderKeys(){
+  const list=$('keyList');list.innerHTML='';
+  const groups=[['play','Im Spiel'],['pick','Kartenwahl'],['global','Allgemein']];
+  for(const[g,title]of groups){
+    const h=document.createElement('h4');h.textContent=title;list.append(h);
+    for(const a of ACTIONS.filter(x=>x.g===g)){
+      const row=document.createElement('div');row.className='keyRow';
+      const l=document.createElement('span');l.textContent=a.label;if(a.note){const i=document.createElement('i');i.textContent=a.note;l.append(i)}
+      row.append(l);
+      for(let s=0;s<2;s++){
+        const b=document.createElement('button');b.className='keyBtn';const c=binds[a.id][s];
+        const cap=capture&&capture.id===a.id&&capture.slot===s;
+        b.textContent=cap?'Taste drücken …':keyLabel(c);if(!c&&!cap)b.classList.add('empty');if(cap)b.classList.add('capture');
+        b.addEventListener('click',ev=>{ev.stopPropagation();capture={id:a.id,slot:s};$('keyMsg').textContent='';renderKeys()});
+        row.append(b);
+      }
+      list.append(row);
+    }
+  }
+}
+$('keyReset').addEventListener('click',()=>{binds=defaultBinds();saveBinds();capture=null;renderKeys();refreshKeyTexts();$('keyMsg').textContent='Standardbelegung wiederhergestellt.'});
+// Hinweistexte mit aktueller Belegung (Pause, Anleitung, Nachlade-Hinweis, Musik-Anzeige)
+function refreshKeyTexts(){
+  const k=id=>keyLabel(binds[id][0]);
+  $('pauseKeys').textContent=`${k('left')}/${k('right')} Position · ${k('cover')} Deckung · ${k('reload')} Nachladen · Esc/${k('pause')} Pause · ${k('mute')} Ton · ${k('music')} Musik`;
+  const rows=[
+    ['','Maus',` zielen · <b>Linksklick</b> schießen`],
+    ['',k('left')+' / '+k('right'),' = Position wechseln (5 Positionen) – ausweichen, wenn ein Gegner-Laser auf dich zeigt'],
+    ['',k('cover')+' halten',' = Deckung · <b>'+k('reload')+'</b> = Nachladen (leer: automatisch)'],
+    ['d','Rotes Aufladen',' = gleich wird geschossen: schneller sein, ausweichen oder abtauchen'],
+    ['','Rote Schwachstellen',' = kritischer Treffer (doppelter Schaden), Serien geben Bonus'],
+    ['x','Grüne Drohnen',' nicht abschießen (kostet ein Leben)'],
+    ['w','Goldene Kristalle',' = Punkte + Chips · <b style="color:#ff5fa2">pinke Herz-Drohnen</b> = +1 Herz'],
+    ['','Cyan Augen & Läufer',' schießen nicht: schnelle Punkte, aber schnell weg'],
+    ['d','Entkommene Gegner',' brechen deine Combo'],
+    ['','Nach jeder Welle',' 1 aus 3 Upgrade-Karten · nach jedem Sektor: Herz, Kiste, Speicherpunkt'],
+  ];
+  const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
+  $('helpRules').innerHTML=rows.map(([c,b,r])=>`<div class="${c}"><b>${esc(b)}</b>${r}</div>`).join('');
+  syncMusicUI();if(state==='play')updAmmoUI();
+}
+// ---- Einstellungs-Bildschirm (aus Menü oder Pause)
+let settingsFrom='menu';
+function openSettings(from){
+  settingsFrom=from;$(from==='pause'?'pause':'menu').classList.add('hidden');
+  $('settings').classList.remove('hidden');document.body.classList.add('stats-open');
+  capture=null;renderKeys();refreshKeyTexts();$('keyMsg').textContent='';
+  try{localStorage.setItem('reflexArenaSeenHelp','1')}catch(e){}$('newHint').classList.add('hidden');
+}
+function closeSettings(){
+  capture=null;$('settings').classList.add('hidden');document.body.classList.remove('stats-open');
+  $(settingsFrom==='pause'?'pause':'menu').classList.remove('hidden');
+}
+const settingsOpen=()=>!$('settings').classList.contains('hidden');
+function showTab(t){document.querySelectorAll('.stab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('.spane').forEach(p=>p.classList.toggle('hidden',p.dataset.p!==t))}
+document.querySelectorAll('.stab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.t)));
+$('openSettings').addEventListener('click',()=>openSettings('menu'));
+$('openSettingsP').addEventListener('click',()=>openSettings('pause'));
+$('settingsBack').addEventListener('click',closeSettings);
+try{if(localStorage.getItem('reflexArenaSeenHelp'))$('newHint').classList.add('hidden')}catch(e){}
+renderKeys();refreshKeyTexts();
+
 // Browser erlauben Audio erst nach einer Nutzeraktion → Musik startet beim ersten Klick/Tastendruck
 function audioGesture(){
-  initAudio();
+  initAudio();if(sfxBus)sfxBus.gain.value=sfxVol;
   if(AC&&!music.info().running&&music.on)music.setMood(state==='play'?'game':state==='pause'?'pause':state==='over'?'over':'menu');
 }
 addEventListener('pointerdown',audioGesture,true);
@@ -2178,32 +2321,72 @@ addEventListener('mousemove',e=>{
   cx=clamp(cx,0,innerWidth);cy=clamp(cy,0,innerHeight);
   placeCross();
 });
-addEventListener('mousedown',e=>{
-  if(state!=='play')return;
-  if(e.button!==0)return;
-  if(waveState==='pick'&&mode==='waves')pickClick();else shoot();
-});
-addEventListener('contextmenu',e=>{if(state==='play'||e.target===canvas)e.preventDefault()});
-addEventListener('keydown',e=>{
-  // S (oder Leertaste) halten = Deckung; A/W/D = Position links/Mitte/rechts; R = Nachladen
-  // Kartenwahl: 1/2/3 wählen, R = neu ziehen
+
+// ---------- Eingaben (über Tastenbelegung) ----------
+const actionsOf=code=>ACTIONS.filter(a=>binds[a.id].includes(code)).map(a=>a.id);
+// Liefert true, wenn die Eingabe eine Aktion ausgelöst hat
+function press(code){
+  const acts=actionsOf(code);if(!acts.length)return false;
   if(state==='play'&&waveState==='pick'&&mode==='waves'){
-    const n={Digit1:0,Digit2:1,Digit3:2,Numpad1:0,Numpad2:1,Numpad3:2}[e.code];
-    if(n!==undefined){choosePick(n);return}
-    if(e.code==='KeyR'){rerollPick();return}
+    for(const a of acts){
+      if(a==='card1'||a==='card2'||a==='card3'){choosePick(+a.slice(4)-1);return true}
+      if(a==='reroll'){rerollPick();return true}
+    }
   }
-  if(e.code==='KeyS'||e.code==='Space'){if(state==='play'){if(mode!=='reaction'){if(!duckHeld)duckPressT=gameTime;duckHeld=true}e.preventDefault()}}
-  else if(e.code==='KeyA')stepLane(-1);
-  else if(e.code==='KeyD')stepLane(1);
-  else if(e.code==='KeyR')startReload();
-  else if(e.code==='KeyM')setMuted(!muted);
-  else if(e.code==='KeyN'){music.setOn(!music.on);syncMusicUI()}
-  else if(e.code==='KeyF')$('fps').classList.toggle('hidden');
-  else if(e.code==='Escape'&&!$('statsS').classList.contains('hidden'))closeStats();
-  else if(e.code==='Escape'&&!$('shop').classList.contains('hidden'))closeShop();
-  else if(e.code==='KeyP'||e.code==='Escape'){if(state==='play')pause();else if(state==='pause'&&e.code==='KeyP')resume()}
+  let hit=false;
+  for(const a of acts){
+    if(ACT[a].g==='play'&&state!=='play')continue;
+    hit=true;
+    if(a==='cover'){if(mode!=='reaction'){if(!duckHeld)duckPressT=gameTime;duckHeld=true}}
+    else if(a==='left')stepLane(-1);
+    else if(a==='right')stepLane(1);
+    else if(a==='reload')startReload();
+    else if(a==='weapon'){}                       // Waffenwechsel folgt mit dem Waffen-Update
+    else if(a==='mute')setMuted(!muted);
+    else if(a==='music'){music.setOn(!music.on);syncMusicUI()}
+    else if(a==='fps'){opts.fps=!opts.fps;saveOpts();applyOpts()}
+    else if(a==='pause'){if(state==='play')pause();else if(state==='pause'&&!settingsOpen())resume()}
+    else hit=false;
+  }
+  return hit;
+}
+function release(code){if(actionsOf(code).includes('cover'))duckHeld=false}
+addEventListener('keydown',e=>{
+  // Tastenbelegung erfassen
+  if(capture){
+    e.preventDefault();e.stopImmediatePropagation();
+    if(e.code==='Escape'){capture=null;renderKeys();return}
+    if(e.code==='Delete'||e.code==='Backspace'){assignKey(capture.id,capture.slot,null);return}
+    if(BLOCKED.includes(e.code)){$('keyMsg').textContent=`${e.code} ist vom Browser reserviert und nicht belegbar.`;return}
+    assignKey(capture.id,capture.slot,e.code);return;
+  }
+  if(e.code==='Escape'){
+    if(settingsOpen())closeSettings();
+    else if(!$('statsS').classList.contains('hidden'))closeStats();
+    else if(!$('shop').classList.contains('hidden'))closeShop();
+    else if(state==='play')pause();
+    return;
+  }
+  if(e.repeat&&actionsOf(e.code).some(a=>a!=='cover'))return;   // gehaltene Taste nicht mehrfach auslösen
+  if(press(e.code)&&state==='play')e.preventDefault();
 });
-addEventListener('keyup',e=>{if(e.code==='KeyS'||e.code==='Space')duckHeld=false});
+addEventListener('keyup',e=>release(e.code));
+addEventListener('mousedown',e=>{
+  if(capture){
+    if(e.button===0){if(!e.target.closest('.keyBtn')){capture=null;renderKeys()}return}   // Linksklick = Schießen, nicht belegbar
+    e.preventDefault();assignKey(capture.id,capture.slot,'Mouse'+e.button);return;
+  }
+  if(state!=='play')return;
+  if(e.button===0){if(waveState==='pick'&&mode==='waves')pickClick();else shoot();return}
+  press('Mouse'+e.button);
+});
+addEventListener('mouseup',e=>{if(e.button!==0)release('Mouse'+e.button)});
+addEventListener('wheel',e=>{
+  const code=e.deltaY<0?'WheelUp':'WheelDown';
+  if(capture){e.preventDefault();assignKey(capture.id,capture.slot,code);return}
+  if(state==='play')press(code);
+},{passive:false});
+addEventListener('contextmenu',e=>{if(state==='play'||capture||e.target===canvas)e.preventDefault()});
 addEventListener('blur',()=>{duckHeld=false;pause()});
 document.addEventListener('pointerlockchange',()=>{if(!locked()&&state==='play'&&wasLocked)pause();wasLocked=locked()});
 let wasLocked=false;

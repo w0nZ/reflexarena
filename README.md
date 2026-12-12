@@ -36,6 +36,9 @@ gleitendem Durchschnitt und Trend, getrennt nach Modus.
 
 ## Steuerung
 
+Alle Tasten sind unter **Einstellungen › Steuerung** frei belegbar (auch Maustasten und Mausrad). Standard:
+
+
 - Maus: zielen · Linksklick: schießen
 - **S** halten (oder Leertaste): Deckung
 - **A / D**: eine Position nach links / rechts (5 Positionen) – Gegner zielen auf ihren roten Laserpunkt und müssen nach einem Schritt neu zielen
