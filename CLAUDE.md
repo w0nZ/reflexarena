@@ -35,7 +35,7 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Stationen & Ausweichen (v0.10): A/W/D-Positionen, S Deckung, R Nachladen, Kamerafahrt zu zufälligen Stationen
 - Upgrades & Meta (v0.11): Kartenwahl 1 aus 3, Kiste alle 5 Wellen, 23 Karten, Chips, Werkstatt, Start mit 3 Herzen
 - Ausweichen (v0.12): 5 Positionen (A/D), Zielerfassung mit Laser + Reaktionszeit, Feuerabstand, Auto-Nachladen
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.12.0**, Details in `CHANGELOG.md`)
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.12.1**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`

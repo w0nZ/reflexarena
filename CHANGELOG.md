@@ -3,7 +3,7 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
-## Unveröffentlicht (Branch `feature/v0.12.1`)
+## 0.12.1 – 12.12.2026
 - **Weicherer Ausweichschritt:** Ease-in-out über 0,15 s statt konstanter Geschwindigkeit, Kamera taucht
   in der Schrittmitte ca. 12 cm ab, leichte Neigung in Laufrichtung, Waffe zieht nach. Nach ca. 0,07 s ist
   man trotzdem aus der Schusslinie
