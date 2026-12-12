@@ -162,7 +162,8 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
   wird für `MAX_AMMO` Segmente gebaut (variabel für Upgrades). Waffen-Display = Canvas-Textur `drawGunDisplay`
   (nur bei Änderung neu), Leuchtstreifen `gunStripMat`. `sfx.lowAmmo` bei den letzten 3 Schüssen.
 - **Positionen** (`lane` 0–4, `LANES` = −3,2/−1,6/0/1,6/3,2, `MID_LANE`=2, `stepLane(±1)`): Kamera gleitet mit
-  16 u/s (ein Schritt ≈ 0,1 s), **kein** automatisches Ducken. Barriere 11 breit.
+  Schritt als Kurve (`STEP_DUR` 0,15 s, ease in-out) mit Abtauchen −0,12 m, Neigung (`rotateZ`) und
+  nachziehender Waffe (`stepS` = sin über den Schritt), **kein** automatisches Ducken. Barriere 11 breit.
 - **Zielerfassung (v0.12):** Beim Laden `startAim(e)` → `e.aim` (Zielpunkt) + Laser (`e.laser`, Opazität ~ Ladung,
   endet 2,2 m vor der Kamera). `updAim`: nach Positionswechsel erst `D.notice()` Reaktionszeit (0,4 → 0,15 s),
   dann Nachschwenken mit `D.track()` (1,8 + 0,25·Welle, max. 5 m/s); bei fertiger Ladung eingefroren.
@@ -182,6 +183,8 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     Reaktionszeit wird gemessen, verschwindet folgenlos (`e.quiet`)
 - **Bewegte Roboter** (`e.strafe`, ab Welle 2): Sinus-Gleiten ±0,6–1,0 um `baseX`
 - **Späher** (`e.top=-0.55`, ab Welle 3): nur Kopf sichtbar, Projektil kommt vom Kopf
+- **Panzerung/HP sichtbar** (v0.12.1): gepanzerte Roboter `armorParts` (goldene Kanten `G.bodyEdges/headEdges`,
+  Schulterplatten), gepanzerte Drohnen goldener Ring; `addPips/updPips` = HP-Balken über Gegnern mit hp > 1.
 - **Entkommen** (`escaped()`): Roboter nach 2 Schüssen bzw. abfliegende Drohne → Combo weg, „ENTKOMMEN“
 - „Vor dem Schuss erledigt“ bezieht sich auf schießende Gegner (`stats.tkills`)
 - **Grüne Drohnen** (ab Welle 2): nicht schießen → kostet ein Leben und 250 Punkte.

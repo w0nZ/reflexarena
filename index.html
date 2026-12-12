@@ -726,13 +726,17 @@ const G={
   rBody:new THREE.BoxGeometry(0.9,0.35,0.6),rVisor:new THREE.BoxGeometry(0.6,0.12,0.05),
   rLeg:new THREE.CylinderGeometry(0.05,0.03,0.42,6),
   laser:new THREE.CylinderGeometry(0.012,0.012,1,6),ldot:new THREE.SphereGeometry(0.045,12,8),
+  plate:new THREE.BoxGeometry(0.3,0.08,0.75),ring:new THREE.TorusGeometry(0.58,0.04,8,28),pip:new THREE.BoxGeometry(0.28,0.1,0.03),
   bullet:new THREE.SphereGeometry(0.13,12,10),trail:new THREE.CylinderGeometry(0.02,0.07,1,8)
 };
 const M={
   robot:new THREE.MeshStandardMaterial({color:0x8a94a8,metalness:0.5,roughness:0.45}),
   popup:new THREE.MeshStandardMaterial({color:0xcfe9ff,metalness:0.3,roughness:0.4,emissive:0x1a6a88}),
   dark:new THREE.MeshStandardMaterial({color:0x3a4252,metalness:0.6,roughness:0.5}),
-  armor:new THREE.MeshStandardMaterial({color:0xc9a227,metalness:0.75,roughness:0.3}),
+  armor:new THREE.MeshStandardMaterial({color:0xe0b030,metalness:0.7,roughness:0.3,emissive:0x5a3c00}),
+  plate:new THREE.MeshBasicMaterial({color:0xffc93a}),
+  armorEdge:new THREE.LineBasicMaterial({color:0xffd86a}),
+  pipOn:new THREE.MeshBasicMaterial({color:0xffc93a}),pipOff:new THREE.MeshBasicMaterial({color:0x2a3142}),
   cyan:new THREE.MeshBasicMaterial({color:0x35e0ff}),
   weak:new THREE.MeshBasicMaterial({color:0xff2a3a}),          // Schwachstelle (kritischer Treffer)
   drone:new THREE.MeshStandardMaterial({color:0x50586c,metalness:0.7,roughness:0.35}),
@@ -743,6 +747,15 @@ const M={
   halo:new THREE.MeshBasicMaterial({color:0xff2a3a,transparent:true,opacity:0.45,depthWrite:false,blending:THREE.AdditiveBlending}),
   trail:new THREE.MeshBasicMaterial({color:0xff2a3a,transparent:true,opacity:0.55,depthWrite:false})
 };
+G.bodyEdges=new THREE.EdgesGeometry(G.body);G.headEdges=new THREE.EdgesGeometry(G.head);
+// Lebenspunkt-Balken über Gegnern mit mehr als 1 HP (nehmen bei Treffern ab)
+function addPips(e,y){
+  e.maxHp=e.hp;if(e.hp<=1)return;
+  const grp=new THREE.Group();grp.position.y=y;e.pips=[];
+  for(let i=0;i<e.hp;i++){const m=new THREE.Mesh(G.pip,M.pipOn);m.position.x=(i-(e.hp-1)/2)*0.34;grp.add(m);e.pips.push(m)}
+  e.g.add(grp);
+}
+function updPips(e){if(e.pips)e.pips.forEach((m,i)=>m.material=i<e.hp?M.pipOn:M.pipOff)}
 const partMats={};
 const pmat=c=>partMats[c]||(partMats[c]=new THREE.MeshBasicMaterial({color:c}));
 
@@ -781,14 +794,24 @@ function spawnRobot(opt={}){
   const orb=new THREE.Mesh(G.orb,orbMat);orb.scale.setScalar(0.01);
   if(peek)orb.position.set(0,1.8,0.45);else orb.position.set(0.6,1.1,0.55);   // Späher feuern vom Kopf aus
   g.add(body,chest,head,eye,ant,armL,armR,orb);if(cell)g.add(cell);if(eyeHit)g.add(eyeHit);
+  // Panzerung deutlich sichtbar: goldene Umrisse an Körper und Kopf + leuchtende Schulterplatten
+  const armorParts=[];
+  if(armored){
+    const eb=new THREE.LineSegments(G.bodyEdges,M.armorEdge);eb.position.copy(body.position);
+    const eh=new THREE.LineSegments(G.headEdges,M.armorEdge);eh.position.copy(head.position);
+    const pl=new THREE.Mesh(G.plate,M.plate);pl.position.set(-0.6,1.28,0.1);
+    const pr=new THREE.Mesh(G.plate,M.plate);pr.position.set(0.6,1.28,0.15);
+    armorParts.push(eb,eh,pl,pr);g.add(...armorParts);
+  }
   const baseX=c.x+rand(-0.5,0.5);
   g.scale.setScalar(RS);g.position.set(baseX,-HID,c.z-1.0);scene.add(g);
   // Reaktionstest: fast sofort sichtbar (ab ~30 ms über der Kiste), Messung ab da
   const quick=mode==='reaction';
-  const e={type:'robot',g,head,eyeMat,eyeBase,weak,orb,crate:c,state:'rise',t:0,riseT:quick?0.08:0.2,hp:passive?1:(armored?2:1)+D.hpBonus(),armored,shots:0,fired:false,alive:true,charge:0,reactStart:gameTime+(quick?0.03:0.08),wait:0,
+  const e={type:'robot',g,head,eyeMat,eyeBase,weak,orb,crate:c,armorParts,state:'rise',t:0,riseT:quick?0.08:0.2,hp:passive?1:(armored?2:1)+D.hpBonus(),armored,shots:0,fired:false,alive:true,charge:0,reactStart:gameTime+(quick?0.03:0.08),wait:0,
     passive,top:peek?-0.55:0,baseX,strafe:strafe?{amp:rand(0.6,1.0),sp:rand(1.2,2.2)*(Math.random()<0.5?-1:1),ph:rand(0,6)}:null,life:0};
   const crits=weak==='core'?[chest]:weak==='cell'?[cell]:[eye,eyeHit];
   tag(e,[body,chest,head,eye,armL,armR,...(cell?[cell]:[]),...(eyeHit?[eyeHit]:[])],crits);
+  addPips(e,2.5);
   enemies.push(e);stats.robots++;stats.spawned++;
   return e;
 }
@@ -826,6 +849,8 @@ function spawnDrone(){
   const d=buildDrone(false);const s=Math.random()<0.5?-1:1;
   d.g.scale.setScalar(1.3);d.g.position.set(s*rand(12,16),rand(4,6),SZ+rand(-20,-14));scene.add(d.g);
   const e={type:'drone',...d,state:'patrol',t:0,hp:((wave>=6&&Math.random()<0.3)?2:1)+D.hpBonus(),shots:0,fired:false,alive:true,vel:V(),wp:droneWp(),cool:rand(1.4,2.8),charge:0};
+  if(e.hp>1){const ring=new THREE.Mesh(G.ring,M.plate);ring.rotation.x=Math.PI/2;d.g.add(ring);e.armorParts=[ring]}   // gepanzerte Drohne
+  addPips(e,0.62);
   tag(e,d.parts,[d.light]);enemies.push(e);stats.spawned++;
 }
 function spawnFriendly(){
@@ -1136,10 +1161,10 @@ function lightning(a,b){
   scene.add(m);fx.push({k:'l',m,life:0.25,max:0.25});
 }
 function onCritKill(pos,killed){
-  if(L('chain')){const ts=nearest(pos,1+L('chain'),10,[killed]);for(const e of ts){lightning(pos,centerOf(e));bonusHit(e)}if(ts.length)sfx.multi(2)}
+  if(L('chain')){const ts=nearest(pos,1+L('chain'),15,[killed]);for(const e of ts){lightning(pos,centerOf(e));bonusHit(e)}if(ts.length)sfx.multi(2)}
   if(L('ricochet')){
     let from=pos,hit=[killed];
-    for(let i=0;i<L('ricochet');i++){const e=nearest(from,1,8,hit)[0];if(!e)break;const to=centerOf(e);tracer(from,to,0xffc93a);bonusHit(e,to);hit.push(e);from=to}
+    for(let i=0;i<L('ricochet');i++){const e=nearest(from,1,25,hit)[0];if(!e)break;const to=centerOf(e);tracer(from,to,0xffc93a);bonusHit(e,to);hit.push(e);from=to}
   }
 }
 function onCritHit(){
@@ -1399,7 +1424,8 @@ function hitEnemy(e,part,point,o={}){
       e.hp-=dmgFor(crit,o);
       if(e.hp>0){
         sfx.clang();explode(point,0xffd36a,6,0.5);
-        if(e.armored){e.armored=false;e.g.children[0].material=M.robot;e.head.material=M.dark;floatText(point,'PANZER!','c')}
+        if(e.armored){e.armored=false;e.g.children[0].material=M.robot;e.head.material=M.dark;e.armorParts.forEach(x=>e.g.remove(x));floatText(point,'PANZER!','c')}
+        updPips(e);
       }else{
         const rt=Math.max(0,Math.round((gameTime-e.reactStart)*1000));
         if(!bonus)stats.reactions.push(rt);
@@ -1420,7 +1446,7 @@ function hitEnemy(e,part,point,o={}){
       }
     }else if(e.type==='drone'){
       e.hp-=dmgFor(crit,o);
-      if(e.hp>0){sfx.clang();explode(point,0x9fd8ff,6,0.5);e.vel.add(V(rand(-4,4),rand(1,3),0))}
+      if(e.hp>0){sfx.clang();explode(point,0x9fd8ff,6,0.5);e.vel.add(V(rand(-4,4),rand(1,3),0));updPips(e);if(e.armorParts){e.armorParts.forEach(x=>e.g.remove(x));e.armorParts=null}}
       else{
         stats.kills++;stats.tkills++;if(!e.fired)stats.preempt++;sfx.boom();shake=Math.max(shake,0.12);
         if(crit)stats.heads++;
@@ -1603,7 +1629,14 @@ function startReload(){
   reloading=reloadDur=reloadTime();sfx.reloadStart();updAmmoUI();
 }
 // A/D: eine Position nach links/rechts (5 Positionen), ein Schritt genügt zum Ausweichen
-function stepLane(d){if(state==='play'&&mode!=='reaction'&&!travel&&waveState!=='pick')lane=clamp(lane+d,0,LANES.length-1)}
+// Schritt als weiche Kurve (beschleunigen/abbremsen) mit leichtem Abtauchen, Neigung und nachziehender Waffe
+const STEP_DUR=0.15;
+let stepFrom=0,stepT=STEP_DUR,stepDir=0;
+function stepLane(d){
+  if(state!=='play'||mode==='reaction'||travel||waveState==='pick')return;
+  const n=clamp(lane+d,0,LANES.length-1);if(n===lane)return;
+  lane=n;stepFrom=camX;stepT=0;stepDir=d;
+}
 const fmtTime=s=>{s=Math.ceil(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function updReaction(dt){
   rtLeft-=dt;
@@ -1673,16 +1706,21 @@ function placeCross(){
 }
 function updCamera(dt){
   // Positionswechsel: schneller Schritt (ca. 0,1 s), kein automatisches Ducken – ausweichen statt abtauchen
-  const tx=LANES[lane];
-  camX+=Math.sign(tx-camX)*Math.min(Math.abs(tx-camX),dt*16);
+  const tx=LANES[lane];let stepS=0;
+  if(stepT<STEP_DUR){
+    stepT+=dt;const k=Math.min(1,stepT/STEP_DUR);
+    camX=stepFrom+(tx-stepFrom)*(0.5-0.5*Math.cos(Math.PI*k));   // ease in-out
+    stepS=Math.sin(Math.PI*k);                                     // 0 → 1 → 0 über den Schritt
+  }else camX+=Math.sign(tx-camX)*Math.min(Math.abs(tx-camX),dt*8);  // z. B. Zurücksetzen bei der Fahrt
   duckT+=((duckHeld&&state==='play'?1:0)-duckT)*Math.min(1,dt*14);
   shake=Math.max(0,shake-dt);
   const sx=shake?rand(-1,1)*shake*0.3:0,sy=shake?rand(-1,1)*shake*0.3:0;
   // Kamerafahrt als kurzer Überflug: Bogen nach oben, leichtes Wippen
   const tk=travel?Math.min(1,travel.t/TRAVEL_T):0,lift=Math.sin(tk*Math.PI)*1.8,bob=travel?Math.sin(travel.t*9)*0.025:0;
   // Szene bleibt beim Zielen ruhig (kein Mitdrehen, kein Wippen); Bewegung nur bei Ereignissen
-  camera.position.set(camX+sx,BASE_Y+(DUCK_Y-BASE_Y)*duckT+sy+bob+lift,camZ);
-  camera.lookAt(camX,1.3-duckT*0.25+lift*0.5,camZ-17.8);
+  camera.position.set(camX+sx,BASE_Y+(DUCK_Y-BASE_Y)*duckT+sy+bob+lift-stepS*0.12,camZ);
+  camera.lookAt(camX,1.3-duckT*0.25+lift*0.5-stepS*0.06,camZ-17.8);
+  if(stepS)camera.rotateZ(-stepDir*0.035*stepS);                   // leichte Neigung in Laufrichtung
   // Boden, Raster, Skyline und Lichter wandern mit (Raster in 2er-Schritten → nahtlos)
   floor.position.z=camZ;grid.position.z=Math.round(camZ/2)*2;skyline.position.z=camZ-CAM_Z;
   pl1.position.set(-10,5,camZ-CAM_Z-12);pl2.position.set(10,5,camZ-CAM_Z-16);
@@ -1693,7 +1731,7 @@ function updCamera(dt){
   // Waffe
   gunKick=Math.max(0,gunKick-dt*8);
   const rl=reloading>0?Math.sin(Math.PI*(1-reloading/reloadDur)):0;   // Nachlade-Animation: Waffe kippt weg
-  gun.position.set(0.3,-0.3-duckT*0.4-rl*0.14,-0.75+gunKick*0.06);
+  gun.position.set(0.3-stepDir*0.06*stepS,-0.3-duckT*0.4-rl*0.14-stepS*0.03,-0.75+gunKick*0.06);
   const th=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
   const d=V(ndc.x*th*camera.aspect*30-gun.position.x,ndc.y*th*30-gun.position.y,-30-gun.position.z);
   gun.rotation.set(Math.atan2(d.y,Math.hypot(d.x,d.z))+gunKick*0.25-rl*0.5,Math.atan2(-d.x,-d.z),rl*0.7);
@@ -2123,7 +2161,7 @@ if(/[?&]test\b/.test(location.search))window.__ra={
   choose:i=>choosePick(i),
   flipAll:()=>hand.forEach((_,i)=>flipCard(i)),
   hitPlayer:()=>playerHit(false),
-  station:()=>({SZ,idx:stationIdx,lane,camX,camZ,travel:!!travel,crates:crates.length,duck:duckT,objs:scene.children.length}),
+  station:()=>({SZ,idx:stationIdx,lane,camX,camZ,camY:camera.position.y,travel:!!travel,crates:crates.length,duck:duckT,objs:scene.children.length}),
   skipWave:()=>{for(const e of enemies)removeEnemy(e);enemies=[];toSpawn=0},
   ammoUI:()=>{const r=$('ammoRing');return{segments:r.children.length,lit:r.querySelectorAll('path.on').length,low:r.classList.contains('low'),reloadHint:!$('reload').classList.contains('hidden'),text:$('ammoN').textContent,gun:gunDispKey}},
   callout:()=>$('callout').textContent,

@@ -3,6 +3,16 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## Unveröffentlicht (Branch `feature/v0.12.1`)
+- **Weicherer Ausweichschritt:** Ease-in-out über 0,15 s statt konstanter Geschwindigkeit, Kamera taucht
+  in der Schrittmitte ca. 12 cm ab, leichte Neigung in Laufrichtung, Waffe zieht nach. Nach ca. 0,07 s ist
+  man trotzdem aus der Schusslinie
+- **Fix Ricochet/Chain Lightning bei Drohnen:** Reichweite war mit 8 m zu klein (Drohnen fliegen hoch/weit
+  vorn) → Ricochet 25 m, Chain Lightning 15 m
+- **Panzerung sichtbar:** gepanzerte Roboter mit goldenen Umrisskanten und leuchtenden Schulterplatten
+  (verschwinden beim Knacken), gepanzerte Drohnen mit goldenem Ring; **Lebenspunkt-Balken** über jedem
+  Gegner mit mehr als 1 HP
+
 ## 0.12.0 – 12.12.2026
 Ausweichen überarbeitet (Feedback Fabian):
 - **5 Positionen** (links, Mitte links, Mitte, Mitte rechts, rechts): **A** = einen Schritt nach links,
