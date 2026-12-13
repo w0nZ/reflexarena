@@ -124,6 +124,19 @@ Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm
   Werkstatt-Stufen `SHOP`. Chips: Kill 1, Krit-Kill 2, Welle 3+wave, ×Bounty; Gutschrift bei Game Over oder Beenden (`awardChips`).
 - Gemessen (Bot, 3 Herzen, nimmt immer Karte 1): Welle 2–3, 40–66 Chips pro Run. Alles freischalten/kaufen ≈ 2.500 Chips.
 
+### Bosse (v0.18)
+- `BOSSES` (Welle → Art, bisher `{5:'bulwark'}`), `bossFor(w)`; in `startWave` bei Boss-Welle `toSpawn=0` + `spawnBoss`.
+  Normales Kanonenfutter pausiert (`!boss`), der Boss schickt eigene Verstärkung. `hostiles()` zählt Bosse mit.
+- Boss = Gegner `type:'boss'` mit `bstate` `intro → fight → dying` (`updBoss`), Phasen über HP (`bossDamaged`),
+  Lebensbalken `#bossBar` (`showBossBar/updBossBar/hideBossBar`), Abschluss `bossFinish` (Punkte, Chips, `killed`).
+- Trefferzonen: `part` `crit` (Kern), `shield` (blockt, nur ohne Bonus-Treffer), `body`. Deflect macht nur 3× Schaden.
+- Zielerfassung: Bosse setzen `e.trackSp`/`e.noticeSp` (überschreibt `D.track/notice`). Salven halten `e.charge`
+  bei 0,99, damit der Laser nachführt; Schüsse über `canFire()`/`FIRE_GAP`.
+- **Bulwark** `BULWARK` (hp 50, Phasen mit plates/spin/cool/shots/flip), Modell `buildBulwark()` (Maßstab 2,6, z = SZ−16),
+  Platten `setPlates(e,n)` (setzt auch Trefferzonen neu). Musik `music.setBoss(b)` (+8 BPM, Zusatz-Ebene).
+- Neuen Boss ergänzen: Eintrag in `BOSSES`, eigenes Modell/Update (oder `kind`-Weiche in `updBoss`), `BESTIARY`-Eintrag
+  statt `future`, `buildPreview`-Fall, Option in `#devSpawn`, Ansager-Texte.
+
 ### Treffer-Feedback & Ansager (v0.17)
 - `hitStop` (Welt friert ein; `worldScale()` = 0 statt `timeScale()`), `stopFor(s)`; gilt für Gegner, Spawns, Kugeln,
   Partikel/Trümmer/Ringe/Rauch – nicht für Fadenkreuz, Eingaben, `gameTime` (Reaktionsmessung).
@@ -385,7 +398,7 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     | v0.15 | (erledigt, v0.15.0) **Neuer Startbildschirm + Einstellungen**: Reiter Steuerung (frei belegbare Tasten inkl. Maustasten/Mausrad, Konflikterkennung, Standard), Maus, Grafik, Audio (neu: Effekt-Lautstärke), Anleitung; aus Menü und Pause erreichbar |
     | v0.16 | (erledigt, v0.16.0) **Gegner-Enzyklopädie** (Karten mit 3D-Vorschau, Leben, Schwachstellen, Tipps; erst nach Abschuss bzw. Sichtung sichtbar, Rest „?“; Abschuss-Zähler) + **Kiste als Sektor-Belohnung** (zusätzlich Chip-Paket, später Fragmente) |
     | v0.17 | (erledigt, v0.17.0) **Treffer-Feedback/Krit-Combo** (Feedback Raphael) + **Ansager** (Browser-Sprachausgabe) |
-    | v0.18 | **Boss-System** (Lebensbalken, Phasen, Salven-Angriff) + Boss **Bulwark** (Welle 5) |
+    | v0.18 | (umgesetzt, Branch `feature/v0.18`) **Boss-System** (Lebensbalken, Phasen, Salven-Angriff) + Boss **Bulwark** (Welle 5) |
     | v0.19 | **Schild-Roboter + Kamikaze-Drohne** |
     | v0.20 | Boss **Hive** (Welle 10), Angriffsart Beschwörung |
     | v0.21 | **Waffen 1:** Waffenwechsel (Mausrad/Q), Gewehr + Schrotflinte, Scatter-Shot-Karte umbauen |

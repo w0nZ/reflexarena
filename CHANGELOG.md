@@ -3,6 +3,18 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## Unveröffentlicht (Branch `feature/v0.18`)
+Boss-System + erster Boss:
+- **Boss-System:** Boss-Wellen als Sektor-Finale, Lebensbalken oben mit Name und Phasen-Markierungen,
+  Phasenwechsel mit Schockwelle, Auftauch-Intro, mehrstufige Todes-Explosion, Musik schneller mit Zusatz-Ebene,
+  Ansager „Boss incoming“, „Phase two/three“, „Boss defeated“; danach Sektor-Belohnung (Kiste)
+- **Bulwark** (Welle 5): großer Schild-Mech mit rotem Kern als einziger Schwachstelle, rotierende Schildplatten
+  blocken Treffer (brechen die Krit-Serie). Salven aus zwei Schulterkanonen, jeder Schuss zielt per Laser neu →
+  pro Schuss ein Schritt ausweichen. Phase 1: 3 Platten, 3er-Salven · Phase 2 (< 66 %): 4 schnellere Platten,
+  4er-Salven, Verstärkung · Phase 3 (< 33 %): Platten wechseln die Richtung, 5er-Salven. 50 HP, 2500 Punkte + 30 Chips
+- Enzyklopädie-Eintrag Bulwark, Testmodus: Boss spawnen bzw. Startwelle 5
+- Gemessen (Bot, 5 Herzen, weicht in eine Richtung aus): Kampf 23–30 s, 13–15 Ausweicher, 1–4 Treffer
+
 ## 0.17.0 – 13.12.2026
 Treffer-Feedback (Feedback Raphael) & Ansager:
 - **Jeder Treffer:** Gegner blitzt weiß auf und zuckt zurück, Funken am Trefferpunkt, **Schadenszahlen**
