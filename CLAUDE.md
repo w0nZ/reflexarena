@@ -42,7 +42,8 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Energiewaffen (v0.24): Loadout 2 Slots, Impulsgewehr (Salve), Plasma-Sturmgewehr (Hitze)
 - Waffen 3 (v0.25): Schwerer Blaster, Railgun, Granaten (rechte Maustaste), Waffenkammer nach jedem Sektor
 - Übersicht (v0.26): Werkstatt-Tabs, Loadout-Karten, Handbuch (Anleitung + Enzyklopädie + Waffen), Pistole 0,8 Schaden
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.26.0**, Details in `CHANGELOG.md`)
+- Karten 2.0 (v0.27): Waffen-Mods pro Waffe (Zielwahl, max. 3, sichtbar), Spieler-Karten, waffenspezifische Karten, 4 Sets
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.27.0**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -89,6 +90,23 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 Renderer/Szene → Audio (`sfx`) → Musik (`music`) → Zustand + Schwierigkeit (`D`) → Gegner (spawn/build) →
 Effekte (Partikel, Tracer, schwebender Text) → HUD → Schießen/Treffer → Gegner-Update →
 Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm) → Eingaben
+
+### Karten 2.0 (v0.27)
+- `CARDS[].t` = `'mod'` (Waffen-Mod) oder `'player'`; `wpn` = nur für diese Waffe (automatisch zugeordnet, frei sobald gekauft,
+  in `START_UNLOCKED`). Neue Karten: ioncrit, burst4 (max 2), heatsink, overload, scope, capacitor; `scatter` hat jetzt `wpn:'shotgun'`.
+- Stufen: `wMods[waffe][karte]`; `L(id)` liefert bei Mods die Stufe der **aktuellen** Waffe, sonst `ups[id]`. `Lw(w,id)` gezielt,
+  `anyL(id)` = höchste Stufe (für Sets). `ups[id]` bei Mods = höchste Stufe (Anzeige/Verlauf). `magFor(w)`, `heatMul`, `coolMul`
+  nutzen `Lw` der jeweiligen Waffe.
+- `canMod(w,c)`: passende Waffe, Stufe < `cardMax`, max. `MOD_SLOTS` (3) verschiedene Mods. `modTargets(c)`; `drawHand` bietet Mods
+  nur an, wenn eine getragene Waffe sie aufnehmen kann. `applyCard(id,silent,w)` (ohne `w`: passende/erste Waffe).
+- Kartenwahl: Mod mit 2 möglichen Zielen → `openTargets(i)` ersetzt die Karten durch Waffenkarten (`.ptarget`), `chooseTarget(k)`
+  (Taste 1/2 oder Fadenkreuz-Klick über `pickClick`). `pickTargets` sperrt „Neu ziehen“.
+- Sichtbar: `updModVisuals(w)` hängt bis zu 3 leuchtende Boxen (`MOD_VIS` Farbe/Größe) an `wModels[w]` (Gruppe `userData.mods`).
+  Waffenleiste `#wpn` zeigt Mod-Symbole, `renderUpbar` nur Spieler-Karten + ★ für aktive Sets, Pause-Liste gegliedert.
+- Sets `SETS` (precision, adrenaline, bastion, breach; je `cards`, `d`, `ann`), `checkSets()` nach jeder Karte, `setOn[id]`.
+  Effekte: precision → `M.weak` heller (`setActive`), adrenaline → `rof·0,85` in `shoot`, bastion → `shield+1` pro Welle und
+  `invuln` 1,2 s, breach → `blast`-/Granatenradius ×1,3 und `gMax()` 4. Ansagen `adrenaline`, `bastion`, `breach`.
+- Test-Hooks: `__ra.mods()` (wMods, setOn, targets, vis), `__ra.setHand(ids)`, `__ra.chooseTarget(k)`.
 
 ### Übersicht (v0.26)
 - `WEAPONS[w]` zusätzlich `r` (Werte 1–5: dmg, rate, range, acc, mag), `pro`, `con`, `train`. `gearCard(kind,id,buy)` baut die
@@ -550,7 +568,7 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     | v0.24 | (erledigt, v0.24.0) **Waffen 2 – Energiewaffen:** Energie-Umbau (Ion-Pistole, Präzisionsgewehr, Streu-Blaster), **Loadout 2 Slots**, **Impulsgewehr** (3er-Salve), **Plasma-Sturmgewehr** (vollautomatisch, Überhitzung) |
     | v0.25 | (erledigt, v0.25.0) **Waffen 3:** **Schwerer Blaster** (Krit ×3), **Railgun** (aufladen, durchschlägt alles), **Granaten** auf der rechten Maustaste: EMP (Reboot 1,5 s), Explosion, Mörser (trifft hinter Deckung), **Waffenkammer** nach jedem Sektor (Loadout neu wählen) |
     | v0.26 | (erledigt, v0.26.0) **Übersicht:** Pistolen-Nerf, Werkstatt-Tabs, Loadout-Karten, Waffenbeschreibungen, Handbuch mit Anleitung/Waffen, gleich große Karten |
-    | v0.27 | **Karten 2.0:** Waffen-Mods (Karte einer der 2 Waffen zuordnen, bleiben für den Run an der Waffe, max. 3, am Modell sichtbar) + Spieler-Karten (global), waffenspezifische Karten, mehr Set-Boni |
+    | v0.27 | (erledigt, v0.27.0) **Karten 2.0:** Waffen-Mods (Karte einer der 2 Waffen zuordnen, bleiben für den Run an der Waffe, max. 3, am Modell sichtbar) + Spieler-Karten (global), waffenspezifische Karten, mehr Set-Boni |
     | v0.28 | **Flammenwerfer-Bot + Tesla-Bot** (Angriffsarten Flamme = Dauerstrahl, nur Positionswechsel; Blitz = springt über, Ducken) – nutzen das Robotermodell |
     | v0.29 | **Sektoren mit eigenem Spielgefühl** (Mechanik statt Grafik): Gegner-Schwerpunkt, Modifikator/Gefahr und Musik-Variante pro Sektor, günstige Optik (Licht, Nebel, Partikel) |
     | v0.30 | **Elemente** (Feuer/Eis/Blitz-Munition als Karten) + **Grind** (aufwertbare Karten, Fragmente) |

@@ -85,6 +85,10 @@ und Reichweite – gezielte Schüsse schlagen Dauerfeuer.
 - **Chips** aus dem Wellenmodus in der **Werkstatt** (Menü) gegen dauerhafte Verbesserungen und neue Karten tauschen
 - Start bewusst schwer (3 Herzen), Fortschritt über die Werkstatt. Der Reaktionstest bleibt ohne Upgrades
 
+
+**Karten 2.0:** Waffen-Mods (z. B. Extended Mag, Overcharge) ordnest du nach der Wahl einer deiner zwei Waffen zu
+(max. 3 pro Waffe, sichtbar am Modell); Spieler-Karten wirken immer. Drei Karten eines Sets (Precision, Adrenaline,
+Bastion, Breach) schalten einen Set-Bonus frei.
 ## Treffer-Feedback
 
 - **Munition:** Ring ums Fadenkreuz, Display auf der Waffe und Zahl unten rechts; die letzten 3 Schuss

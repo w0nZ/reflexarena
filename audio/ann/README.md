@@ -57,6 +57,9 @@ Multikill 4 > Reaktion 3 > Combo 2 > Krit 1.
 | `sniper` | Sniper | Krit (1) | 5 Krits in Folge |  |
 | `deadeye` | Dead eye | Krit (1) | 8 Krits in Folge |  |
 | `precision` | Precision build | Krit (1) | Set-Bonus Precision Build |  |
+| `adrenaline` | Adrenaline build | Krit (1) | Set-Bonus Adrenaline (3 Tempo-Karten) | |
+| `bastion` | Bastion build | Krit (1) | Set-Bonus Bastion (3 Verteidigungs-Karten) | |
+| `breach` | Breach build | Krit (1) | Set-Bonus Breach (3 Durchschlags-/Explosions-Karten) | |
 | `double` | Double kill | Multikill (4) | 2 Kills ≤ 1,2 s | 2–3 |
 | `triple` | Triple kill | Multikill (4) | 3 Kills |  |
 | `quad` | Quad kill | Multikill (4) | 4 Kills |  |

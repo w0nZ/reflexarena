@@ -29,7 +29,10 @@ h1,.big{font-family:'Russo One',Inter,sans-serif;font-weight:400}
 #ammo{position:absolute;bottom:22px;right:22px;display:flex;align-items:center;gap:12px}
 #wpn{position:absolute;bottom:62px;right:22px;display:flex;gap:8px;align-items:center;font-size:13px;color:#7f8db0}
 #wpn span{padding:3px 8px;border:1px solid rgba(127,141,176,.35);border-radius:6px}#wpn span.on{color:#fff;border-color:var(--cy);box-shadow:0 0 10px rgba(53,224,255,.35)}
-#wpn em{font-style:normal;font-size:11px;opacity:.7}
+#wpn em{font-style:normal;font-size:11px;opacity:.7}#wpn small{font-size:11px;letter-spacing:1px}
+.ub.set{--rc:#ffc93a;color:#ffc93a}
+.pcard .ty{font:800 10px Inter;letter-spacing:1px;color:var(--rc);opacity:.85;margin-top:2px}.pcard .set{font:600 11px Inter;color:#ffc93a;margin-top:4px}
+.pcard.ptarget .in{transform:none}.pcard.ptarget .f{transform:none;backface-visibility:visible}.pcard.ptarget.off{opacity:.35;filter:grayscale(1)}
 #gren{position:absolute;bottom:96px;right:22px;font-size:14px;color:#ffc93a;letter-spacing:2px}#gren i{font-style:normal;opacity:.25}#gren b{font-weight:400}#gren em{font-style:normal;font-size:11px;letter-spacing:0;color:#7f8db0}
 #bloom{position:absolute;left:0;top:0;border:1.5px dashed rgba(255,255,255,.8);border-radius:50%;pointer-events:none;opacity:0;transition:width .05s,height .05s}
 #ammoN{font:400 22px 'Russo One';color:var(--gd);text-shadow:0 0 10px rgba(255,201,58,.6);font-variant-numeric:tabular-nums}
@@ -544,7 +547,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
 <script>
 {
 // Version: bei jeder Änderung am Spiel erhöhen (einzige Quelle, auch für den Update-Check)
-const VERSION='0.26.0',VERSION_DATE='13.12.2026';
+const VERSION='0.27.0',VERSION_DATE='13.12.2026';
 // Testmodus (index.html?dev): unendlich Chips, alles frei, Startwelle wählbar, eigener Spielstand, nichts wird gewertet
 const DEV=/[?&]dev\b/.test(location.search);
 const META_KEY=DEV?'reflexArenaMetaDev':'reflexArenaMeta';
@@ -1052,7 +1055,7 @@ const music=(()=>{
 const EV={
   sharp:[2,'combo','Sharp'],precise:[2,'combo','Precise'],deadly:[2,'combo','Deadly'],flawless:[2,'combo','Flawless'],
   untouchable:[2,'combo','Untouchable'],perfection:[2,'combo','Perfection'],combo_lost:[2,'combo','Combo lost'],
-  headhunter:[1,'crit','Headhunter'],sniper:[1,'crit','Sniper'],deadeye:[1,'crit','Dead eye'],precision:[1,'crit','Precision build'],
+  headhunter:[1,'crit','Headhunter'],sniper:[1,'crit','Sniper'],deadeye:[1,'crit','Dead eye'],precision:[1,'crit','Precision build'],adrenaline:[1,'crit','Adrenaline build'],bastion:[1,'crit','Bastion build'],breach:[1,'crit','Breach build'],
   double:[4,'multi','Double kill'],triple:[4,'multi','Triple kill'],quad:[4,'multi','Quad kill'],rampage:[4,'multi','Rampage'],
   lightning:[3,'react','Lightning'],reflexmaster:[3,'react','Reflex master'],justintime:[3,'react','Just in time'],deflected:[3,'react','Deflected'],
   systemsonline:[5,'flow','Systems online'],countdown_3:[5,'flow','Three'],countdown_2:[5,'flow','Two'],countdown_1:[5,'flow','One'],
@@ -1955,7 +1958,7 @@ function critHit(isCrit){
 function breakCritStreak(){if(critStreak){critStreak=0;updCritHUD()}}
 // Jeder Kill: Mehrfach-Kill, wenn der vorige Kill höchstens MULTI_WINDOW Sekunden her ist
 function onKill(){
-  if(mode==='waves'&&++gKillN>=10){gKillN=0;if(gCharges<G_MAX){gCharges++;hudGren();floatText(V(camX,BASE_Y-0.3,camZ-3),'+1 '+GRENADES[gType()].ic,'c')}}
+  if(mode==='waves'&&++gKillN>=10){gKillN=0;if(gCharges<gMax()){gCharges++;hudGren();floatText(V(camX,BASE_Y-0.3,camZ-3),'+1 '+GRENADES[gType()].ic,'c')}}
   (stats.wk||(stats.wk={}))[curW]=(stats.wk[curW]||0)+1;
   multiN=gameTime-lastKillT<=MULTI_WINDOW?multiN+1:1;lastKillT=gameTime;(stats.killTimes||(stats.killTimes=[])).push(gameTime);
   if(multiN>=2){
@@ -1984,16 +1987,16 @@ function showRT(ms){
 // Seltenheit r: 0 gewöhnlich, 1 selten, 2 episch, 3 legendär. max = höchste Stufe, cursed = verfluchte Karte.
 const RARITY=[{n:'Gewöhnlich',c:'#35e0ff',w:60},{n:'Selten',c:'#4a7dff',w:28},{n:'Episch',c:'#b06bff',w:10},{n:'Legendär',c:'#ffc93a',w:2}];
 const CARDS=[
-  {id:'piercer',name:'Armor Piercer',r:0,ic:'🔩',d:l=>`Körpertreffer +${l} Schaden – knackt Panzer sofort`},
-  {id:'pierce',name:'Piercing Rounds',r:1,ic:'🏹',d:l=>`Schuss durchschlägt das erste Ziel und trifft ${l>1?l+' weitere':'das dahinter'}`},
-  {id:'scatter',name:'Extra Pellets',r:1,ic:'✴️',needs:'shotgun',d:l=>`+${2*l} Projektile für den Streu-Blaster`},
-  {id:'ricochet',name:'Ricochet',r:2,ic:'🔁',d:l=>`Krit-Kill: Kugel springt auf ${l>1?l+' Gegner':'den nächsten Gegner'}`,crit:true},
-  {id:'overcharge',name:'Overcharge',r:2,ic:'💥',d:l=>`Jeder ${6-l}. Schuss: doppelter Schaden und kleine Explosion`},
-  {id:'chain',name:'Chain Lightning',r:3,ic:'⚡',d:l=>`Krit-Kill: Blitz springt auf ${1+l} Gegner in der Nähe`,crit:true},
-  {id:'mag',name:'Extended Mag',r:0,ic:'📦',d:l=>`+${3*l} Schuss im Magazin (Präzisionsgewehr/Streu-Blaster +${2*l}, Impulsgewehr +${9*l}, Sturmgewehr −${Math.round(100-100/(1+0.3*l))} % Hitze)`},
-  {id:'speed',name:'Speed Loader',r:0,ic:'⏩',d:l=>`${[0,40,55,65][l]} % schneller nachladen`},
-  {id:'recycler',name:'Recycler',r:1,ic:'♻️',d:l=>`Jeder Krit gibt ${l} Schuss zurück`,crit:true},
-  {id:'lastword',name:'Last Word',r:2,ic:'💣',d:l=>`Letzte Kugel im Magazin: dreifacher Schaden und Explosion${l>1?' (größer)':''}`},
+  {id:'piercer',t:'mod',name:'Armor Piercer',r:0,ic:'🔩',d:l=>`Körpertreffer +${l} Schaden – knackt Panzer sofort`},
+  {id:'pierce',t:'mod',name:'Piercing Rounds',r:1,ic:'🏹',d:l=>`Schuss durchschlägt das erste Ziel und trifft ${l>1?l+' weitere':'das dahinter'}`},
+  {id:'scatter',t:'mod',wpn:'shotgun',name:'Extra Pellets',r:1,ic:'✴️',d:l=>`+${2*l} Projektile für den Streu-Blaster`},
+  {id:'ricochet',t:'mod',name:'Ricochet',r:2,ic:'🔁',d:l=>`Krit-Kill: Kugel springt auf ${l>1?l+' Gegner':'den nächsten Gegner'}`,crit:true},
+  {id:'overcharge',t:'mod',name:'Overcharge',r:2,ic:'💥',d:l=>`Jeder ${6-l}. Schuss: doppelter Schaden und kleine Explosion`},
+  {id:'chain',t:'mod',name:'Chain Lightning',r:3,ic:'⚡',d:l=>`Krit-Kill: Blitz springt auf ${1+l} Gegner in der Nähe`,crit:true},
+  {id:'mag',t:'mod',name:'Extended Mag',r:0,ic:'📦',d:l=>`Größeres Magazin für die gewählte Waffe (Pistole +${3*l}, Impulsgewehr +${9*l}; Sturmgewehr: −${Math.round(100-100/(1+0.3*l))} % Hitze)`},
+  {id:'speed',t:'mod',name:'Speed Loader',r:0,ic:'⏩',d:l=>`${[0,40,55,65][l]} % schneller nachladen`},
+  {id:'recycler',t:'mod',name:'Recycler',r:1,ic:'♻️',d:l=>`Jeder Krit gibt ${l} Schuss zurück`,crit:true},
+  {id:'lastword',t:'mod',name:'Last Word',r:2,ic:'💣',d:l=>`Letzte Kugel im Magazin: dreifacher Schaden und Explosion${l>1?' (größer)':''}`},
   {id:'heart',name:'Extra Heart',r:0,ic:'❤️',d:l=>`+${l} Herz (maximal und sofort)`},
   {id:'early',name:'Early Warning',r:0,ic:'📡',d:l=>`Gegner laden ${15*l} % langsamer auf`},
   {id:'barrier',name:'Barrier',r:1,ic:'🛡️',d:l=>`Schild blockt ${l} Treffer pro Welle`},
@@ -2007,12 +2010,27 @@ const CARDS=[
   {id:'medkit',name:'Medkit',r:0,ic:'💊',d:l=>`Heilt sofort ${l} Herz${l>1?'en':''} · Herz-Drohnen ${50*l} % häufiger`},
   {id:'bounty',name:'Bounty',r:1,ic:'💎',d:l=>`+${50*l} % Chips in diesem Run`},
   {id:'glass',name:'Glass Cannon',r:2,ic:'🔮',d:()=>`Doppelte Punkte und doppelter Schaden, aber −2 Herzen`,cursed:true,max:1},
+  {id:'ioncrit',t:'mod',wpn:'pistol',name:'Ion Focus',r:1,ic:'🔷',d:l=>`Krits machen ${2+0.5*l}× statt 2× Schaden`},
+  {id:'burst4',t:'mod',wpn:'pulse',name:'Burst Amplifier',r:1,ic:'📶',max:2,d:l=>`+${l} Kugel pro Salve (${3+l}er-Salve)`},
+  {id:'heatsink',t:'mod',wpn:'auto',name:'Heat Sink',r:1,ic:'❄️',d:l=>`${20*l} % weniger Hitze pro Schuss, kühlt ${25*l} % schneller`},
+  {id:'overload',t:'mod',wpn:'hand',name:'Overload',r:2,ic:'🌟',d:l=>`Krit-Kill: Explosion um das Ziel${l>1?' (größer)':''}`},
+  {id:'scope',t:'mod',wpn:'rifle',name:'High Voltage',r:1,ic:'🔭',d:l=>`+${25*l} % Schaden, durchschlägt ${l} Ziel${l>1?'e':''} mehr`},
+  {id:'capacitor',t:'mod',wpn:'rail',name:'Capacitor',r:1,ic:'🔋',d:l=>`Lädt ${20*l} % schneller auf`},
   {id:'allin',name:'All In',r:2,ic:'🎲',d:()=>`Krits geben dreifache Punkte, jeder Fehlschuss kostet 100`,cursed:true,max:1}
 ];
+for(const c of CARDS)if(!c.t)c.t='player';
 const CARD=Object.fromEntries(CARDS.map(c=>[c.id,c]));
+// Set-Boni: 3 Karten eines Sets (egal ob Mod oder Spieler-Karte) aktivieren den Bonus
+const SETS=[
+  {id:'precision',name:'PRECISION BUILD',ann:'precision',cards:['recycler','ricochet','vampire','chain','timewarp','ioncrit','overload'],d:'Schwachstellen leuchten heller'},
+  {id:'adrenaline',name:'ADRENALINE BUILD',ann:'adrenaline',cards:['quickdraw','focus','steady','speed','burst4','heatsink'],d:'Alle Waffen feuern 15 % schneller'},
+  {id:'bastion',name:'BASTION BUILD',ann:'bastion',cards:['heart','barrier','early','deflect','medkit'],d:'+1 Schild pro Welle, nach Treffern länger unverwundbar'},
+  {id:'breach',name:'BREACH BUILD',ann:'breach',cards:['overcharge','lastword','pierce','piercer','scope','capacitor'],d:'Explosionen +30 % Radius, Granaten-Maximum +1'}
+];
+const setOf=id=>SETS.find(s=>s.cards.includes(id));
 const cardMax=c=>c.max||3;
 // Pool am Anfang: alle gewöhnlichen + drei seltene; der Rest wird in der Werkstatt freigeschaltet
-const START_UNLOCKED=CARDS.filter(c=>c.r===0).map(c=>c.id).concat(['barrier','recycler','pierce']);
+const START_UNLOCKED=CARDS.filter(c=>c.r===0||c.wpn).map(c=>c.id).concat(['barrier','recycler','pierce']);   // Waffen-Karten: frei, sobald die Waffe gekauft ist
 const UNLOCK_COST=[0,40,90,200];
 const SHOP=[
   {id:'heart',name:'Zähigkeit',d:'+1 Start-Herz',costs:[40,120]},
@@ -2053,7 +2071,8 @@ const GRENADES={
   emp:{name:'EMP-Granate',ic:'🌀',col:0x5ad8ff,cost:150,t:0.5,arc:1.2,r:4.5,stun:1.5,d:'Roboter im Umkreis starten 1,5 s neu: Aufladen bricht ab, Schilde fallen. Bosse 0,5 s. Kein Schaden.'},
   mortar:{name:'Mörser',ic:'🎇',col:0xff5a5a,cost:200,t:1.1,arc:7,r:3.2,mul:3,d:'Hoher Bogen, schlägt nach ca. 1 s ein – trifft auch Gegner hinter Deckung.'}
 };
-const G_ORDER=['frag','emp','mortar'],G_MAX=3,G_PER_WAVE=2;
+const G_ORDER=['frag','emp','mortar'],G_PER_WAVE=2;
+const gMax=()=>3+(setOn.breach?1:0);
 let gCharges=0,gKillN=0;
 const ownedG=()=>G_ORDER.filter(g=>DEV||g==='frag'||meta.grenades.includes(g));
 const gType=()=>ownedG().includes(meta.grenade)?meta.grenade:'frag';
@@ -2066,18 +2085,18 @@ function carried(){
   return b?[a,b]:[a];
 }
 const armoryOpen=()=>waveState==='armory';
-const heatMul=()=>1/(1+0.3*L('mag'));                     // Extended Mag: weniger Hitze pro Schuss
-const coolMul=()=>[1,1.4,1.6,1.8][L('speed')];            // Speed Loader: schneller abkühlen
+const heatMul=()=>(1-0.2*Lw('auto','heatsink'))/(1+0.3*Lw('auto','mag'));   // Extended Mag / Heat Sink: weniger Hitze pro Schuss
+const coolMul=()=>[1,1.4,1.6,1.8][Lw('auto','speed')]*(1+0.25*Lw('auto','heatsink'));   // Speed Loader / Heat Sink: schneller abkühlen
 const W=()=>WEAPONS[curW];
 const owned=()=>W_ORDER.filter(w=>DEV||w==='pistol'||meta.weapons.includes(w));
-const magFor=w=>WEAPONS[w].mag+(mode==='waves'?meta.up.mag+Math.round(3*WEAPONS[w].mag/8)*L('mag'):0);
+const magFor=w=>WEAPONS[w].mag+(mode==='waves'?meta.up.mag+Math.round(3*WEAPONS[w].mag/8)*Lw(w,'mag'):0);
 const falloff=(w,d)=>{const x=WEAPONS[w];return d<=x.near?1:d>=x.far?x.minF:1-(1-x.minF)*(d-x.near)/(x.far-x.near)};
 const degPx=deg=>Math.tan(THREE.MathUtils.degToRad(deg))/Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*innerHeight/2;
 function showWeapon(){
   for(const w of W_ORDER)wModels[w].visible=w===curW;
   const c=W_CFG[curW];muzzle.position.z=c.mz;gunDisp.position.set(...c.disp);g3.position.set(...c.strip);gunDispKey='';
   const list=carried(),el=$('wpn');muzzleMat.color.setHex(W().col);
-  el.innerHTML=list.map(w=>`<span class="${w===curW?'on':''}">${WEAPONS[w].ic} ${WEAPONS[w].name}</span>`).join('')+`<em>${keyLabel(binds.weapon[0])} / Mausrad</em>`;
+  el.innerHTML=list.map(w=>`<span class="${w===curW?'on':''}">${WEAPONS[w].ic} ${WEAPONS[w].name}${Object.keys(wMods[w]||{}).length?' <small>'+Object.keys(wMods[w]).map(id=>CARD[id].ic).join('')+'</small>':''}</span>`).join('')+`<em>${keyLabel(binds.weapon[0])} / Mausrad</em>`;
   el.classList.toggle('hidden',list.length<2||mode==='reaction');
 }
 // Waffe wechseln (Q / Mausrad): Magazinstand bleibt je Waffe erhalten, laufendes Nachladen bricht ab
@@ -2110,7 +2129,15 @@ const canPay=c=>DEV||meta.chips>=c,pay=c=>{if(!DEV)meta.chips-=c};
 // ---- Run-Zustand
 let ups={},upOrder=[],rerolls=0,shield=0,vampN=0,shotN=0,slowT=0,slowF=1,lastSteadyT=-99,duckPressT=-9;
 let chipsRun=0,runAwarded=true,setActive=false;
-const L=id=>ups[id]||0;
+// Kartenstufe: Spieler-Karten global, Waffen-Mods für die aktuelle Waffe (wMods[waffe][karte])
+let wMods={},setOn={};
+const Lw=(w,id)=>(wMods[w]&&wMods[w][id])||0;
+const L=id=>CARD[id]&&CARD[id].t==='mod'?Lw(curW,id):(ups[id]||0);
+const anyL=id=>CARD[id].t==='mod'?Math.max(0,...W_ORDER.map(w=>Lw(w,id))):(ups[id]||0);
+const modCount=w=>Object.keys(wMods[w]||{}).length,MOD_SLOTS=3;
+// Kann Waffe w diese Mod-Karte aufnehmen? (max. 3 verschiedene Mods pro Waffe, Stufe max. cardMax)
+const canMod=(w,c)=>(!c.wpn||c.wpn===w)&&Lw(w,c.id)<cardMax(c)&&(Lw(w,c.id)>0||modCount(w)<MOD_SLOTS);
+const modTargets=c=>carried().filter(w=>canMod(w,c));
 const reloadTime=()=>WEAPONS[curW].reload*[1,0.6,0.45,0.35][L('speed')];
 const timeScale=()=>slowT>0?slowF:1;
 function recalcRun(){
@@ -2120,7 +2147,7 @@ function recalcRun(){
 }
 function resetRun(){
   ups={};upOrder=[];rerolls=1+meta.up.reroll;shield=0;vampN=0;shotN=0;slowT=0;slowF=1;lastSteadyT=-99;
-  chipsRun=0;runAwarded=mode!=='waves';setActive=false;M.weak.color.setHex(0xff2a3a);
+  chipsRun=0;runAwarded=mode!=='waves';setActive=false;M.weak.color.setHex(0xff2a3a);wMods={};setOn={};for(const w of W_ORDER)updModVisuals(w);
   $('slow').style.opacity=0;
   curW=carried()[0];bloom=kickY=0;switchT=0;burstLeft=0;heat=0;overheated=false;railCancel();gCharges=G_PER_WAVE;gKillN=0;hudGren();recalcRun();lives=maxLives;ammo=maxAmmo;
   wAmmo={};for(const w of W_ORDER)wAmmo[w]=magFor(w);showWeapon();secondChance=mode==='waves'&&meta.up.second?1:0;
@@ -2135,22 +2162,36 @@ function resetRun(){
 function addChips(n){if(mode!=='waves')return;chipsRun+=Math.round(n*(1+0.5*L('bounty'))*runChipMul);$('chipsHud').textContent='◆ '+chipsRun}
 function awardChips(){if(runAwarded)return;runAwarded=true;meta.chips+=chipsRun;meta.earned+=chipsRun;saveMeta()}
 
-function applyCard(id,silent){
-  const c=CARD[id];ups[id]=Math.min(cardMax(c),L(id)+1);if(!upOrder.includes(id))upOrder.push(id);
-  if(id==='mag')ammo+=3;
+function applyCard(id,silent,w){
+  const c=CARD[id];
+  if(c.t==='mod'){
+    w=w||(c.wpn&&carried().includes(c.wpn)?c.wpn:modTargets(c)[0])||carried()[0];
+    const old=magFor(w);(wMods[w]||(wMods[w]={}))[id]=Math.min(cardMax(c),Lw(w,id)+1);
+    ups[id]=Math.max(ups[id]||0,Lw(w,id));
+    if(id==='mag'){const add=magFor(w)-old;if(w===curW)ammo+=add;else wAmmo[w]=(wAmmo[w]||0)+add}
+    updModVisuals(w);
+  }else ups[id]=Math.min(cardMax(c),(ups[id]||0)+1);
+  if(!upOrder.includes(id))upOrder.push(id);
   if(id==='heart')lives+=1;
   if(id==='medkit'){lives+=L('medkit');if(!silent){announcer.say('liferestored');showLine('LIFE RESTORED','good')}}
   if(id==='barrier')shield+=1;
   recalcRun();
   if(id==='heart'||id==='medkit')lives=Math.min(maxLives,lives);
-  // Set-Bonus: drei Krit-Karten → Schwachstellen größer und heller
-  if(!setActive&&CRIT_SET.filter(k=>L(k)).length>=3){
-    setActive=true;M.weak.color.setHex(0xff6a7a);
-    if(!silent){callout('PRECISION BUILD','special');sfx.sting(8);announcer.say('precision')}
-  }
-  renderUpbar();hudAll();
+  checkSets(silent);
+  renderUpbar();showWeapon();hudAll();
 }
-
+// Set-Boni prüfen (3 verschiedene Karten eines Sets)
+function checkSets(silent){
+  for(const s of SETS){
+    if(setOn[s.id]||s.cards.filter(k=>anyL(k)>0).length<3)continue;
+    setOn[s.id]=true;
+    if(s.id==='precision'){setActive=true;M.weak.color.setHex(0xff6a7a)}
+    if(s.id==='bastion')shield+=1;
+    if(s.id==='breach'){hudGren()}
+    if(!silent){callout(s.name,'special');sfx.sting(8);announcer.say(s.ann);showLine(s.d,'good')}
+  }
+}
+const setCount=s=>s.cards.filter(k=>anyL(k)>0).length;
 // ---- Effekte
 const hittable=e=>e.alive&&(e.type==='robot'||e.type==='drone'||e.type==='runner'||e.type==='kamikaze'||(e.type==='boss'&&e.bstate==='fight'))&&!(e.type==='robot'&&e.g.position.y<e.top-1.2);
 const centerOf=e=>(e.crit||e.head||e.g).getWorldPosition(V());
@@ -2160,6 +2201,7 @@ function nearest(pos,n,r,exclude){
     .filter(o=>o.d<r).sort((a,b)=>a.d-b.d).slice(0,n).map(o=>o.e);
 }
 function blast(pos,r,mul=1){
+  if(setOn.breach)r*=1.3;
   explode(pos,0xffd36a,30,1.3);shake=Math.max(shake,0.2);sfx.bigBoom(panOf(pos));
   for(const e of enemies.slice())if(hittable(e)&&centerOf(e).distanceTo(pos)<r)bonusHit(e,null,mul);
 }
@@ -2169,6 +2211,7 @@ function lightning(a,b){
   scene.add(m);fx.push({k:'l',m,life:0.25,max:0.25});
 }
 function onCritKill(pos,killed){
+  if(L('overload'))blast(pos,1.4+0.4*(L('overload')-1),1);
   if(L('chain')){const ts=nearest(pos,1+L('chain'),15,[killed]);for(const e of ts){lightning(pos,centerOf(e));bonusHit(e)}if(ts.length){sfx.multi(2);sfx.zap(panOf(pos))}}
   if(L('ricochet')){
     let from=pos,hit=[killed];
@@ -2192,7 +2235,7 @@ function slowMo(dur,f){
 const rarityWeights=()=>{const s=Math.min(30,wave*0.8+meta.up.luck*6);return[60-s,28+s*0.55,10+s*0.33,2+s*0.12]};
 function rollRarity(w){let x=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++){x-=w[i];if(x<=0)return i}return 0}
 function drawHand(chest){
-  const avail=CARDS.filter(c=>meta.unlocked.includes(c.id)&&L(c.id)<cardMax(c)&&(!c.needs||carried().includes(c.needs))),hand=[];
+  const avail=CARDS.filter(c=>meta.unlocked.includes(c.id)&&(c.t==='mod'?modTargets(c).length>0:L(c.id)<cardMax(c))),hand=[];
   const w=rarityWeights();
   for(let i=0;i<3&&hand.length<avail.length;i++){
     let r=rollRarity(w);
@@ -2230,7 +2273,7 @@ function dealHand(){
   if(pickChest&&!hand.some(c=>c.r>=2)){addChips(25);callout('+25 CHIPS','special')}
 }
 function cardEl(c,i){
-  const lvl=L(c.id)+1,col=c.cursed?'#ff3344':RARITY[c.r].c;
+  const tg=c.t==='mod'?modTargets(c):[],lvl=(c.t==='mod'?Math.min(...tg.map(w=>Lw(w,c.id))):L(c.id))+1,col=c.cursed?'#ff3344':RARITY[c.r].c;
   const card=document.createElement('div');card.className='pcard r'+c.r+(c.cursed?' cursed':'');card.dataset.i=i;
   card.style.setProperty('--rc',col);card.style.animationDelay=(i*0.12)+'s';
   const inner=document.createElement('div');inner.className='in';
@@ -2238,7 +2281,9 @@ function cardEl(c,i){
   const front=document.createElement('div');front.className='f';
   const mk=(cls,txt)=>{const d=document.createElement('div');d.className=cls;d.textContent=txt;front.append(d)};
   mk('r',(c.cursed?'Verflucht · ':'')+RARITY[c.r].n);mk('ic',c.ic);mk('n',c.name);
-  mk('lv',L(c.id)?'Stufe '+['','I','II','III'][lvl]:'NEU');mk('d',c.d(lvl));mk('k','Taste '+keyLabel(binds['card'+(i+1)][0]));
+  mk('ty',c.t==='mod'?(c.wpn?'MOD · '+WEAPONS[c.wpn].name:'WAFFEN-MOD'):'SPIELER');
+  mk('lv',lvl>1?'Stufe '+['','I','II','III'][lvl]:'NEU');mk('d',c.d(lvl));
+  const st=setOf(c.id);if(st)mk('set',`Set ${st.name.replace(' BUILD','')}: ${setCount(st)}/3`);mk('k','Taste '+keyLabel(binds['card'+(i+1)][0]));
   if(c.r===3){const rays=document.createElement('div');rays.className='rays';card.append(rays)}
   inner.append(back,front);card.append(inner);
   return card;
@@ -2275,8 +2320,10 @@ function choosePick(i){
   const el=cardAt(i);if(!el)return;
   if(!el.classList.contains('flip')){flipCard(i);return}   // erst aufdecken, dann wählen
   if(!pickReady)return;
+  const c=hand[i],tg=c.t==='mod'?modTargets(c):[];
+  if(c.t==='mod'&&!c.wpn&&tg.length>1){openTargets(i);return}   // Waffen-Mod: erst die Waffe wählen
   pickDone=true;clearPickTimers();
-  applyCard(hand[i].id);sfx.choose();
+  applyCard(c.id);sfx.choose();
   // gewählte Karte fliegt in die Upgrade-Leiste, die anderen zerfallen
   const r=el.getBoundingClientRect(),bar=$('upbar').getBoundingClientRect();
   el.style.setProperty('--tx',(bar.right+10-(r.left+r.width/2))+'px');el.style.setProperty('--ty',(bar.top+15-(r.top+r.height/2))+'px');
@@ -2284,8 +2331,29 @@ function choosePick(i){
   $('pick').querySelectorAll('.pcard').forEach(x=>{if(x!==el)x.classList.add('gone')});
   pickTimers.push(setTimeout(closePick,650));
 }
+// Zielwaffe für einen Waffen-Mod wählen (Klick oder Taste 1/2)
+let pickTargets=null;
+function openTargets(i){
+  pickReady=false;const c=hand[i];pickTargets={i,c};
+  const row=$('pick').querySelector('.cards');row.innerHTML='';$('pickTitle').textContent=`${c.ic} ${c.name} – AUF WELCHE WAFFE?`;
+  carried().forEach((w,k)=>{
+    const x=WEAPONS[w],ok=canMod(w,c),b=document.createElement('div');b.className='pcard ptarget'+(ok?'':' off');b.dataset.w=w;b.dataset.i=k;
+    b.style.setProperty('--rc','#'+x.col.toString(16).padStart(6,'0'));
+    const mods=Object.entries(wMods[w]||{}).map(([id,l])=>CARD[id].ic+['','I','II','III'][l]).join(' ')||'keine Mods';
+    b.innerHTML=`<div class="in"><div class="f"><div class="ic">${x.ic}</div><div class="n">${x.name}</div><div class="lv">${ok?'Stufe '+['','I','II','III'][Lw(w,c.id)+1]:'Voll (3 Mods)'}</div><div class="d">${mods} · ${modCount(w)}/${MOD_SLOTS} Plätze</div><div class="k">Taste ${keyLabel(binds['card'+(k+1)][0])}</div></div></div>`;
+    row.append(b);
+  });
+  $('pick').querySelector('.rr').disabled=true;setTimeout(()=>{if(pickTargets)pickReady=true},200);
+}
+function chooseTarget(k){
+  if(!pickTargets||!pickReady)return;const w=carried()[k];if(!w||!canMod(w,pickTargets.c))return;
+  pickDone=true;clearPickTimers();applyCard(pickTargets.c.id,false,w);sfx.choose();
+  const el=$('pick').querySelector(`.ptarget[data-w="${w}"]`);if(el)el.classList.add('chosen');
+  $('pick').querySelectorAll('.ptarget').forEach(x=>{if(x!==el)x.classList.add('gone')});
+  pickTargets=null;pickTimers.push(setTimeout(closePick,600));
+}
 function rerollPick(){
-  if(pickDone||rerolls<=0||!hand.length||!$('pick').querySelector('.pcard'))return;
+  if(pickDone||pickTargets||rerolls<=0||!hand.length||!$('pick').querySelector('.pcard'))return;
   rerolls--;sfx.reloadStart();dealHand();
 }
 function closePick(){
@@ -2298,29 +2366,44 @@ function closePick(){
   if(wave%WAVES_PER_SECTOR===0&&(slotW(1).length>1||slotW(2).length>1||ownedG().length>1)){openArmory();return}   // Sektor geschafft → Waffenkammer
   startTravel();
 }
-function closePickNow(){clearPickTimers();hand=[];pickDone=true;pickReady=false;const el=$('pick');el.classList.remove('on');el.classList.add('hidden');el.innerHTML=''}
+function closePickNow(){clearPickTimers();pickTargets=null;hand=[];pickDone=true;pickReady=false;const el=$('pick');el.classList.remove('on');el.classList.add('hidden');el.innerHTML=''}
 // Karten per (virtuellem) Fadenkreuz anklicken – funktioniert auch mit Pointer Lock
 function pickTarget(){const el=document.elementFromPoint(cx,cy);return el&&el.closest('#pick .pcard, #pick .rr')}
 function pickClick(){
   const t=pickTarget();if(!t)return;
-  if(t.classList.contains('rr'))rerollPick();else choosePick(+t.dataset.i);
+  if(t.classList.contains('rr'))rerollPick();else if(t.classList.contains('ptarget'))chooseTarget(+t.dataset.i);else choosePick(+t.dataset.i);
 }
 function flashScreen(col,op=0.55){if(opts.calm)return;const f=$('flash');f.style.background=col;f.style.transition='none';f.style.opacity=op;void f.offsetWidth;f.style.transition='opacity .5s';f.style.opacity=0}
 function renderUpbar(){
   const bar=$('upbar');bar.innerHTML='';
-  for(const id of upOrder){
+  for(const id of upOrder.filter(id=>CARD[id].t!=='mod')){
     const c=CARD[id],d=document.createElement('div');d.className='ub';d.style.setProperty('--rc',c.cursed?'#ff3344':RARITY[c.r].c);
     d.textContent=c.ic;const b=document.createElement('i');b.textContent=['','I','II','III'][L(id)];d.append(b);d.title=c.name;bar.append(d);
   }
+  for(const s of SETS)if(setOn[s.id]){const d=document.createElement('div');d.className='ub set';d.textContent='★';d.title=s.name+': '+s.d;bar.append(d)}
   bar.classList.toggle('hidden',mode!=='waves');
-  // Liste in der Pause
-  const pl=$('pauseUps');pl.innerHTML='';
-  if(upOrder.length&&mode==='waves'){
-    for(const id of upOrder){const c=CARD[id],li=document.createElement('div');li.style.setProperty('--rc',c.cursed?'#ff3344':RARITY[c.r].c);
-      li.textContent=`${c.ic} ${c.name} ${['','I','II','III'][L(id)]} – ${c.d(L(id))}`;pl.append(li)}
-  }
+  // Liste in der Pause: Spieler-Karten, Mods je Waffe, aktive Sets
+  const pl=$('pauseUps');pl.innerHTML='';if(mode!=='waves')return;
+  const line=(txt,col)=>{const li=document.createElement('div');li.style.setProperty('--rc',col);li.textContent=txt;pl.append(li)};
+  for(const id of upOrder.filter(id=>CARD[id].t!=='mod')){const c=CARD[id];line(`${c.ic} ${c.name} ${['','I','II','III'][L(id)]} – ${c.d(L(id))}`,c.cursed?'#ff3344':RARITY[c.r].c)}
+  for(const w of W_ORDER){const m=wMods[w];if(!m||!Object.keys(m).length)continue;const x=WEAPONS[w];
+    line(`${x.ic} ${x.name}: `+Object.entries(m).map(([id,l])=>`${CARD[id].ic} ${CARD[id].name} ${['','I','II','III'][l]}`).join(' · '),'#'+x.col.toString(16).padStart(6,'0'))}
+  for(const s of SETS)if(setOn[s.id])line(`★ ${s.name} – ${s.d}`,'#ffc93a');
 }
-
+// Mods sichtbar am Waffenmodell: bis zu 3 leuchtende Aufsätze (links, rechts, unten), Größe wächst mit der Stufe
+const MOD_VIS={mag:[0x35e0ff,[0.035,0.06,0.14]],speed:[0x7dffb0,[0.02,0.08,0.08]],overcharge:[0xffa040,[0.04,0.04,0.1]],lastword:[0xff3344,[0.015,0.03,0.2]],
+  piercer:[0xc0c8d8,[0.02,0.02,0.16]],pierce:[0x5ab0ff,[0.012,0.02,0.24]],recycler:[0x5dff9a,[0.03,0.07,0.07]],ricochet:[0xffc93a,[0.04,0.04,0.04]],
+  chain:[0x9fe8ff,[0.025,0.07,0.1]],scatter:[0xd36bff,[0.03,0.06,0.08]],ioncrit:[0xff2a3a,[0.035,0.035,0.08]],burst4:[0x5dff9a,[0.03,0.05,0.12]],
+  heatsink:[0x9fd8ff,[0.015,0.08,0.14]],overload:[0xffc93a,[0.045,0.045,0.06]],scope:[0x9fd8ff,[0.03,0.03,0.18]],capacitor:[0xff4fd8,[0.035,0.06,0.14]]};
+function updModVisuals(w){
+  const grp=wModels[w];if(grp.userData.mods)grp.remove(grp.userData.mods);
+  const mg=new THREE.Group();grp.userData.mods=mg;grp.add(mg);
+  const z=W_CFG[w].mz*0.4,slots=[[-0.07,0.0],[0.07,0.0],[0,-0.085]];
+  Object.entries(wMods[w]||{}).forEach(([id,l],i)=>{
+    const[col,s]=MOD_VIS[id]||[0xffffff,[0.03,0.03,0.08]],k=1+0.18*(l-1),m=new THREE.Mesh(new THREE.BoxGeometry(s[0]*k,s[1]*k,s[2]*k),glow(col));
+    m.position.set(slots[i][0],slots[i][1],z);mg.add(m);
+  });
+}
 // ---- Werkstatt (Menü)
 function openShop(){$('menu').classList.add('hidden');$('shop').classList.remove('hidden');document.body.classList.add('stats-open');renderShop()}
 function closeShop(){$('shop').classList.add('hidden');$('menu').classList.remove('hidden');document.body.classList.remove('stats-open');renderLoadout();applyUpdate()}
@@ -2367,7 +2450,7 @@ function renderShop(){
     d.className='mini'+(un?'':' locked');d.style.setProperty('--rc',c.cursed?'#ff3344':RARITY[c.r].c);
     const ic=document.createElement('div');ic.className='ic';ic.textContent=un?c.ic:'🔒';
     const n=document.createElement('b');n.textContent=c.name;
-    const r=document.createElement('span');r.textContent=(c.cursed?'Verflucht · ':'')+RARITY[c.r].n;
+    const r=document.createElement('span');r.textContent=(c.cursed?'Verflucht · ':'')+RARITY[c.r].n+' · '+(c.t==='mod'?(c.wpn?'Mod '+WEAPONS[c.wpn].name:'Waffen-Mod'):'Spieler');
     d.append(ic,n,r);
     if(un){const ds=document.createElement('p');ds.textContent=c.d(1);d.append(ds)}
     else{const cost=UNLOCK_COST[c.r],btn=document.createElement('button');btn.className='buy';btn.textContent='Freischalten '+cost+' ◆';btn.disabled=!canPay(cost);
@@ -2394,11 +2477,11 @@ const canShoot=()=>!(state!=='play'||duckT>0.3||waveState==='travel'||waveState=
 function shoot(){
   if(!canShoot())return;                       // u. a. während Nachladen/Waffenwechsel kein Schuss
   const now=performance.now()/1000,w=W();
-  if(now-lastShotT<w.rof||burstLeft>0)return;  // Feuerrate
+  if(now-lastShotT<w.rof*(setOn.adrenaline?0.85:1)||burstLeft>0)return;  // Feuerrate (Adrenaline Build: −15 %)
   if(w.heat?overheated:ammo<=0){if(!w.auto||!mouseHeld||now-lastShotT>0.5){sfx.empty();lastShotT=now}return}
   if(w.charge){if(railT<0){railT=0;railSnd=railHum(w.charge)}return}   // Railgun: Abzug startet das Aufladen, Loslassen feuert
   lastShotT=now;
-  if(w.burst&&mode!=='reaction'){burstLeft=w.burst-1;burstT=w.burstGap;burstHit=false;fireShot(true)}
+  if(w.burst&&mode!=='reaction'){burstLeft=w.burst+L('burst4')-1;burstT=w.burstGap;burstHit=false;fireShot(true)}
   else fireShot(false);
 }
 // Railgun: lädt solange gehalten (Spulen glühen, Kreis zieht sich zusammen), feuert beim Loslassen
@@ -2406,7 +2489,7 @@ function railCancel(){railT=-1;stopTone(railSnd);railSnd=null}
 function updRail(dt){
   if(railT<0)return;
   const w=W();if(!w.charge||!canShoot()||ammo<=0){railCancel();return}
-  railT+=dt;const c=Math.min(1,railT/w.charge);
+  railT+=dt;const c=Math.min(1,railT/(w.charge*(1-0.2*L('capacitor'))));
   wModels.rail.userData.coil.color.setHSL(0.86,1,0.25+0.45*c+(c>=1?0.1*Math.sin(railT*30):0));
   if(!mouseHeld){railMul=0.3+0.7*c;lastShotT=performance.now()/1000;railCancel();fireShot(false);railMul=1;wModels.rail.userData.coil.color.setHex(0x7a2a66)}
 }
@@ -2460,11 +2543,11 @@ function updStun(e,dt){
   if(e.stun<=0){e.stun=0;e.g.rotation.z=0}
 }
 function detonate(type,pos){
-  const g=GRENADES[type];
+  const g=GRENADES[type],gr=g.r*(setOn.breach?1.3:1);
   if(type==='emp'){
     shockwave(pos,0x5ad8ff,g.r*0.8);explode(pos,0x9fe8ff,30,1.2);sfx.emp(panOf(pos));flashScreen('#5ad8ff',0.12);
     let n=0;
-    for(const e of enemies)if(e.alive&&['robot','drone','kamikaze','boss','runner'].includes(e.type)&&centerOf(e).distanceTo(pos)<(e.type==='boss'?g.r+4:g.r)){
+    for(const e of enemies)if(e.alive&&['robot','drone','kamikaze','boss','runner'].includes(e.type)&&centerOf(e).distanceTo(pos)<(e.type==='boss'?gr+4:gr)){
       stunEnemy(e,e.type==='boss'?0.5:g.stun);lightning(pos,centerOf(e));n++;
     }
     if(n)floatText(pos.clone().add(V(0,0.8,0)),'REBOOT ×'+n,'c');
@@ -2475,16 +2558,16 @@ function detonate(type,pos){
     if(!e.alive||e.type==='friendly'||e.type==='gold'||e.type==='heart')continue;
     const c=centerOf(e);
     if(type==='mortar'){                         // Mörser: Fläche am Boden, trifft auch Roboter hinter Kisten
-      if(Math.hypot(c.x-pos.x,c.z-pos.z)<g.r&&Math.abs(c.y-pos.y)<5){
+      if(Math.hypot(c.x-pos.x,c.z-pos.z)<gr&&Math.abs(c.y-pos.y)<5){
         if(e.type==='robot')hitEnemy(e,'body',c,{bonus:true,mul:g.mul});else bonusHit(e,c,g.mul);
       }
-    }else if(c.distanceTo(pos)<g.r)bonusHit(e,c,g.mul);
+    }else if(c.distanceTo(pos)<gr)bonusHit(e,c,g.mul);
   }
 }
 function hudGren(){
   const el=$('gren');if(mode!=='waves'){el.classList.add('hidden');return}
   const g=GRENADES[gType()];el.classList.remove('hidden');
-  el.innerHTML=`<b>${g.ic}</b> ${'●'.repeat(gCharges)}<i>${'●'.repeat(Math.max(0,G_MAX-gCharges))}</i> <em>${keyLabel(binds.grenade[0])}</em>`;
+  el.innerHTML=`<b>${g.ic}</b> ${'●'.repeat(gCharges)}<i>${'●'.repeat(Math.max(0,gMax()-gCharges))}</i> <em>${keyLabel(binds.grenade[0])}</em>`;
 }
 // Fehlschuss: Combo/Krit-Serie brechen (Steady Hands, All In)
 function missed(){
@@ -2497,7 +2580,7 @@ function fireShot(inBurst){
   const w=W(),rt=mode==='reaction';
   if(w.heat){heat=Math.min(1,heat+w.heat*heatMul());heatIdle=0;if(heat>=1){overheated=true;sfx.overheat();showLine('ÜBERHITZT','warn')}}
   else if(!rt){ammo--;if(ammo<LOW_AMMO)sfx.lowAmmo(ammo)}   // letzte 3 Schüsse: heller Unterton
-  const follow=inBurst&&burstLeft<w.burst-1;           // Folgekugel einer Salve: zählt nicht als eigener Schuss
+  const follow=inBurst&&burstLeft<w.burst+L('burst4')-1;           // Folgekugel einer Salve: zählt nicht als eigener Schuss
   if(!follow)stats.shots++;sfx.shot(curW);gunKick=clamp(w.kick/14,0.6,1.8);muzzleMat.opacity=1;shotN++;
   // Spezialmunition: Overcharge (jeder n-te Schuss) und Last Word (letzte Kugel)
   const over=!rt&&L('overcharge')&&shotN%(6-L('overcharge'))===0;
@@ -2519,12 +2602,12 @@ function fireShot(inBurst){
     if(i===0)firstH=h;
     if(i<3||!w.pellets){const mp=muzzle.getWorldPosition(V());tracer(mp,w.charge||!h?ray.ray.at(60,V()):h.point,w.col);if(w.charge)tracer(mp,ray.ray.at(60,V()),0xffffff)}   // Energie-Leuchtspur
     if(!h)continue;
-    const f=(rt?1:falloff(curW,h.distance))*w.dmg*mul;          // Reichweite: Schaden fällt mit der Distanz
+    const f=(rt?1:falloff(curW,h.distance))*w.dmg*mul*(1+0.25*L('scope'));          // Reichweite: Schaden fällt mit der Distanz
     if(e0&&e0.alive&&!(i>0&&(e0.type==='friendly'||e0.type==='gold'))){
-      if(i===0){const h0=stats.hits;hitEnemy(e0,h.object.userData.part,h.point,{mul:f,critX:w.critX});if(inBurst&&burstHit)stats.hits=h0}else bonusHit(e0,h.point,f);   // nur die mittlere Kugel kann kritten; Salve zählt 1 Treffer
+      if(i===0){const h0=stats.hits;hitEnemy(e0,h.object.userData.part,h.point,{mul:f,critX:(w.critX||2)+0.5*L('ioncrit')});if(inBurst&&burstHit)stats.hits=h0}else bonusHit(e0,h.point,f);   // nur die mittlere Kugel kann kritten; Salve zählt 1 Treffer
       anyHit=true;
       // Durchschlag: Gewehr + Piercing Rounds – weitere Gegner auf derselben Linie, bis eine Deckung im Weg ist
-      let n=i===0?(w.pierce||0)+L('pierce'):0;const done=[e0];
+      let n=i===0?(w.pierce||0)+L('pierce')+L('scope'):0;const done=[e0];
       for(const x of n>0?hits.slice(1):[]){
         const e=x.object.userData.e;if(!e)break;
         if(done.includes(e)||!e.alive||e.type==='friendly'||e.type==='gold')continue;
@@ -2670,7 +2753,7 @@ function playerHit(force,dmg=1){
   if(state!=='play')return;
   if(invuln>0&&!force)return;
   if(!force&&shield>0){shield--;invuln=0.5;sfx.clang();floatText(V(camX,BASE_Y,camZ-2.5),'BLOCKED','c');hudAll();return}
-  const livesBefore=lives;lives=Math.max(0,lives-dmg);invuln=0.8;breakCombo();shake=0.35;stats.damage++;waveDamage++;sfx.hurt();sfx.crack();   // dmg 1 oder ½ Herz
+  const livesBefore=lives;lives=Math.max(0,lives-dmg);invuln=setOn.bastion?1.2:0.8;breakCombo();shake=0.35;stats.damage++;waveDamage++;sfx.hurt();sfx.crack();   // dmg 1 oder ½ Herz
   heartBreak();music.duck(0.5);fovPunch(1.2);
   if(!opts.calm){const c=$('crack');c.classList.remove('on');void c.offsetWidth;c.classList.add('on')}
   // Zweite Chance (Werkstatt): einmal pro Run einen tödlichen Treffer überleben
@@ -2784,7 +2867,7 @@ function startWave(n,afterCd){
     startCountdown(()=>startWave(n,true),n===runStartWave&&gameTime<1?1.1:0);return;
   }
   lastOneSaid=false;
-  wave=n;toSpawn=D.count();spawnT=0.8;fodderT=0.5;kamiT=rand(3,6);waveState='active';waveDamage=0;shield=L('barrier');
+  wave=n;toSpawn=D.count();spawnT=0.8;fodderT=0.5;kamiT=rand(3,6);waveState='active';waveDamage=0;shield=L('barrier')+(setOn.bastion?1:0);
   music.setIntensity(n);music.setBreak(false);
   if(!afterCd){banner('WELLE '+waveIn(n),'Level '+n+' · '+(n%WAVES_PER_SECTOR===0?'Sektor-Finale':'Gegner werden schneller'));
     if(!bossFor(n))announcer.say(['wave','n'+waveIn(n),'engage'])}
@@ -2927,7 +3010,7 @@ function placeCross(){
   const tr=`translate(${cx}px,${cy-kickY}px)`;
   const bl=$('bloom');
   if(mode==='reaction'||state!=='play')bl.style.opacity=0;
-  else if(W().charge){const c=railT<0?0:Math.min(1,railT/W().charge),r=9+(1-c)*34;bl.style.width=bl.style.height=(2*r)+'px';bl.style.transform=tr+' translate(-50%,-50%)';bl.style.opacity=railT<0?0.25:0.85;bl.style.borderColor=c>=1?'#ff4fd8':'rgba(255,255,255,.8)'}
+  else if(W().charge){const c=railT<0?0:Math.min(1,railT/(W().charge*(1-0.2*L('capacitor')))),r=9+(1-c)*34;bl.style.width=bl.style.height=(2*r)+'px';bl.style.transform=tr+' translate(-50%,-50%)';bl.style.opacity=railT<0?0.25:0.85;bl.style.borderColor=c>=1?'#ff4fd8':'rgba(255,255,255,.8)'}
   else{bl.style.borderColor='';const w=W(),r=Math.max(9,degPx((w.cone||0)+w.spread+bloom));bl.style.width=bl.style.height=(2*r)+'px';bl.style.transform=tr+' translate(-50%,-50%)';
     bl.style.opacity=w.cone?0.55:Math.min(0.6,0.12+bloom/w.maxBloom*0.6)}
   cross.style.transform=tr+` scale(${1+gunKick*0.35})`;
@@ -3490,7 +3573,7 @@ function press(code){
   const acts=actionsOf(code);if(!acts.length)return false;
   if(state==='play'&&waveState==='pick'&&mode==='waves'){
     for(const a of acts){
-      if(a==='card1'||a==='card2'||a==='card3'){choosePick(+a.slice(4)-1);return true}
+      if(a==='card1'||a==='card2'||a==='card3'){if(pickTargets)chooseTarget(+a.slice(4)-1);else choosePick(+a.slice(4)-1);return true}
       if(a==='reroll'){rerollPick();return true}
     }
   }
@@ -3797,6 +3880,8 @@ if(/[?&]test\b/.test(location.search))window.__ra={
   sfxBank:()=>({loaded:Object.fromEntries(Object.entries(bank).map(([k,v])=>[k,v.length])),played:{...smpCount}}),
   weapon:()=>({cur:curW,owned:owned(),carried:carried(),bloom,kickY,ammo,wAmmo:{...wAmmo},max:maxAmmo}),switchWeapon:d=>switchWeapon(d),
   heat:()=>({heat,overheated}),
+  mods:()=>({wMods:JSON.parse(JSON.stringify(wMods)),setOn:{...setOn},targets:!!pickTargets,vis:Object.fromEntries(W_ORDER.map(w=>[w,wModels[w].userData.mods?wModels[w].userData.mods.children.length:0]))}),
+  setHand:ids=>{hand=ids.map(id=>CARD[id]);renderPick()},chooseTarget:k=>chooseTarget(k),
   setLoadout:(a,b,g)=>{meta.loadout=[a,b];if(g)meta.grenade=g;saveMeta();renderLoadout()},
   gren:()=>({charges:gCharges,type:gType(),owned:ownedG()}),throwG:()=>throwGrenade(),armory:()=>armoryOpen(),closeArmory:()=>closeArmory(),
   stunned:()=>enemies.filter(e=>e.alive&&e.stun>0).length,
