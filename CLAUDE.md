@@ -410,12 +410,13 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     | v0.17 | (erledigt, v0.17.0) **Treffer-Feedback/Krit-Combo** (Feedback Raphael) + **Ansager** (Browser-Sprachausgabe) |
     | v0.18 | (erledigt, v0.18.0) **Boss-System** (Lebensbalken, Phasen, Salven-Angriff) + Boss **Bulwark** (Welle 5) |
     | v0.19 | (erledigt, v0.19.0) **Schild-Roboter + Kamikaze-Drohne** + halbe Herzen |
-    | v0.20 | Boss **Hive** (Welle 10), Angriffsart Beschwörung |
-    | v0.21 | **Waffen 1:** Waffenwechsel (Mausrad/Q), Gewehr + Schrotflinte, Scatter-Shot-Karte umbauen |
-    | v0.22 | **Waffen 2:** MP + Granatwerfer, Spezialangriff (rechte Maustaste) |
+    | v0.20 | **Ansager & Feedback 2.0**: Combo-/Krit-/Multikill-/Reaktions-Meilensteine, Wellenablauf, Warnungen, Prioritäten, Musik-Absenkung, Varianten, Ordner für eigene Aufnahmen |
+    | v0.21 | Boss **Hive** (Welle 10), Angriffsart Beschwörung |
+    | v0.22 | **Waffen 1:** Waffenwechsel (Mausrad/Q), Gewehr + Schrotflinte, Scatter-Shot-Karte umbauen |
+    | v0.23 | **Waffen 2:** MP + Granatwerfer, Spezialangriff (rechte Maustaste) |
     | → | Entscheidungspunkt Steam/Godot |
-    | v0.23–v0.25 | je 1 Boss + 1 Gegner + 1 Angriffsart: Sentinels + Scharfschütze + Laserwalze; Juggernaut + Splitter + Schockwelle; Phantom + Reparatur-Drohne |
-    | v0.26+ | Mörser- und Tarn-Roboter, Mk-II-Bosse (Welle 30–45), Elite-Varianten |
+    | v0.24–v0.26 | je 1 Boss + 1 Gegner + 1 Angriffsart: Sentinels + Scharfschütze + Laserwalze; Juggernaut + Splitter + Schockwelle; Phantom + Reparatur-Drohne |
+    | v0.27+ | Mörser- und Tarn-Roboter, Mk-II-Bosse (Welle 30–45), Elite-Varianten |
     | Ende | **Final Boss Overmind** (Welle 50) |
     | dazwischen | Grind (aufwertbare Karten), Spielernamen + Rangliste; optional Winter-/Jahreszeiten-Theme |
   - **Feedback Raphael (12.12.2026, 20:44), für später einplanen:**
@@ -464,14 +465,14 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     (nur Wechsel). Gegner: W6 Schild-Roboter, W11 Kamikaze-Drohne, W16 Scharfschütze, W21 Splitter,
     W26 Reparatur-Drohne, W31 Mörser-Roboter, W36 Tarn-Roboter, W41+ Elite-Varianten. Sektoren mit eigener
     Optik (Stadt, Industrie, Hafen, Rechenzentrum, Orbitalstation …). Boss-HP-Balken, eigene Musik-Ebene.
-  - **Waffen-Konzept (v0.21/v0.22)** (Wunsch Fabian): **Schrotflinte** (Streuschuss), **Gewehr** (weniger Schuss, mehr Durchschlag/
+  - **Waffen-Konzept (v0.22/v0.23)** (Wunsch Fabian): **Schrotflinte** (Streuschuss), **Gewehr** (weniger Schuss, mehr Durchschlag/
     Schaden), **MP/Maschinengewehr** (hohe Feuerrate, großes Magazin, wenig Schaden), **Granatwerfer** (Flächenschaden,
     wenig Munition). Alle in der Werkstatt mit Chips **freischaltbar**. Waffenwechsel per **Mausrad oder Q**;
     **rechte Maustaste** = Spezialangriff (pro Waffe eigener, z. B. Granate, Zielfernrohr, Dauerfeuer).
     W ist ebenfalls frei. Achtung: Karte „Scatter Shot“ überschneidet sich mit der Schrotflinte → umbauen
     (z. B. „+Schrotkugeln“ nur für die Schrotflinte) oder ersetzen. Designregel bleibt: Waffen belohnen Zielen,
     der Granatwerfer braucht deshalb wenig Munition/lange Ladezeit.
-  - **Entscheidungspunkt nach v0.22 (nach den Waffen): Steam / Plattform** (besprochen 12.12.2026). Erst wechseln, wenn die
+  - **Entscheidungspunkt nach v0.23 (nach den Waffen): Steam / Plattform** (besprochen 12.12.2026). Erst wechseln, wenn die
     Spielmechanik steht. Optionen:
     1. **Schnell auf Steam:** Web-Version mit Tauri oder Electron verpacken, Steam-Funktionen über
        steamworks.js. Wenig Aufwand, gleiches Spiel.
