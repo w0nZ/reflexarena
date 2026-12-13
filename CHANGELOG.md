@@ -3,6 +3,21 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## 0.27.0 – 13.12.2026
+Karten 2.0:
+- **Zwei Kartenarten:** **Waffen-Mods** (Extended Mag, Speed Loader, Armor Piercer, Piercing Rounds, Overcharge, Last Word,
+  Recycler, Ricochet, Chain Lightning, Extra Pellets) und **Spieler-Karten** (alles andere, wirkt global). Kartenfront zeigt die Art
+- **Mods gehören zu einer Waffe:** nach der Wahl eines Mods fragt das Spiel „Auf welche Waffe?“ (Klick oder Taste 1/2).
+  Max. **3 verschiedene Mods pro Waffe**, Mods bleiben für den Run an der Waffe – auch nach einem Tausch in der Waffenkammer
+- **Mods sichtbar:** leuchtende Aufsätze am Waffenmodell (größer mit jeder Stufe) und Symbole in der Waffenleiste;
+  die Pause listet Spieler-Karten, Mods je Waffe und aktive Sets
+- **Neue waffenspezifische Karten** (frei, sobald die Waffe gekauft ist): Ion Focus (Pistole, Krits bis 3,5×),
+  Burst Amplifier (Impulsgewehr, 4er-/5er-Salve), Heat Sink (Sturmgewehr), Overload (Schwerer Blaster, Krit-Kill explodiert),
+  High Voltage (Präzisionsgewehr, mehr Schaden + Durchschlag), Capacitor (Railgun lädt schneller)
+- **Set-Boni** (3 Karten eines Sets): Precision (Schwachstellen heller), **Adrenaline** (Feuerrate +15 %),
+  **Bastion** (+1 Schild pro Welle, länger unverwundbar), **Breach** (Explosionen +30 %, Granaten-Maximum +1);
+  Karten zeigen ihren Set-Fortschritt, neue Ansagen
+
 ## 0.26.0 – 13.12.2026
 Übersicht:
 - **Ion-Pistole schwächer:** Schaden 0,8 statt 1 – ein Körpertreffer reicht nicht mehr für einen Roboter, ein Krit schon

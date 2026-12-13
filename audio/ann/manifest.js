@@ -1,10 +1,19 @@
 // Automatisch erzeugt von tools/ann_manifest.py – nicht von Hand bearbeiten.
 window.ANN_FILES={
+ "adrenaline": [
+  "audio/ann/adrenaline.mp3"
+ ],
+ "bastion": [
+  "audio/ann/bastion.mp3"
+ ],
  "boss_warning": [
   "audio/ann/boss_warning.mp3"
  ],
  "bossdown": [
   "audio/ann/bossdown.mp3"
+ ],
+ "breach": [
+  "audio/ann/breach.mp3"
  ],
  "combo_lost": [
   "audio/ann/combo_lost.mp3"
