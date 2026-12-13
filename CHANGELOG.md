@@ -3,7 +3,7 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
-## Unveröffentlicht (Branch `feature/v0.15`)
+## 0.15.0 – 13.12.2026
 Neuer Startbildschirm & Einstellungen:
 - **Aufgeräumtes Hauptmenü:** Spielmodi, Sektor-Start, Werkstatt / Statistik / Einstellungen; Hinweis für
   neue Spieler auf die Anleitung
