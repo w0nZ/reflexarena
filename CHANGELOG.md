@@ -3,6 +3,19 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## 0.24.0 – 13.12.2026
+Waffen 2 – Energiewaffen:
+- **Energie-Look:** alle Waffen mit leuchtenden Akzenten und Leuchtspur in Waffenfarbe, neue Namen und Energie-Sounds
+  (Zap-Schicht + Wucht): **Ion-Pistole**, **Präzisionsgewehr**, **Streu-Blaster**
+- **Loadout:** vor dem Start 2 der gekauften Waffen wählen (Menü, Zeile „Loadout“), Q/Mausrad wechselt zwischen beiden;
+  neu gekaufte Waffen rücken in einen freien Slot
+- **Impulsgewehr** (200 Chips): 3er-Salve pro Klick, 24 Schuss; eine volle Salve erledigt auch gepanzerte Roboter.
+  Die Salve zählt als ein Schuss (Treffer, wenn eine Kugel trifft)
+- **Plasma-Sturmgewehr** (200 Chips): vollautomatisch (Taste halten), **Hitze statt Magazin** – nach ca. 2 s Dauerfeuer
+  überhitzt es und ist ca. 1,5 s gesperrt; kühlt nach kurzer Feuerpause ab. Ring/Leiste zeigen die Hitze, die Plasmakammer glüht
+- Karten: Extended Mag (Impulsgewehr +9, Sturmgewehr weniger Hitze), Speed Loader (schneller abkühlen), Recycler (Krit kühlt)
+- Reaktionstest immer mit der Ion-Pistole
+
 ## 0.23.1 – 13.12.2026
 Korrekturen (Feedback Fabian):
 - Ansager: nach jeder Welle „Wave survived“ bzw. „Perfect wave“; „Sector cleared“ / „Sector clean“ nur noch nach einem

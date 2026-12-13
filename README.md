@@ -71,9 +71,10 @@ und einen Speicherpunkt: Neue Runs können dann ab diesem Sektor starten (mit St
 Nach jeder Welle fährt die Kamera zum nächsten, zufällig erzeugten Abschnitt mit neuer Deckung und Neonfarbe.
 
 ## Waffen
-Pistole (Start), Gewehr und Schrotflinte (in der Werkstatt kaufbar), Wechsel mit **Q / Mausrad**. Jede Waffe hat
-Feuerrate, Streuung (wächst bei Dauerfeuer, Kreis am Fadenkreuz), Rückstoß und Reichweite – gezielte Einzelschüsse
-schlagen Dauerfeuer.
+Energiewaffen: Ion-Pistole (Start), dazu in der Werkstatt Impulsgewehr (3er-Salve), Plasma-Sturmgewehr (vollautomatisch,
+Hitze statt Magazin), Präzisionsgewehr und Streu-Blaster. Vor dem Start wählst du ein **Loadout aus 2 Waffen**, im Spiel
+wechselt **Q / Mausrad**. Jede Waffe hat Feuerrate, Streuung (wächst bei Dauerfeuer, Kreis am Fadenkreuz), Rückstoß
+und Reichweite – gezielte Schüsse schlagen Dauerfeuer.
 
 ## Upgrades & Werkstatt
 
