@@ -3,7 +3,7 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
-## Unveröffentlicht (Branch `feature/v0.19`)
+## 0.19.0 – 13.12.2026
 Neue Gegner & halbe Herzen:
 - **Halbe Herzen:** Angriffe machen je nach Gegner 1 oder ½ Herz Schaden. ½ Herz: Drohnen, Späher und
   Bulwark-Salvenschüsse (schwer zu treffen bzw. feuern oft). Herzanzeige mit vollen, halben und leeren Herzen
