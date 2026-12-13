@@ -3,6 +3,27 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## Unveröffentlicht (Branch `feature/v0.17`)
+Treffer-Feedback (Feedback Raphael) & Ansager:
+- **Jeder Treffer:** Gegner blitzt weiß auf und zuckt zurück, Funken am Trefferpunkt, **Schadenszahlen**
+  (Krit groß/gold), Impact-Sound
+- **Kill:** kurzes **Einfrieren** der Spielwelt (40 ms, Krit 70 ms, Mehrfach-Kill länger; Fadenkreuz, Eingaben
+  und Reaktionszeit-Messung laufen weiter), **Trümmer** (Kopf, Arme, Rotoren fliegen weg), Schockwellen-Ring,
+  Rauch, Kamera-Punch, Kill-Bestätigungston mit Bass, animierter Hitmarker (Krit mit Ring)
+- **Große Combo-Anzeige** unten mittig: Krit-Serie in Farbstufen (Cyan → Gold → Orange mit Flammen →
+  Pink mit glühendem Bildschirmrand ab 8), pumpt bei jedem Krit, darunter Combo + Multiplikator; bricht eine
+  Serie ab 3 ab, zerspringt sie mit Glasbruch-Sound. Musik bekommt ab Serie 5 eine zusätzliche Ebene
+- **Einblendungen** größer mit Speedlines und kurzer Zeitlupe; Mehrfach-Kills **DOUBLE / TRIPLE / QUADRA /
+  PENTA KILL** (Fenster 0,8 s)
+- **Ausweichen:** Whoosh, Mini-Zeitlupe, Streifeneffekt · **Getroffen:** Riss-Effekt, Herz zerspringt,
+  Musik kurz gedämpft
+- **Ansager** (Browser-Sprachausgabe, englisch, später durch Audiodateien ersetzbar) bei Highlights:
+  Double/Triple/Quadra/Penta Kill, Sharp/Lethal/Flawless, Precision Build, Deflected, Second Chance,
+  Sector Cleared, New Sector, Game Over, New Record
+- **Einstellungen:** Bildschirmwackeln (0–100 %), Schadenszahlen an/aus, Blitze & Flimmern reduzieren,
+  Ansager an/aus + Lautstärke + Test
+- Technik: Partikel-Pool (stabile FPS bei vielen Effekten)
+
 ## 0.16.0 – 13.12.2026
 - **Enzyklopädie** (Menü): Karten mit 3D-Vorschau aus den echten Modellen, Leben, Schwachstelle, ab Welle,
   Punkte, Verhalten, Tipp und Zähler („42× besiegt“). Bereiche Gegner, Bosse, Besondere Ziele.

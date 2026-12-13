@@ -124,6 +124,23 @@ Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm
   Werkstatt-Stufen `SHOP`. Chips: Kill 1, Krit-Kill 2, Welle 3+wave, ×Bounty; Gutschrift bei Game Over oder Beenden (`awardChips`).
 - Gemessen (Bot, 3 Herzen, nimmt immer Karte 1): Welle 2–3, 40–66 Chips pro Run. Alles freischalten/kaufen ≈ 2.500 Chips.
 
+### Treffer-Feedback & Ansager (v0.17)
+- `hitStop` (Welt friert ein; `worldScale()` = 0 statt `timeScale()`), `stopFor(s)`; gilt für Gegner, Spawns, Kugeln,
+  Partikel/Trümmer/Ringe/Rauch – nicht für Fadenkreuz, Eingaben, `gameTime` (Reaktionsmessung).
+- `killFx(e,pos,crit)`: Einfrieren, `debris(e)` (Teile aus `e.debris` per `scene.attach` lösen, fx-Typ `d`),
+  `shockwave` (fx `r`), `smoke` (fx `s`), `fovPunch`, `sfx.killConfirm`, Hitmarker `kill` + `ringMark`.
+- Treffer: `flashEnemy` (Material kurz `M.flash`, `unflash` vor Material-Wechseln!), `e.kick` Rückstoß-Neigung,
+  `dmgNum` (Option `opts.dmgNums`), `sfx.impact`.
+- Partikel-Pool `getPart/freePart`, max. 700 aktiv.
+- Combo-Anzeige `#cbox` (`#cbig` Krit-Serie mit Stufen `t0–t4`, `#csmall` Combo), `updCritHUD`, `shatterCombo`,
+  `#hud.hot` ab Serie 8, `music.setHype(s≥5)`. Alte `#critN`/`#combo` ausgeblendet.
+- Einblendungen `callout` + `speedlines()`; Mehrfach-Kills `MULTI_NAMES` bis PENTA KILL, `MULTI_WINDOW` 0,8 s.
+- Ausweichen: `sfx.whoosh` (`sweep`), `slowMo(0.06)`, `dodgeFx`. Getroffen: `#crack`, `heartBreak`, `music.duck`.
+- Optionen `opts.shake` (Wackeln + FOV-Punch), `opts.calm` (keine Flashes/Speedlines/Glühen), `opts.dmgNums`.
+- `announcer.say(key, prio)`: `PH` (Texte), `FILES` (Audiodateien, Vorrang), Browser-Sprachausgabe mit tiefer
+  englischer Stimme; Wichtigeres unterbricht, sonst min. 0,7 s Abstand. Einstellungen in `reflexArenaAnn`.
+  Echte Aufnahmen später: Dateien ablegen und in `announcer.FILES` eintragen.
+
 ### Enzyklopädie (v0.16)
 - `BESTIARY` (id, cat `enemy|boss|special`, name, model, hp, weak, from, pts, info, tip; `future:true` = geplant, `seen:true`
   = schon beim Sichten frei). Zähler `meta.bestiary[id] = {k, s}` über `killed(id)` / `seen(id)`; gespeichert bei
@@ -367,7 +384,7 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     | v0.14 | (erledigt, v0.14.0, inkl. Herz-Optionen 1–4) **Sektoren** (10 × 5 Wellen) mit eigener Optik, Schwierigkeit auf 50 Wellen gestreckt, HUD „Sektor 2 · Welle 7“, **Sektoren als Speicherpunkte**: Start ab jedem erreichten Sektor wählbar (Balancing offen: weniger Chips / Ausgleichskarten beim späteren Einstieg) |
     | v0.15 | (erledigt, v0.15.0) **Neuer Startbildschirm + Einstellungen**: Reiter Steuerung (frei belegbare Tasten inkl. Maustasten/Mausrad, Konflikterkennung, Standard), Maus, Grafik, Audio (neu: Effekt-Lautstärke), Anleitung; aus Menü und Pause erreichbar |
     | v0.16 | (erledigt, v0.16.0) **Gegner-Enzyklopädie** (Karten mit 3D-Vorschau, Leben, Schwachstellen, Tipps; erst nach Abschuss bzw. Sichtung sichtbar, Rest „?“; Abschuss-Zähler) + **Kiste als Sektor-Belohnung** (zusätzlich Chip-Paket, später Fragmente) |
-    | danach | Treffer-Feedback/Krit-Combo (Feedback Raphael), dann Boss-System |
+    | v0.17 | (umgesetzt, Branch `feature/v0.17`) **Treffer-Feedback/Krit-Combo** (Feedback Raphael) + **Ansager** (Browser-Sprachausgabe) |
     | v0.17 | **Boss-System** (Lebensbalken, Phasen, Salven-Angriff) + Boss **Bulwark** (Welle 5) |
     | v0.18 | **Schild-Roboter + Kamikaze-Drohne** |
     | v0.19 | Boss **Hive** (Welle 10), Angriffsart Beschwörung |
