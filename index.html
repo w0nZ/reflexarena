@@ -30,6 +30,7 @@ h1,.big{font-family:'Russo One',Inter,sans-serif;font-weight:400}
 #wpn{position:absolute;bottom:62px;right:22px;display:flex;gap:8px;align-items:center;font-size:13px;color:#7f8db0}
 #wpn span{padding:3px 8px;border:1px solid rgba(127,141,176,.35);border-radius:6px}#wpn span.on{color:#fff;border-color:var(--cy);box-shadow:0 0 10px rgba(53,224,255,.35)}
 #wpn em{font-style:normal;font-size:11px;opacity:.7}
+#gren{position:absolute;bottom:96px;right:22px;font-size:14px;color:#ffc93a;letter-spacing:2px}#gren i{font-style:normal;opacity:.25}#gren b{font-weight:400}#gren em{font-style:normal;font-size:11px;letter-spacing:0;color:#7f8db0}
 #bloom{position:absolute;left:0;top:0;border:1.5px dashed rgba(255,255,255,.8);border-radius:50%;pointer-events:none;opacity:0;transition:width .05s,height .05s}
 #ammoN{font:400 22px 'Russo One';color:var(--gd);text-shadow:0 0 10px rgba(255,201,58,.6);font-variant-numeric:tabular-nums}
 #ammo.low #ammoN{color:var(--rd);text-shadow:0 0 10px var(--rd)}
@@ -88,12 +89,16 @@ h1,.big{font-family:'Russo One',Inter,sans-serif;font-weight:400}
   <div id="slow"></div>
   <div id="upbar" class="hidden"></div>
   <div id="lives"></div>
+  <div id="gren" class="hidden"></div>
   <div id="wpn" class="hidden"></div>
   <div id="ammo"><span id="ammoN"></span><div id="ammoBars"></div></div>
   <div id="bloom"></div>
   <div id="reload" class="hidden">R = NACHLADEN</div>
   <div id="critN"></div>
   <div id="bossBar" class="hidden"><div id="bossName"></div><div class="bt"><i id="bossFill"></i><s style="left:66%"></s><s style="left:33%"></s></div></div>
+  <div id="armory" class="hidden"><h2>WAFFENKAMMER</h2><p class="sub">Sektor geschafft – stell dein Loadout für den nächsten Sektor zusammen. Alle Waffen werden aufgefüllt.</p>
+    <div class="arRow"><label>Waffe 1<select id="arW1" class="selx"></select></label><label>Waffe 2<select id="arW2" class="selx"></select></label><label>Granate<select id="arG" class="selx"></select></label></div>
+    <button id="arGo">WEITER</button></div>
   <div id="annLine"></div>
   <div id="infoCard"><b></b><span></span></div>
   <div id="cbox" class="t0"><div id="cbig"></div><div id="csmall"></div></div>
@@ -150,6 +155,8 @@ button.alt{background:var(--pk);box-shadow:0 0 26px rgba(255,58,138,.6)}button.a
 #annLine.warn{color:#ff6a7a;text-shadow:0 0 12px var(--rd)}#annLine.good{color:#7dffb0;text-shadow:0 0 12px #3dff8a}#annLine.lost{color:#9fb3d9;text-shadow:none}
 #annLine.show{animation:annLine 1.8s ease forwards}
 @keyframes annLine{0%{opacity:0;translate:0 -8px}10%{opacity:1;translate:0 0}80%{opacity:1}100%{opacity:0}}
+#armory{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(5,8,18,.82);pointer-events:auto;z-index:30;text-align:center}
+#armory h2{font:400 34px 'Russo One';color:var(--cy);letter-spacing:4px;margin:0}#armory .arRow{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}#armory label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#9fb3d9}
 #infoCard{position:absolute;left:20px;bottom:110px;max-width:min(360px,80vw);background:rgba(8,12,26,.9);border:1px solid var(--cy);border-left:4px solid var(--cy);border-radius:10px;padding:10px 14px;opacity:0;translate:-20px 0;transition:opacity .3s,translate .3s;pointer-events:none}
 #infoCard.show{opacity:1;translate:0 0}
 #infoCard b{display:block;font:400 15px 'Russo One';color:var(--cy);margin-bottom:3px}
@@ -379,7 +386,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
       <span class="hint">Werkstatt: ∞ Chips · Im Spiel: K = Welle überspringen · Pause: Karten geben, Gegner spawnen</span>
       <div id="devSounds" class="devsnd"><b>Sound-Test</b></div>
     </div>
-    <div id="loadoutRow" class="sens hidden"><label>Loadout</label><select id="lo1" class="selx"></select><select id="lo2" class="selx"></select><span>Q / Mausrad wechselt</span></div>
+    <div id="loadoutRow" class="sens hidden"><label>Loadout</label><select id="lo1" class="selx"></select><select id="lo2" class="selx"></select><select id="lo3" class="selx" title="Granate"></select><span>Q / Mausrad wechselt</span></div>
     <div id="sectorRow" class="sens hidden"><label for="sectorSel">Start ab</label><select id="sectorSel"></select><span></span></div>
     <div class="modes">
       <div><button id="start">WELLEN</button><p>Arcade-Modus mit Deckung, Gegenfeuer und steigendem Tempo</p></div>
@@ -512,7 +519,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
 <script>
 {
 // Version: bei jeder Änderung am Spiel erhöhen (einzige Quelle, auch für den Update-Check)
-const VERSION='0.24.0',VERSION_DATE='13.12.2026';
+const VERSION='0.25.0',VERSION_DATE='13.12.2026';
 // Testmodus (index.html?dev): unendlich Chips, alles frei, Startwelle wählbar, eigener Spielstand, nichts wird gewertet
 const DEV=/[?&]dev\b/.test(location.search);
 const META_KEY=DEV?'reflexArenaMetaDev':'reflexArenaMeta';
@@ -637,7 +644,7 @@ const muzzleMat=new THREE.MeshBasicMaterial({color:0xffe08a,transparent:true,opa
 const muzzle=new THREE.Mesh(new THREE.SphereGeometry(0.08,8,8),muzzleMat);muzzle.position.z=-0.42;
 // Waffenmodelle (v0.23): je Waffe eine Gruppe, Leuchtstreifen/Mündung/Display werden umgesetzt
 const gB=(grp,w,h,d,x,y,z,m=gm)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);grp.add(o);return o};
-const wModels={pistol:new THREE.Group(),pulse:new THREE.Group(),auto:new THREE.Group(),rifle:new THREE.Group(),shotgun:new THREE.Group()};
+const wModels={pistol:new THREE.Group(),pulse:new THREE.Group(),auto:new THREE.Group(),rifle:new THREE.Group(),shotgun:new THREE.Group(),hand:new THREE.Group(),rail:new THREE.Group()};
 const glow=c=>new THREE.MeshBasicMaterial({color:c});      // Energie-Akzente in Waffenfarbe
 wModels.pistol.add(g1,g2);gB(wModels.pistol,0.095,0.03,0.12,0,0.02,-0.3,glow(0x35e0ff));
 { // Impulsgewehr: kompakt, drei grüne Spulen um den Lauf
@@ -662,7 +669,18 @@ wModels.pistol.add(g1,g2);gB(wModels.pistol,0.095,0.03,0.12,0,0.02,-0.3,glow(0x3
   for(const x of[-0.035,0.035]){const b=new THREE.Mesh(new THREE.CylinderGeometry(0.032,0.032,0.62,10),gm);b.rotation.x=Math.PI/2;b.position.set(x,0.02,-0.48);s.add(b)}
   gB(s,0.1,0.07,0.2,0,-0.07,-0.42,gm);for(const z of[-0.62,-0.74])gB(s,0.13,0.08,0.025,0,0.02,z,glow(0xd36bff));gB(s,0.07,0.18,0.09,0,-0.12,0.12).rotation.x=-0.3;
 }
-const W_CFG={pistol:{mz:-0.42,disp:[0,0.015,0.152],strip:[0,0.07,-0.1]},pulse:{mz:-0.72,disp:[0,0.075,0.17],strip:[0,0.065,-0.1]},auto:{mz:-0.8,disp:[0,0.085,0.19],strip:[0,0.075,0.08]},rifle:{mz:-0.95,disp:[0,0.085,0.19],strip:[0,0.06,-0.3]},shotgun:{mz:-0.82,disp:[0,0.065,0.185],strip:[0,0.065,-0.05]}};
+{ // Schwerer Blaster: Revolver-Form mit Trommel, goldene Akzente
+  const h=wModels.hand;gB(h,0.1,0.13,0.34,0,0,-0.04);gB(h,0.075,0.075,0.32,0,0.02,-0.36);gB(h,0.075,0.19,0.1,0,-0.14,0.1).rotation.x=-0.35;
+  const d=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,0.13,8),gm);d.rotation.x=Math.PI/2;d.position.set(0,0,-0.08);h.add(d);
+  gB(h,0.105,0.025,0.2,0,0.065,-0.02,glow(0xffc93a));gB(h,0.08,0.02,0.1,0,0.06,-0.45,glow(0xffc93a));
+}
+{ // Railgun: lange Doppelschiene mit Spulen (glühen beim Aufladen)
+  const r=wModels.rail;gB(r,0.09,0.12,0.7,0,0,-0.18);gB(r,0.07,0.13,0.26,0,-0.03,0.3);gB(r,0.06,0.16,0.08,0,-0.12,0.06).rotation.x=-0.3;
+  const coil=glow(0x7a2a66);r.userData.coil=coil;
+  for(const x of[-0.04,0.04])gB(r,0.02,0.03,0.8,x,0.07,-0.5,glow(0xff4fd8));
+  for(const z of[-0.3,-0.45,-0.6,-0.75])gB(r,0.12,0.1,0.03,0,0.04,z,coil);
+}
+const W_CFG={hand:{mz:-0.55,disp:[0,0.03,0.12],strip:[0,0.08,-0.2]},rail:{mz:-0.95,disp:[0,0.075,0.17],strip:[0,0.065,0.0]},pistol:{mz:-0.42,disp:[0,0.015,0.152],strip:[0,0.07,-0.1]},pulse:{mz:-0.72,disp:[0,0.075,0.17],strip:[0,0.065,-0.1]},auto:{mz:-0.8,disp:[0,0.085,0.19],strip:[0,0.075,0.08]},rifle:{mz:-0.95,disp:[0,0.085,0.19],strip:[0,0.06,-0.3]},shotgun:{mz:-0.82,disp:[0,0.065,0.185],strip:[0,0.065,-0.05]}};
 for(const k in wModels)wModels[k].visible=k==='pistol';
 gun.add(...Object.values(wModels),g3,muzzle);gun.rotation.order='YXZ';gun.scale.setScalar(0.7);camera.add(gun);
 // Munitions-Display hinten auf der Waffe (Canvas-Textur, wird nur bei Änderung neu gezeichnet)
@@ -775,14 +793,18 @@ const sfx={
   // Spielerwaffe: Sample (Knall) + Sub-Punch + kurzer Klick für den Anschlag
   // Energiewaffen: Synthese-Schicht (Frequenz-Sweep = „Zap“) + Sample für die Wucht + Sub
   shot(w='pistol'){
-    const E={pistol:[2600,420,0.07,0.1],pulse:[3400,1100,0.045,0.08],auto:[1100,160,0.06,0.09],rifle:[2000,180,0.16,0.12],shotgun:[1500,90,0.14,0.12]}[w]||[2600,420,0.07,0.1];
+    const E={hand:[1600,120,0.14,0.13],rail:[5200,240,0.3,0.16],pistol:[2600,420,0.07,0.1],pulse:[3400,1100,0.045,0.08],auto:[1100,160,0.06,0.09],rifle:[2000,180,0.16,0.12],shotgun:[1500,90,0.14,0.12]}[w]||[2600,420,0.07,0.1];
     tone(E[0],E[1],E[2],E[3],'sawtooth');tone(E[0]*1.51,E[1]*1.5,E[2]*0.7,E[3]*0.35,'square');
     if(w==='rifle'){smp('rifle',{vol:0.55,jit:0.04,rev:0.25})&&tone(110,32,0.2,0.35,'sine');sweep(0.25,5000,900,0.12);return}
     if(w==='shotgun'){smp('shotgun',{vol:0.6,jit:0.04,rev:0.22})&&(tone(80,28,0.26,0.42,'sine'),smp('rack',{vol:0.35,jit:0.03,delay:0.34}));sweep(0.2,3500,400,0.16);return}
+    if(w==='hand'){smp('rifle',{vol:0.5,rate:0.85,jit:0.04,rev:0.18})&&tone(95,30,0.2,0.4,'sine');return}
+    if(w==='rail'){smp('rifle',{vol:0.6,rate:0.75,rev:0.35});smp('zap',{vol:0.3,rate:1.6});sweep(0.45,8000,500,0.25);tone(60,24,0.45,0.5,'sine');return}
     if(w==='pulse'){smp('gun',{vol:0.2,rate:1.35,jit:0.05})&&tone(160,60,0.06,0.18,'sine');return}
     if(w==='auto'){smp('gun',{vol:0.22,rate:0.75,jit:0.08})&&tone(120,45,0.07,0.2,'sine');return}
     if(smp('gun',{vol:0.38,jit:0.06,rev:0.08}))tone(150,45,0.11,0.26,'sine');else noise(0.08,2800,0.35);
   },
+  toss(){sweep(0.25,700,2600,0.16)},
+  emp(pan=0){smp('zap',{vol:0.35,rate:0.7,pan});crackle(12,0.18,pan);tone(90,28,0.5,0.4,'sine');sweep(0.5,4000,300,0.2)},
   overheat(){sweep(0.6,6000,800,0.3);tone(500,120,0.4,0.12,'sawtooth')},
   vent(){sweep(0.3,900,3000,0.12);tone(700,1100,0.08,0.08,'triangle')},
   swap(){smp('swap',{vol:0.55,jit:0.04})||tone(600,900,0.05,0.1,'square')},
@@ -831,6 +853,13 @@ const sfx={
   choose(){seq([660,990],0.1,0.14,'square')},
   chest(){tone(90,140,0.5,0.25,'sawtooth');noise(0.6,600,0.3)}
 };
+// Railgun-Aufladen: tiefes, ansteigendes Summen (bewusst anders als der Lade-Ton der Gegner)
+function railHum(T){
+  if(!AC||muted)return null;
+  try{const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();
+    o.type='sawtooth';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(420,t+T);f.type='lowpass';f.frequency.value=1800;
+    g.gain.setValueAtTime(0.02,t);g.gain.linearRampToValueAtTime(0.09,t+T);o.connect(f);f.connect(g);g.connect(sfxBus);o.start(t);o.stop(t+6);return{o,g}}catch(e){return null}
+}
 // Lade-Ton eines Gegners: steigt über die Aufladezeit an, links/rechts nach Position.
 // from (0..1) = bereits geladener Anteil, z. B. beim Fortsetzen nach der Pause; T = verbleibende Zeit
 function chargeTone(T,pan,from=0){
@@ -1723,12 +1752,14 @@ function updBullet(f,dt){
 }
 const bulletsInFlight=()=>fx.some(f=>f.k==='b'&&!f.resolved);
 function clearBullets(){
+  for(let i=fx.length-1;i>=0;i--)if(fx[i].k==='g'){scene.remove(fx[i].m);fx.splice(i,1)}
   for(let i=fx.length-1;i>=0;i--)if(fx[i].k==='b'){scene.remove(fx[i].m,fx[i].trail);fx.splice(i,1)}
 }
 function updFx(dt){
   for(let i=fx.length-1;i>=0;i--){
     const f=fx[i];
     if(f.k==='b'){if(state!=='play')continue;updBullet(f,dt*worldScale())}   // in der Pause eingefroren, Zeitlupe/Einfrieren gilt
+    if(f.k==='g'){if(state!=='play')continue;updGrenade(f,dt*worldScale())}
     // Partikel, Trümmer, Ringe und Rauch frieren beim Kill-Einfrieren mit ein
     const wd=(f.k==='p'||f.k==='d'||f.k==='r'||f.k==='s')&&hitStop>0?0:dt;
     f.life-=wd;
@@ -1899,6 +1930,7 @@ function critHit(isCrit){
 function breakCritStreak(){if(critStreak){critStreak=0;updCritHUD()}}
 // Jeder Kill: Mehrfach-Kill, wenn der vorige Kill höchstens MULTI_WINDOW Sekunden her ist
 function onKill(){
+  if(mode==='waves'&&++gKillN>=10){gKillN=0;if(gCharges<G_MAX){gCharges++;hudGren();floatText(V(camX,BASE_Y-0.3,camZ-3),'+1 '+GRENADES[gType()].ic,'c')}}
   (stats.wk||(stats.wk={}))[curW]=(stats.wk[curW]||0)+1;
   multiN=gameTime-lastKillT<=MULTI_WINDOW?multiN+1:1;lastKillT=gameTime;(stats.killTimes||(stats.killTimes=[])).push(gameTime);
   if(multiN>=2){
@@ -1977,14 +2009,29 @@ const WEAPONS={
     d:'3er-Salve pro Klick. Präzise, solange du das Ziel während der Salve ruhig hältst.'},
   auto:{name:'Plasma-Sturmgewehr',ic:'🔥',col:0xff7a3a,mag:1,auto:true,heat:0.045,cool:0.55,coolDelay:0.25,rof:0.09,reload:1,dmg:0.45,spread:0.15,bloom:0.22,maxBloom:3,recover:1.2,kick:3.2,near:22,far:40,minF:0.5,cost:200,
     d:'Vollautomatisch (Taste halten). Kein Magazin, sondern Hitze – überhitzt sie, musst du warten.'},
+  hand:{name:'Schwerer Blaster',ic:'💠',col:0xffc93a,mag:6,reload:1.2,rof:0.55,dmg:1.5,critX:3,spread:0.05,bloom:1.4,maxBloom:3.5,recover:2,kick:30,near:25,far:45,minF:0.6,cost:250,
+    d:'Langsam, aber Krits machen dreifachen Schaden. Belohnt präzise Treffer auf Schwachstellen.'},
+  rail:{name:'Railgun',ic:'🔆',col:0xff4fd8,mag:4,reload:1.5,rof:0.3,charge:0.8,dmg:5,pierce:99,pierceCover:true,spread:0,bloom:0,maxBloom:1,recover:5,kick:42,near:99,far:120,minF:1,cost:300,
+    d:'Halten zum Aufladen, Loslassen feuert. Voll geladen: enormer Schaden, durchschlägt alles – auch Deckung.'},
   rifle:{name:'Präzisionsgewehr',ic:'🎯',col:0x9fd8ff,mag:5,reload:1.1,rof:0.45,dmg:2,pierce:1,spread:0.03,bloom:1.6,maxBloom:4,recover:2.5,kick:26,near:60,far:80,minF:0.9,cost:150,
     d:'Doppelter Schaden, durchschlägt das erste Ziel, auf jede Distanz genau. Langsam, starker Rückstoß.'},
   shotgun:{name:'Streu-Blaster',ic:'✴️',col:0xd36bff,mag:5,reload:1.3,rof:0.6,dmg:0.9,pellets:6,cone:2.5,spread:0.3,bloom:0.8,maxBloom:2.5,recover:1.2,kick:34,near:12,far:28,minF:0.2,cost:250,
     d:'6 Schrotkugeln im Kegel. Verheerend auf kurze Distanz, auf weite Distanz kaum Schaden.'}
 };
-const W_ORDER=['pistol','pulse','auto','rifle','shotgun'];
+const W_ORDER=['pistol','pulse','auto','hand','rifle','shotgun','rail'];
 let curW='pistol',wAmmo={},bloom=0,kickY=0,lastShotT=-9,switchT=0;
 let burstLeft=0,burstT=0,burstHit=false,heat=0,overheated=false,heatIdle=9,mouseHeld=false;
+let railT=-1,railSnd=null,railMul=1;                       // Railgun: railT ≥ 0 = lädt
+// ---- Granaten (v0.25): rechte Maustaste, 2 Ladungen pro Welle (max. 3), +1 alle 10 Kills
+const GRENADES={
+  frag:{name:'Explosionsgranate',ic:'💣',col:0xffa040,cost:0,t:0.55,arc:1.4,r:2.4,mul:2.5,d:'Sofortiger Flächenschaden um den Einschlag.'},
+  emp:{name:'EMP-Granate',ic:'🌀',col:0x5ad8ff,cost:150,t:0.5,arc:1.2,r:4.5,stun:1.5,d:'Roboter im Umkreis starten 1,5 s neu: Aufladen bricht ab, Schilde fallen. Bosse 0,5 s. Kein Schaden.'},
+  mortar:{name:'Mörser',ic:'🎇',col:0xff5a5a,cost:200,t:1.1,arc:7,r:3.2,mul:3,d:'Hoher Bogen, schlägt nach ca. 1 s ein – trifft auch Gegner hinter Deckung.'}
+};
+const G_ORDER=['frag','emp','mortar'],G_MAX=3,G_PER_WAVE=2;
+let gCharges=0,gKillN=0;
+const ownedG=()=>G_ORDER.filter(g=>DEV||g==='frag'||meta.grenades.includes(g));
+const gType=()=>ownedG().includes(meta.grenade)?meta.grenade:'frag';
 // Loadout: 2 Waffen pro Run (Menü), fehlt Slot 2, rückt die nächste gekaufte Waffe nach. Reaktionstest: nur Ion-Pistole
 function carried(){
   if(mode==='reaction')return['pistol'];
@@ -1992,6 +2039,7 @@ function carried(){
   for(const w of o){if(l.length>=2)break;if(!l.includes(w))l.push(w)}
   return l;
 }
+const armoryOpen=()=>waveState==='armory';
 const heatMul=()=>1/(1+0.3*L('mag'));                     // Extended Mag: weniger Hitze pro Schuss
 const coolMul=()=>[1,1.4,1.6,1.8][L('speed')];            // Speed Loader: schneller abkühlen
 const W=()=>WEAPONS[curW];
@@ -2008,9 +2056,9 @@ function showWeapon(){
 }
 // Waffe wechseln (Q / Mausrad): Magazinstand bleibt je Waffe erhalten, laufendes Nachladen bricht ab
 function switchWeapon(dir=1){
-  if(state!=='play'||mode==='reaction'||waveState==='pick'||switchT>0.12)return;
+  if(state!=='play'||mode==='reaction'||waveState==='pick'||armoryOpen()||switchT>0.12)return;
   const list=carried();if(list.length<2)return;
-  wAmmo[curW]=ammo;reloading=0;burstLeft=0;
+  wAmmo[curW]=ammo;reloading=0;burstLeft=0;railCancel();
   curW=list[(list.indexOf(curW)+dir+list.length)%list.length];
   recalcRun();ammo=Math.min(wAmmo[curW]??maxAmmo,maxAmmo);switchT=0.3;bloom=0;kickY=0;
   sfx.swap();showWeapon();hudAll();
@@ -2019,13 +2067,14 @@ function switchWeapon(dir=1){
 const CRIT_SET=['recycler','ricochet','vampire','chain','timewarp'];
 
 // ---- Meta (dauerhaft): Chips, Werkstatt-Stufen, freigeschaltete Karten
-let meta={chips:0,earned:0,up:{heart:0,mag:0,reroll:0,luck:0,start:0,second:0},unlocked:START_UNLOCKED.slice(),sectorMax:1,bestiary:{},weapons:['pistol'],loadout:['pistol']};
+let meta={chips:0,earned:0,up:{heart:0,mag:0,reroll:0,luck:0,start:0,second:0},unlocked:START_UNLOCKED.slice(),sectorMax:1,bestiary:{},weapons:['pistol'],loadout:['pistol'],grenades:['frag'],grenade:'frag'};
 try{
   const m=JSON.parse(localStorage.getItem(META_KEY)||'null');
   if(m){meta.chips=m.chips|0;meta.earned=m.earned|0;Object.assign(meta.up,m.up||{});meta.sectorMax=Math.max(1,m.sectorMax|0);
     if(m.bestiary&&typeof m.bestiary==='object')meta.bestiary=m.bestiary;
     if(Array.isArray(m.weapons))meta.weapons=[...new Set(['pistol',...m.weapons.filter(w=>WEAPONS[w])])];
     if(Array.isArray(m.loadout))meta.loadout=m.loadout.filter(w=>WEAPONS[w]).slice(0,2);
+    if(Array.isArray(m.grenades))meta.grenades=[...new Set(['frag',...m.grenades.filter(g=>GRENADES[g])])];if(GRENADES[m.grenade])meta.grenade=m.grenade;
     if(Array.isArray(m.unlocked))meta.unlocked=[...new Set([...START_UNLOCKED,...m.unlocked.filter(id=>CARD[id])])]}
 }catch(e){}
 if(DEV){meta.unlocked=CARDS.map(c=>c.id);meta.sectorMax=SECTORS.length}   // Testmodus: alles frei
@@ -2047,7 +2096,7 @@ function resetRun(){
   ups={};upOrder=[];rerolls=1+meta.up.reroll;shield=0;vampN=0;shotN=0;slowT=0;slowF=1;lastSteadyT=-99;
   chipsRun=0;runAwarded=mode!=='waves';setActive=false;M.weak.color.setHex(0xff2a3a);
   $('slow').style.opacity=0;
-  curW=carried()[0];bloom=kickY=0;switchT=0;burstLeft=0;heat=0;overheated=false;recalcRun();lives=maxLives;ammo=maxAmmo;
+  curW=carried()[0];bloom=kickY=0;switchT=0;burstLeft=0;heat=0;overheated=false;railCancel();gCharges=G_PER_WAVE;gKillN=0;hudGren();recalcRun();lives=maxLives;ammo=maxAmmo;
   wAmmo={};for(const w of W_ORDER)wAmmo[w]=magFor(w);showWeapon();secondChance=mode==='waves'&&meta.up.second?1:0;
   let start=null;
   if(mode==='waves'&&meta.up.start){
@@ -2220,6 +2269,7 @@ function closePick(){
   if(state!=='play'&&state!=='pause')return;
   // Startpaket beim späteren Sektor-Einstieg: mehrere Karten nacheinander, dann geht die Welle los
   if(pickKind==='start'){if(--startPicks>0)setTimeout(()=>openPick('start'),300);else startWave(startWaveN);return}
+  if(wave%WAVES_PER_SECTOR===0&&(owned().length>2||ownedG().length>1)){openArmory();return}   // Sektor geschafft → Waffenkammer
   startTravel();
 }
 function closePickNow(){clearPickTimers();hand=[];pickDone=true;pickReady=false;const el=$('pick');el.classList.remove('on');el.classList.add('hidden');el.innerHTML=''}
@@ -2261,6 +2311,14 @@ function renderShop(){
     else{btn.textContent=w.cost+' ◆';btn.disabled=!canPay(w.cost);btn.onclick=()=>{if(!canPay(w.cost))return;pay(w.cost);meta.weapons.push(id);if(meta.loadout.length<2)meta.loadout.push(id);saveMeta();sfx.legend();renderShop()}}
     d.append(h,p,st,btn);g.append(d);
   }
+  for(const id of G_ORDER.slice(1)){                      // Granaten kaufen (Explosionsgranate hat jeder)
+    const gr=GRENADES[id],has=ownedG().includes(id),d=document.createElement('div');d.className='shopItem weapon';
+    const h=document.createElement('b');h.textContent=gr.ic+' '+gr.name;const p2=document.createElement('span');p2.textContent=gr.d;
+    const btn=document.createElement('button');btn.className='buy';
+    if(has){btn.textContent='Gekauft';btn.disabled=true}
+    else{btn.textContent=gr.cost+' ◆';btn.disabled=!canPay(gr.cost);btn.onclick=()=>{if(!canPay(gr.cost))return;pay(gr.cost);meta.grenades.push(id);meta.grenade=id;saveMeta();sfx.legend();renderShop()}}
+    d.append(h,p2,btn);g.append(d);
+  }
   for(const s of SHOP){
     const lv=meta.up[s.id]||0,max=s.costs.length,cost=s.costs[lv];
     const d=document.createElement('div');d.className='shopItem';
@@ -2301,16 +2359,26 @@ function castAt(x,y){
   const list=cover.slice();for(const e of enemies)if(e.alive)list.push(...e.hitMeshes);
   return ray.intersectObjects(list,false);
 }
-const canShoot=()=>!(state!=='play'||duckT>0.3||waveState==='travel'||waveState==='pick'||reloading>0||switchT>0);
+const canShoot=()=>!(state!=='play'||duckT>0.3||waveState==='travel'||waveState==='pick'||armoryOpen()||reloading>0||switchT>0);
 // Abzug: Feuerrate prüfen, dann Einzelschuss bzw. Beginn einer Salve (Impulsgewehr); Sturmgewehr feuert, solange gehalten
 function shoot(){
   if(!canShoot())return;                       // u. a. während Nachladen/Waffenwechsel kein Schuss
   const now=performance.now()/1000,w=W();
   if(now-lastShotT<w.rof||burstLeft>0)return;  // Feuerrate
   if(w.heat?overheated:ammo<=0){if(!w.auto||!mouseHeld||now-lastShotT>0.5){sfx.empty();lastShotT=now}return}
+  if(w.charge){if(railT<0){railT=0;railSnd=railHum(w.charge)}return}   // Railgun: Abzug startet das Aufladen, Loslassen feuert
   lastShotT=now;
   if(w.burst&&mode!=='reaction'){burstLeft=w.burst-1;burstT=w.burstGap;burstHit=false;fireShot(true)}
   else fireShot(false);
+}
+// Railgun: lädt solange gehalten (Spulen glühen, Kreis zieht sich zusammen), feuert beim Loslassen
+function railCancel(){railT=-1;stopTone(railSnd);railSnd=null}
+function updRail(dt){
+  if(railT<0)return;
+  const w=W();if(!w.charge||!canShoot()||ammo<=0){railCancel();return}
+  railT+=dt;const c=Math.min(1,railT/w.charge);
+  wModels.rail.userData.coil.color.setHSL(0.86,1,0.25+0.45*c+(c>=1?0.1*Math.sin(railT*30):0));
+  if(!mouseHeld){railMul=0.3+0.7*c;lastShotT=performance.now()/1000;railCancel();fireShot(false);railMul=1;wModels.rail.userData.coil.color.setHex(0x7a2a66)}
 }
 // Folgeschüsse der Salve (aus dem Loop)
 function updBurst(dt){
@@ -2326,6 +2394,65 @@ function updHeat(dt){
   else if(heatIdle>wa.coolDelay&&heat>0)heat=Math.max(0,heat-wa.cool*coolMul()*dt);
   if(mouseHeld&&W().auto&&state==='play'&&waveState!=='pick')shoot();
   if(curW==='auto'&&mode!=='reaction')updHeatUI();
+}
+// Granate werfen: fliegt im Bogen zum Punkt unter dem Fadenkreuz
+function throwGrenade(){
+  if(state!=='play'||mode!=='waves'||waveState==='pick'||waveState==='travel'||armoryOpen())return;
+  if(gCharges<=0){sfx.empty();showLine('KEINE GRANATEN','info');return}
+  gCharges--;const type=gType(),g=GRENADES[type];
+  // Mörser fliegt über Deckung: Ziel = erster Gegner auf der Ziellinie (auch hinter Kisten); sonst erstes Hindernis
+  const hs=castAt(cx,cy-kickY),he=type==='mortar'&&hs.find(x=>x.object.userData.e),h=he||hs[0],to=h?h.point.clone():ray.ray.at(25,V());updRay();
+  const from=muzzle.getWorldPosition(V()).add(V(0,-0.1,0));
+  const m=new THREE.Mesh(G.orb,new THREE.MeshBasicMaterial({color:g.col}));m.scale.setScalar(1.3);m.position.copy(from);scene.add(m);
+  fx.push({k:'g',m,from,to,t:0,T:g.t,arc:g.arc,type,life:99,max:99});
+  sfx.toss();if(type==='mortar')tone(2400,650,g.t,0.05,'sine');hudGren();
+}
+function updGrenade(f,dt){
+  f.t+=dt;const k=Math.min(1,f.t/f.T);
+  f.m.position.copy(f.from).lerp(f.to,k);f.m.position.y+=f.arc*4*k*(1-k);
+  if(k>=1){f.life=0;detonate(f.type,f.to)}
+}
+// EMP: Roboter starten neu (Aufladen bricht ab, Schild fällt), Bosse kurz eingefroren
+function stunEnemy(e,s){
+  e.stun=Math.max(e.stun||0,s);stopTone(e.snd);e.snd=null;endAim(e);e.charge=0;
+  if(e.type==='robot'&&e.state==='charge'){e.state='aim';e.t=0;e.wait=0.4;e.orb.scale.setScalar(0.01);e.eyeMat.color.setHex(e.eyeBase)}
+  if(e.type==='drone'&&e.state==='charge'){e.state='patrol';e.cool=1;e.light.scale.setScalar(1)}
+  if(e.type==='boss'){e.charging=false;e.salvo=0}
+}
+function updStun(e,dt){
+  e.stun-=dt;
+  if(e.shieldM){e.shieldUp=Math.max(0,e.shieldUp-dt*5);e.shieldM.position.y=1.5-(1-e.shieldUp)*1.5;e.shieldM.rotation.x=(1-e.shieldUp)*0.5}
+  if(e.type==='kamikaze'||e.type==='drone')e.g.position.y-=dt*0.6;
+  e.g.rotation.z=Math.sin(gameTime*60)*0.05;
+  if(Math.random()<dt*14)explode(centerOf(e),0x9fe8ff,2,0.3);
+  if(e.stun<=0){e.stun=0;e.g.rotation.z=0}
+}
+function detonate(type,pos){
+  const g=GRENADES[type];
+  if(type==='emp'){
+    shockwave(pos,0x5ad8ff,g.r*0.8);explode(pos,0x9fe8ff,30,1.2);sfx.emp(panOf(pos));flashScreen('#5ad8ff',0.12);
+    let n=0;
+    for(const e of enemies)if(e.alive&&['robot','drone','kamikaze','boss','runner'].includes(e.type)&&centerOf(e).distanceTo(pos)<(e.type==='boss'?g.r+4:g.r)){
+      stunEnemy(e,e.type==='boss'?0.5:g.stun);lightning(pos,centerOf(e));n++;
+    }
+    if(n)floatText(pos.clone().add(V(0,0.8,0)),'REBOOT ×'+n,'c');
+    return;
+  }
+  shockwave(pos,g.col,g.r*0.7);explode(pos,g.col,40,1.5);smoke(pos);sfx.bigBoom(panOf(pos));shake=Math.max(shake,0.3);
+  for(const e of enemies.slice()){
+    if(!e.alive||e.type==='friendly'||e.type==='gold'||e.type==='heart')continue;
+    const c=centerOf(e);
+    if(type==='mortar'){                         // Mörser: Fläche am Boden, trifft auch Roboter hinter Kisten
+      if(Math.hypot(c.x-pos.x,c.z-pos.z)<g.r&&Math.abs(c.y-pos.y)<5){
+        if(e.type==='robot')hitEnemy(e,'body',c,{bonus:true,mul:g.mul});else bonusHit(e,c,g.mul);
+      }
+    }else if(c.distanceTo(pos)<g.r)bonusHit(e,c,g.mul);
+  }
+}
+function hudGren(){
+  const el=$('gren');if(mode!=='waves'){el.classList.add('hidden');return}
+  const g=GRENADES[gType()];el.classList.remove('hidden');
+  el.innerHTML=`<b>${g.ic}</b> ${'●'.repeat(gCharges)}<i>${'●'.repeat(Math.max(0,G_MAX-gCharges))}</i> <em>${keyLabel(binds.grenade[0])}</em>`;
 }
 // Fehlschuss: Combo/Krit-Serie brechen (Steady Hands, All In)
 function missed(){
@@ -2343,11 +2470,12 @@ function fireShot(inBurst){
   // Spezialmunition: Overcharge (jeder n-te Schuss) und Last Word (letzte Kugel)
   const over=!rt&&L('overcharge')&&shotN%(6-L('overcharge'))===0;
   const last=!rt&&!w.heat&&L('lastword')&&ammo===0;
-  const mul=(over?2:1)*(last?3:1);
+  const mul=(over?2:1)*(last?3:1)*(w.charge?railMul:1);
   if(over||last){muzzle.scale.setScalar(2.2);flashScreen(last?'#ff3344':'#ffc93a',0.18)}
+  if(w.charge&&railMul>=1){flashScreen('#ff4fd8',0.12);fovPunch(1.5);shake=Math.max(shake,0.15)}
   // Streuung: Grundstreuung + Bloom (aktueller Wert gilt für diesen Schuss), Treffpunkt um den Rückstoß versetzt.
   // Reaktionstest: keine Streuung, kein Rückstoß (Messwerte bleiben vergleichbar)
-  const sp=rt?0:w.spread+bloom,ang=Math.random()*Math.PI*2,rr=degPx(sp)*Math.sqrt(Math.random());
+  const sp=rt?0:w.spread+bloom+(w.charge?(1-railMul)*2:0),ang=Math.random()*Math.PI*2,rr=degPx(sp)*Math.sqrt(Math.random());
   const ax=cx+Math.cos(ang)*rr,ay=cy-kickY+Math.sin(ang)*rr;
   if(!rt){bloom=Math.min(w.maxBloom,bloom+w.bloom);kickY=Math.min(innerHeight*0.18,kickY+w.kick*innerHeight/720*(0.5+bloom/w.maxBloom))}
   const pellets=w.pellets?w.pellets+2*L('scatter'):1;
@@ -2355,13 +2483,13 @@ function fireShot(inBurst){
   for(let i=0;i<pellets;i++){
     let px=ax,py=ay;
     if(i>0){const a=i/(pellets-1)*Math.PI*2+Math.random()*0.6,r=degPx(w.cone)*(0.45+0.55*Math.random());px+=Math.cos(a)*r;py+=Math.sin(a)*r}
-    const hits=castAt(px,py),h=hits[0],e0=h&&h.object.userData.e;
+    const hits0=castAt(px,py),hits=w.pierceCover?hits0.filter(x=>{const u=x.object.userData;return u.e&&u.part!=='shield'&&u.part!=='hull'}):hits0,h=hits[0],e0=h&&h.object.userData.e;   // Railgun ignoriert Deckung
     if(i===0)firstH=h;
-    if(i<3||!w.pellets){const mp=muzzle.getWorldPosition(V());tracer(mp,h?h.point:ray.ray.at(60,V()),w.col)}   // Energie-Leuchtspur
+    if(i<3||!w.pellets){const mp=muzzle.getWorldPosition(V());tracer(mp,w.charge||!h?ray.ray.at(60,V()):h.point,w.col);if(w.charge)tracer(mp,ray.ray.at(60,V()),0xffffff)}   // Energie-Leuchtspur
     if(!h)continue;
     const f=(rt?1:falloff(curW,h.distance))*w.dmg*mul;          // Reichweite: Schaden fällt mit der Distanz
     if(e0&&e0.alive&&!(i>0&&(e0.type==='friendly'||e0.type==='gold'))){
-      if(i===0){const h0=stats.hits;hitEnemy(e0,h.object.userData.part,h.point,{mul:f});if(inBurst&&burstHit)stats.hits=h0}else bonusHit(e0,h.point,f);   // nur die mittlere Kugel kann kritten; Salve zählt 1 Treffer
+      if(i===0){const h0=stats.hits;hitEnemy(e0,h.object.userData.part,h.point,{mul:f,critX:w.critX});if(inBurst&&burstHit)stats.hits=h0}else bonusHit(e0,h.point,f);   // nur die mittlere Kugel kann kritten; Salve zählt 1 Treffer
       anyHit=true;
       // Durchschlag: Gewehr + Piercing Rounds – weitere Gegner auf derselben Linie, bis eine Deckung im Weg ist
       let n=i===0?(w.pierce||0)+L('pierce'):0;const done=[e0];
@@ -2386,7 +2514,7 @@ function addScore(base,pos,label,cls,crit){
   const p=Math.round(base*m);score+=p;floatText(pos,(label?label+' ':'')+'+'+p,cls);
 }
 // Schaden: Krit 2, Körper 1 + Armor Piercer; Glass Cannon ×2; Spezialmunition über o.mul
-const dmgFor=(crit,o)=>((crit?2:1+L('piercer'))*(L('glass')?2:1)*(o.mul||1));
+const dmgFor=(crit,o)=>((crit?(o.critX||2):1+L('piercer'))*(L('glass')?2:1)*(o.mul||1));   // o.critX: Schwerer Blaster ×3
 // o.bonus: Folgetreffer (Ricochet, Blitz, Explosion, Durchschlag …) – zählt nicht für Trefferquote und Krit-Serie
 function hitEnemy(e,part,point,o={}){
   if(e.type==='friendly'){
@@ -2617,6 +2745,7 @@ function updCountdown(dt){
 }
 let runStartWave=1,lastOneSaid=false,runSeen=new Set();
 function startWave(n,afterCd){
+  if(afterCd||!(mode==='waves'&&(n===runStartWave||n%WAVES_PER_SECTOR===1))){gCharges=Math.max(gCharges,G_PER_WAVE);hudGren()}
   // Run- oder Sektor-Start: erst Countdown (Sektor-Banner dazu), dann geht die Welle los
   if(!afterCd&&mode==='waves'&&(n===runStartWave||n%WAVES_PER_SECTOR===1)){
     wave=n;hudAll();const s=sectorOf(n);banner('SEKTOR '+(s+1),SECTORS[s].name);music.setIntensity(n);music.setBreak(false);
@@ -2645,6 +2774,22 @@ function waveCleared(){
   sfx.gold();addChips(3+wave);hudAll();
 }
 
+// Waffenkammer: nach jedem Sektor Loadout (2 Waffen + Granate) neu wählen; alle Waffen werden aufgefüllt
+function openArmory(){
+  waveState='armory';mouseHeld=false;railCancel();try{document.exitPointerLock()}catch(e){}
+  const o=owned(),cur=carried(),el=$('armory');
+  const opt=(list,data,v)=>list.map(x=>`<option value="${x}"${x===v?' selected':''}>${data[x].ic} ${data[x].name}</option>`).join('');
+  $('arW1').innerHTML=opt(o,WEAPONS,cur[0]);$('arW2').innerHTML=opt(o,WEAPONS,cur[1]);$('arG').innerHTML=opt(ownedG(),GRENADES,gType());
+  el.classList.remove('hidden');sfx.chest();
+}
+function closeArmory(){
+  if(!armoryOpen())return;
+  let a=$('arW1').value,b=$('arW2').value;if(a===b)b=owned().find(w=>w!==a);
+  meta.loadout=[a,b];meta.grenade=$('arG').value;saveMeta();
+  for(const w of W_ORDER)wAmmo[w]=magFor(w);heat=0;overheated=false;
+  curW=carried()[0];recalcRun();ammo=maxAmmo;showWeapon();hudGren();hudAll();
+  $('armory').classList.add('hidden');sfx.choose();lock();startTravel();
+}
 // Kamerafahrt zur nächsten Station: Reste der Welle verschwinden, neue Station wird vorab gebaut,
 // alte nach der Ankunft entfernt (inkl. Geometrien/Materialien)
 const TRAVEL_T=2.6;
@@ -2730,6 +2875,7 @@ function update(rdt){
   let danger=0;
   for(const e of enemies){
     if(!e.alive)continue;
+    if(e.stun>0){updStun(e,dt);continue}
     if(e.type==='robot')updRobot(e,dt);
     else if(e.type==='drone')updDrone(e,dt);
     else if(e.type==='runner')updRunner(e,dt);
@@ -2752,7 +2898,8 @@ function placeCross(){
   const tr=`translate(${cx}px,${cy-kickY}px)`;
   const bl=$('bloom');
   if(mode==='reaction'||state!=='play')bl.style.opacity=0;
-  else{const w=W(),r=Math.max(9,degPx((w.cone||0)+w.spread+bloom));bl.style.width=bl.style.height=(2*r)+'px';bl.style.transform=tr+' translate(-50%,-50%)';
+  else if(W().charge){const c=railT<0?0:Math.min(1,railT/W().charge),r=9+(1-c)*34;bl.style.width=bl.style.height=(2*r)+'px';bl.style.transform=tr+' translate(-50%,-50%)';bl.style.opacity=railT<0?0.25:0.85;bl.style.borderColor=c>=1?'#ff4fd8':'rgba(255,255,255,.8)'}
+  else{bl.style.borderColor='';const w=W(),r=Math.max(9,degPx((w.cone||0)+w.spread+bloom));bl.style.width=bl.style.height=(2*r)+'px';bl.style.transform=tr+' translate(-50%,-50%)';
     bl.style.opacity=w.cone?0.55:Math.min(0.6,0.12+bloom/w.maxBloom*0.6)}
   cross.style.transform=tr+` scale(${1+gunKick*0.35})`;
   hm.style.transform=tr;hmRingEl.style.transform=tr;rtEl.style.transform=`translate(${cx+28}px,${cy-38}px)`;
@@ -2787,7 +2934,7 @@ function updCamera(dt){
   updRay();
   // Waffe
   gunKick=Math.max(0,gunKick-dt*8);
-  updBurst(dt);updHeat(dt);
+  updBurst(dt);updHeat(dt);updRail(dt);
   bloom=Math.max(0,bloom-W().recover*dt);kickY*=Math.exp(-dt*4);if(kickY<0.3)kickY=0;switchT=Math.max(0,switchT-dt);
   const rl=reloading>0?Math.sin(Math.PI*(1-reloading/reloadDur)):0;   // Nachlade-Animation: Waffe kippt weg
   gun.position.set(0.3-stepDir*0.06*stepS,-0.3-duckT*0.4-rl*0.14-stepS*0.03-switchT/0.3*0.25,-0.75+gunKick*0.06);   // Wechsel: Waffe kommt von unten
@@ -3171,6 +3318,7 @@ const ACTIONS=[
   {id:'reload',label:'Nachladen',g:'play',def:['KeyR',null]},
   {id:'weapon',label:'Nächste Waffe',g:'play',def:['KeyQ','WheelDown']},
   {id:'weaponPrev',label:'Vorige Waffe',g:'play',def:['WheelUp',null]},
+  {id:'grenade',label:'Granate werfen',g:'play',def:['Mouse2','KeyG']},
   {id:'card1',label:'Karte 1 wählen',g:'pick',def:['Digit1','Numpad1']},
   {id:'card2',label:'Karte 2 wählen',g:'pick',def:['Digit2','Numpad2']},
   {id:'card3',label:'Karte 3 wählen',g:'pick',def:['Digit3','Numpad3']},
@@ -3316,6 +3464,7 @@ function press(code){
     else if(a==='reload')startReload();
     else if(a==='weapon')switchWeapon(1);
     else if(a==='weaponPrev')switchWeapon(-1);
+    else if(a==='grenade')throwGrenade();
     else if(a==='mute')setMuted(!muted);
     else if(a==='music'){music.setOn(!music.on);syncMusicUI()}
     else if(a==='fps'){opts.fps=!opts.fps;saveOpts();applyOpts()}
@@ -3339,6 +3488,7 @@ addEventListener('keydown',e=>{
     else if(!$('statsS').classList.contains('hidden'))closeStats();
     else if(!$('shop').classList.contains('hidden'))closeShop();
     else if(!$('bestiary').classList.contains('hidden'))closeBestiary();
+    else if(state==='play'&&armoryOpen())closeArmory();
     else if(state==='play')pause();
     return;
   }
@@ -3352,6 +3502,7 @@ addEventListener('mousedown',e=>{
     e.preventDefault();assignKey(capture.id,capture.slot,'Mouse'+e.button);return;
   }
   if(state!=='play')return;
+  if(armoryOpen())return;                         // Waffenkammer: normaler Mauszeiger, Klicks gehen an die Auswahl
   if(e.button===0){if(waveState==='pick'&&mode==='waves')pickClick();else{mouseHeld=true;shoot()}return}
   press('Mouse'+e.button);
 });
@@ -3361,9 +3512,9 @@ addEventListener('wheel',e=>{
   if(capture){e.preventDefault();assignKey(capture.id,capture.slot,code);return}
   if(state==='play')press(code);
 },{passive:false});
-addEventListener('contextmenu',e=>{if(state==='play'||capture||e.target===canvas)e.preventDefault()});
-addEventListener('blur',()=>{duckHeld=false;mouseHeld=false;pause()});
-document.addEventListener('pointerlockchange',()=>{if(!locked()&&state==='play'&&wasLocked)pause();wasLocked=locked()});
+addEventListener('contextmenu',e=>{if(state==='play'||capture||e.target===canvas)e.preventDefault()});   // rechte Maustaste = Granate
+addEventListener('blur',()=>{duckHeld=false;mouseHeld=false;if(!armoryOpen())pause()});
+document.addEventListener('pointerlockchange',()=>{if(!locked()&&state==='play'&&wasLocked&&!armoryOpen())pause();wasLocked=locked()});
 let wasLocked=false;
 addEventListener('resize',()=>{
   renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
@@ -3509,10 +3660,14 @@ function renderSectorSel(){
 $('sectorSel').addEventListener('change',renderSectorSel);
 // Loadout: 2 aus den gekauften Waffen (gleiche Waffe in beiden Slots → die andere rückt nach)
 function renderLoadout(){
-  const o=owned(),row=$('loadoutRow');row.classList.toggle('hidden',o.length<2);if(o.length<2)return;
+  const o=owned(),row=$('loadoutRow'),og=ownedG();row.classList.toggle('hidden',o.length<2&&og.length<2);
+  const g3=$('lo3');g3.innerHTML='';for(const g of og){const op=document.createElement('option');op.value=g;op.textContent=GRENADES[g].ic+' '+GRENADES[g].name;g3.append(op)}g3.value=gType();g3.style.display=og.length<2?'none':'';
+  for(const id of['lo1','lo2'])$(id).style.display=o.length<2?'none':'';if(o.length<2)return;
   const cur=carried(),fill=(sel,v)=>{sel.innerHTML='';for(const w of o){const op=document.createElement('option');op.value=w;op.textContent=WEAPONS[w].ic+' '+WEAPONS[w].name;sel.append(op)}sel.value=v};
   fill($('lo1'),cur[0]);fill($('lo2'),cur[1]||o.find(w=>w!==cur[0]));
 }
+$('arGo').addEventListener('click',closeArmory);
+$('lo3').addEventListener('change',e=>{meta.grenade=e.target.value;saveMeta();sfx.swap()});
 for(const id of['lo1','lo2'])$(id).addEventListener('change',()=>{
   let a=$('lo1').value,b=$('lo2').value;
   if(a===b){const o=owned(),alt=o.find(w=>w!==a);if(id==='lo1')b=meta.loadout[0]&&meta.loadout[0]!==a?meta.loadout[0]:alt;else a=meta.loadout[1]&&meta.loadout[1]!==b?meta.loadout[1]:alt}
@@ -3590,6 +3745,8 @@ if(/[?&]test\b/.test(location.search))window.__ra={
   sfxBank:()=>({loaded:Object.fromEntries(Object.entries(bank).map(([k,v])=>[k,v.length])),played:{...smpCount}}),
   weapon:()=>({cur:curW,owned:owned(),carried:carried(),bloom,kickY,ammo,wAmmo:{...wAmmo},max:maxAmmo}),switchWeapon:d=>switchWeapon(d),
   heat:()=>({heat,overheated}),
+  gren:()=>({charges:gCharges,type:gType(),owned:ownedG()}),throwG:()=>throwGrenade(),armory:()=>armoryOpen(),closeArmory:()=>closeArmory(),
+  stunned:()=>enemies.filter(e=>e.alive&&e.stun>0).length,
   annSay:(k,o)=>announcer.say(k,o),annMode:m=>announcer.setMode(m),comboUp:()=>comboUp(),breakCombo:()=>breakCombo(),
   quiet:()=>{for(const e of enemies)removeEnemy(e);enemies=[];spawnT=fodderT=friendlyT=goldT=heartT=kamiT=1e9;clearBullets()},
   ammoUI:()=>{const r=$('ammoRing');return{segments:r.children.length,lit:r.querySelectorAll('path.on').length,low:r.classList.contains('low'),reloadHint:!$('reload').classList.contains('hidden'),text:$('ammoN').textContent,gun:gunDispKey}},

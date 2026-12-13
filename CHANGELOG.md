@@ -3,6 +3,18 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## 0.25.0 – 13.12.2026
+Waffen 3 – Granaten & Waffenkammer:
+- **Schwerer Blaster** (250 Chips): 6 Schuss, langsam, Krits machen **dreifachen** Schaden
+- **Railgun** (300 Chips): Taste halten lädt auf (0,8 s, Spulen glühen, Kreis am Fadenkreuz zieht sich zusammen),
+  Loslassen feuert. Schaden 30–100 % je nach Ladung (voll: 5, Krit 10), **durchschlägt alles** – Gegner, Schilde und Deckung
+- **Granaten auf der rechten Maustaste** (oder G): 2 Ladungen pro Welle (max. 3), +1 alle 10 Kills; Anzeige über der Waffenleiste
+  - Explosionsgranate (Start): Flächenschaden am Einschlag
+  - EMP-Granate (150 Chips): Roboter im Umkreis starten 1,5 s neu – Aufladen bricht ab, Schilde fallen; Bosse 0,5 s
+  - Mörser (200 Chips): hoher Bogen, schlägt nach ca. 1 s ein und trifft auch Gegner hinter Kisten
+- **Waffenkammer** nach jedem Sektor: Loadout (2 Waffen + Granate) neu wählen, alle Waffen werden aufgefüllt
+- Menü-Loadout mit Granaten-Auswahl, Werkstatt mit Granaten
+
 ## 0.24.0 – 13.12.2026
 Waffen 2 – Energiewaffen:
 - **Energie-Look:** alle Waffen mit leuchtenden Akzenten und Leuchtspur in Waffenfarbe, neue Namen und Energie-Sounds

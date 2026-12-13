@@ -73,7 +73,9 @@ Nach jeder Welle fährt die Kamera zum nächsten, zufällig erzeugten Abschnitt 
 ## Waffen
 Energiewaffen: Ion-Pistole (Start), dazu in der Werkstatt Impulsgewehr (3er-Salve), Plasma-Sturmgewehr (vollautomatisch,
 Hitze statt Magazin), Präzisionsgewehr und Streu-Blaster. Vor dem Start wählst du ein **Loadout aus 2 Waffen**, im Spiel
-wechselt **Q / Mausrad**. Jede Waffe hat Feuerrate, Streuung (wächst bei Dauerfeuer, Kreis am Fadenkreuz), Rückstoß
+wechselt **Q / Mausrad**. Außerdem Schwerer Blaster (Krit ×3) und Railgun (aufladen, durchschlägt alles).
+**Granaten** auf der rechten Maustaste: Explosion, EMP (Roboter starten neu), Mörser (trifft hinter Deckung).
+Nach jedem Sektor stellst du in der **Waffenkammer** dein Loadout neu zusammen. Jede Waffe hat Feuerrate, Streuung (wächst bei Dauerfeuer, Kreis am Fadenkreuz), Rückstoß
 und Reichweite – gezielte Schüsse schlagen Dauerfeuer.
 
 ## Upgrades & Werkstatt
