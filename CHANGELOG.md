@@ -3,6 +3,12 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## 0.25.1 – 13.12.2026
+- Loadout nach Waffenart: **Slot 1 = Einhandwaffe** (Ion-Pistole oder Schwerer Blaster), **Slot 2 = Gewehr**
+  (Impulsgewehr, Plasma-Sturmgewehr, Präzisionsgewehr, Streu-Blaster oder Railgun) – im Menü und in der Waffenkammer;
+  gekaufte Waffen kommen automatisch in ihren Slot
+- Fix Mörser: zielt man auf eine Kiste, landet er jetzt hinter der Deckung (traf vorher oft knapp vor dem Roboter)
+
 ## 0.25.0 – 13.12.2026
 Waffen 3 – Granaten & Waffenkammer:
 - **Schwerer Blaster** (250 Chips): 6 Schuss, langsam, Krits machen **dreifachen** Schaden

@@ -41,7 +41,7 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Waffen 1 (v0.23): Gewehr + Schrotflinte (Werkstatt), Q/Mausrad, Feuerrate, Bloom, Rückstoß, Reichweite
 - Energiewaffen (v0.24): Loadout 2 Slots, Impulsgewehr (Salve), Plasma-Sturmgewehr (Hitze)
 - Waffen 3 (v0.25): Schwerer Blaster, Railgun, Granaten (rechte Maustaste), Waffenkammer nach jedem Sektor
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.25.0**, Details in `CHANGELOG.md`)
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.25.1**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -101,6 +101,9 @@ Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm
 - Waffenkammer: `closePick` → bei `wave % 5 === 0` und Auswahl vorhanden `openArmory()` (`waveState='armory'`, Pointer Lock
   frei, echte `<select>`), `closeArmory()` übernimmt Loadout, füllt alle Waffen, `lock()`, `startTravel()`. Esc = Weiter;
   `pointerlockchange`/`blur` pausieren in der Waffenkammer nicht.
+- v0.25.1: `WEAPONS[w].slot` (1 = Einhandwaffe: pistol, hand; 2 = Gewehr: pulse, auto, rifle, shotgun, rail). `slotW(s)`,
+  `carried()` = [Slot 1 (Standard pistol), Slot 2 (falls gekauft)]; `meta.loadout = [s1, s2]`. Mörser ohne Gegner auf der
+  Ziellinie landet 2,5 m hinter dem getroffenen Hindernis (Linie durch die Kiste endet sonst im Boden davor).
 - Gemessen (Bot, 60 s ab Level 6): Schwerer Blaster 47 Kills / 94 %, Railgun 20 Kills (volle Ladung) – Spezialwaffe für Bosse/Reihen.
 - Test-Hinweis: Nach Pause → Fortsetzen ist im Testbrowser Pointer Lock aktiv → `mouse.move` wirkt relativ. In Tests danach
   `document.exitPointerLock()` aufrufen.
