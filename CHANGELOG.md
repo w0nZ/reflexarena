@@ -3,6 +3,17 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## 0.26.0 – 13.12.2026
+Übersicht:
+- **Ion-Pistole schwächer:** Schaden 0,8 statt 1 – ein Körpertreffer reicht nicht mehr für einen Roboter, ein Krit schon
+- **Loadout als Karten** statt Auswahllisten (Menü und Waffenkammer): Slot 1 Einhandwaffe, Slot 2 Gewehr, Granate
+- **Werkstatt mit Tabs:** Waffen · Granaten · Upgrades · Karten; Waffen/Granaten als Karten mit 3D-Vorschau,
+  Beschreibung, Werte-Balken (Schaden, Feuerrate, Reichweite, Genauigkeit, Munition), Stärken/Schwächen und „Trainiert“;
+  Karten nach Seltenheit gruppiert mit Fortschritt
+- **Handbuch** (vorher Enzyklopädie) mit Reitern: Anleitung · Gegner · Bosse · Besondere Ziele · Waffen · Granaten;
+  alle Karten gleich groß. Die Anleitung ist aus den Einstellungen ins Handbuch gewandert und überarbeitet
+  (Steuerung, Kampf, Ausrüstung, Ablauf)
+
 ## 0.25.1 – 13.12.2026
 - Loadout nach Waffenart: **Slot 1 = Einhandwaffe** (Ion-Pistole oder Schwerer Blaster), **Slot 2 = Gewehr**
   (Impulsgewehr, Plasma-Sturmgewehr, Präzisionsgewehr, Streu-Blaster oder Railgun) – im Menü und in der Waffenkammer;

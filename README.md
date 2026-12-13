@@ -17,10 +17,10 @@ keine Installation nötig. Three.js liegt in `vendor/`, das Spiel läuft also au
 - **Reaktionstest:** 60 Sekunden, je ein Pop-up-Ziel mit zufälliger Wartezeit, kein Gegenfeuer.
   Auswertung: Ø, Median, beste Zeit, Streuung (σ), Treffer, Verpasst, Trefferquote
 
-## Enzyklopädie
+## Handbuch
 
-Im Menü unter **Enzyklopädie**: alle Gegner, Bosse und Sonderziele als Karten mit Werten, Schwachstellen und Tipps.
-Neue Einträge erscheinen erst, wenn man den Gegner besiegt (bzw. das Sonderziel gesehen) hat.
+Im Menü unter **Handbuch**: Anleitung, alle Gegner, Bosse und Sonderziele (Werte, Schwachstellen, Tipps) sowie
+alle Waffen und Granaten mit Werten, Stärken und Schwächen. Neue Gegner-Einträge erscheinen erst, wenn man den Gegner besiegt (bzw. das Sonderziel gesehen) hat.
 
 ## Testmodus
 
