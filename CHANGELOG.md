@@ -3,7 +3,7 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
-## Unveröffentlicht (Branch `feature/v0.16`)
+## 0.16.0 – 13.12.2026
 - **Enzyklopädie** (Menü): Karten mit 3D-Vorschau aus den echten Modellen, Leben, Schwachstelle, ab Welle,
   Punkte, Verhalten, Tipp und Zähler („42× besiegt“). Bereiche Gegner, Bosse, Besondere Ziele.
   Gegner erscheinen nach dem ersten Abschuss, grüne Drohne / Herz-Drohne / goldener Kristall beim ersten
