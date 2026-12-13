@@ -276,7 +276,8 @@ window.ANN_FILES={
   "audio/ann/secondchance.mp3"
  ],
  "sectorclear": [
-  "audio/ann/sectorclear.mp3"
+  "audio/ann/sectorclear.mp3",
+  "audio/ann/sectorclear_2.mp3"
  ],
  "sharp": [
   "audio/ann/sharp.mp3"
@@ -297,8 +298,6 @@ window.ANN_FILES={
   "audio/ann/wave.mp3"
  ],
  "waveclear": [
-  "audio/ann/waveclear.mp3",
-  "audio/ann/waveclear_2.mp3",
-  "audio/ann/waveclear_3.mp3"
+  "audio/ann/waveclear.mp3"
  ]
 };

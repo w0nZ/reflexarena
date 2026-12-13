@@ -374,7 +374,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
     <p class="sub">Arcade-Aim-Trainer für Reaktion und Hand-Auge-Koordination</p>
     <div id="devPanel" class="dev hidden" style="margin:0 auto 14px">
       <b>TESTMODUS</b>
-      <label>Startwelle <input id="devWave" type="number" min="1" max="50" value="1"></label>
+      <label>Start-Level <input id="devWave" type="number" min="1" max="50" value="1"></label>
       <label><input type="checkbox" id="devGod"> Unverwundbar</label>
       <span class="hint">Werkstatt: ∞ Chips · Im Spiel: K = Welle überspringen · Pause: Karten geben, Gegner spawnen</span>
       <div id="devSounds" class="devsnd"><b>Sound-Test</b></div>
@@ -511,7 +511,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
 <script>
 {
 // Version: bei jeder Änderung am Spiel erhöhen (einzige Quelle, auch für den Update-Check)
-const VERSION='0.23.0',VERSION_DATE='13.12.2026';
+const VERSION='0.23.1',VERSION_DATE='13.12.2026';
 // Testmodus (index.html?dev): unendlich Chips, alles frei, Startwelle wählbar, eigener Spielstand, nichts wird gewertet
 const DEV=/[?&]dev\b/.test(location.search);
 const META_KEY=DEV?'reflexArenaMetaDev':'reflexArenaMeta';
@@ -983,8 +983,8 @@ const EV={
   lightning:[3,'react','Lightning'],reflexmaster:[3,'react','Reflex master'],justintime:[3,'react','Just in time'],deflected:[3,'react','Deflected'],
   systemsonline:[5,'flow','Systems online'],countdown_3:[5,'flow','Three'],countdown_2:[5,'flow','Two'],countdown_1:[5,'flow','One'],
   engage:[5,'flow','Engage'],wave:[5,'flow','Wave'],lastone:[3,'flow','Last one'],
-  waveclear:[5,'flow',['Wave clear','Area secured','Sector clean']],perfectwave:[5,'flow','Perfect wave'],
-  sectorclear:[5,'flow','Sector cleared'],newsector:[5,'flow','New sector'],
+  waveclear:[5,'flow','Wave survived'],perfectwave:[5,'flow','Perfect wave'],
+  sectorclear:[5,'flow',['Sector cleared','Sector clean']],newsector:[5,'flow','New sector'],
   boss_warning:[5,'flow','Warning. Boss incoming'],enginedown:[3,'flow',['Engine down','Engine destroyed']],coreexposed:[5,'flow','Core exposed'],bossdown:[5,'flow','Boss down'],phase2:[5,'flow','Phase two'],phase3:[5,'flow','Phase three'],
   newenemy:[5,'flow','New enemy detected'],newenemy_armored:[5,'flow','Armored units detected'],newenemy_shieldbot:[5,'flow','Shield units detected'],
   newenemy_kamikaze:[5,'flow','Kamikaze drones incoming'],newenemy_friendly:[5,'flow','Friendly units in the area. Hold your fire'],
@@ -1745,7 +1745,7 @@ const mult=()=>1+Math.min(3,Math.floor(combo/5))*0.5;
 function hudAll(){
   $('score').textContent=score.toLocaleString('de-DE');
   const rt=mode==='reaction';
-  if(!rt)$('wave').textContent=`SEKTOR ${sectorOf(wave)+1} · WELLE ${wave}`;
+  if(!rt)$('wave').textContent=`SEKTOR ${sectorOf(wave)+1} · WELLE ${waveIn(wave)} · LVL ${wave}`;
   $('wave').classList.toggle('low',rt&&rtLeft<10);
   $('lives').classList.toggle('hidden',rt);$('ammo').classList.toggle('hidden',rt);
   $('combo').textContent='';$('csmall').textContent=combo>=3?`COMBO ${combo} · x${mult().toFixed(1)}`:'';
@@ -2545,8 +2545,8 @@ function startWave(n,afterCd){
   lastOneSaid=false;
   wave=n;toSpawn=D.count();spawnT=0.8;fodderT=0.5;kamiT=rand(3,6);waveState='active';waveDamage=0;shield=L('barrier');
   music.setIntensity(n);music.setBreak(false);
-  if(!afterCd){banner('WELLE '+n,n%WAVES_PER_SECTOR===0?'Sektor-Finale':'Gegner werden schneller');
-    if(!bossFor(n))announcer.say(['wave','n'+n,'engage'])}
+  if(!afterCd){banner('WELLE '+waveIn(n),'Level '+n+' · '+(n%WAVES_PER_SECTOR===0?'Sektor-Finale':'Gegner werden schneller'));
+    if(!bossFor(n))announcer.say(['wave','n'+waveIn(n),'engage'])}
   sfx.wave();hudAll();
   const bk=mode==='waves'&&bossFor(n);
   if(bk){toSpawn=0;spawnT=99;spawnBoss(bk)}            // Boss-Welle: nur der Boss (+ seine Verstärkung)
@@ -2561,7 +2561,7 @@ function waveCleared(){
     if(lives<maxLives){lives++;small+=' · +1 ♥'}
     if(s<SECTORS.length&&s+1>meta.sectorMax){meta.sectorMax=s+1;saveMeta();small+=' · Speicherpunkt Sektor '+(s+1)}
     score+=bonus;banner('SEKTOR '+s+' GESCHAFFT',small);announcer.say('sectorclear');
-  }else{score+=bonus;banner('WELLE '+wave+' GESCHAFFT',small);announcer.say(waveDamage===0?'perfectwave':'waveclear')}
+  }else{score+=bonus;banner('WELLE '+waveIn(wave)+' GESCHAFFT',small);announcer.say(waveDamage===0?'perfectwave':'waveclear')}
   sfx.gold();addChips(3+wave);hudAll();
 }
 
@@ -2598,6 +2598,7 @@ function stepLane(d){
   const n=clamp(lane+d,0,LANES.length-1);if(n===lane)return;
   lane=n;stepFrom=camX;stepT=0;stepDir=d;
 }
+const waveIn=n=>(n-1)%WAVES_PER_SECTOR+1;            // Welle im Sektor (1–5); n selbst = Level (1–50)
 const fmtTime=s=>{s=Math.ceil(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function updReaction(dt){
   if(waveState==='countdown')return;   // Reaktionstest startet nach dem Countdown
@@ -2789,7 +2790,7 @@ function renderStats(){
     tiles.push(['Beste Einzelreaktion',bests.length?Math.min(...bests)+' ms':'–']);
   }else{
     tiles.push(['Highscore',all.length?Math.max(...all.map(r=>r.score||0)).toLocaleString('de-DE'):'–']);
-    tiles.push(['Beste Welle',all.length?Math.max(...all.map(r=>r.wave||0)):'–']);
+    tiles.push(['Bestes Level',all.length?Math.max(...all.map(r=>r.wave||0)):'–']);
   }
   tiles.push(['Ø Reaktion letzte 5',last5.length?Math.round(mean(last5))+' ms':'–']);
   if(prev5.length){
@@ -2810,7 +2811,7 @@ function renderStats(){
   // Tabelle (neueste zuerst)
   const cols=stMode==='reaction'
     ?[['Datum',r=>fmtDateTime(r.d)],['Ø',r=>r.avg?r.avg+' ms':'–'],['Median',r=>r.med?r.med+' ms':'–'],['Beste',r=>r.best?r.best+' ms':'–'],['Treffer',r=>r.n],['Quote',r=>r.acc+' %'],['Krit',r=>r.crit!=null?r.crit+' %':'–']]
-    :[['Datum',r=>fmtDateTime(r.d)],['Punkte',r=>(r.score||0).toLocaleString('de-DE')],['Welle',r=>r.wave],['Ø Reaktion',r=>r.avg?r.avg+' ms':'–'],['Quote',r=>r.acc+' %'],['Krit',r=>r.crit!=null?r.crit+' %':'–']];
+    :[['Datum',r=>fmtDateTime(r.d)],['Punkte',r=>(r.score||0).toLocaleString('de-DE')],['Level',r=>r.wave],['Ø Reaktion',r=>r.avg?r.avg+' ms':'–'],['Quote',r=>r.acc+' %'],['Krit',r=>r.crit!=null?r.crit+' %':'–']];
   const tb=$('stTable');tb.innerHTML='';
   const hr=tb.insertRow();for(const[h]of cols){const th=document.createElement('th');th.textContent=h;hr.append(th)}
   for(const r of all.slice(-15).reverse()){const tr=tb.insertRow();for(const[,f]of cols)tr.insertCell().textContent=f(r)}
@@ -2933,7 +2934,7 @@ function startGame(m){
     stats.startSector=sectorOf(n)+1;
     startPicks=devN===1?Math.min(4,sec-1):0;startPickTotal=startPicks;startWaveN=n;wave=n;runStartWave=n;
     if(startPicks>0){hudAll();openPick('start')}   // Ausgleich: Startpaket mit (Sektor−1) Karten, max. 4
-    else{startWave(n);if(startCard)banner('WELLE '+n,'Startkarte: '+startCard.ic+' '+startCard.name)}
+    else{startWave(n);if(startCard)banner('WELLE '+waveIn(n),'Startkarte: '+startCard.ic+' '+startCard.name)}
   }
   hudAll();lock();
 }
@@ -2983,7 +2984,7 @@ function gameOver(){
   try{localStorage.setItem('reflexArenaBest',JSON.stringify(best))}catch(e){}
   cells=[
     ['Punkte'+(newHS?' (neuer Rekord!)':''),score.toLocaleString('de-DE'),true],
-    ['Welle erreicht',`${wave} (Sektor ${sectorOf(wave)+1})`],
+    ['Level erreicht',`${wave} (Sektor ${sectorOf(wave)+1} · Welle ${waveIn(wave)})`],
     ['Ø Reaktionszeit',avg?avg+' ms':'–',true],
     ['Beste Reaktion',bestR?bestR+' ms':'–'],
     ['Trefferquote',acc+' %'],
@@ -3295,21 +3296,21 @@ resetStats();hudAll();
 // Gegner/Bosse werden mit dem ersten Abschuss sichtbar, Sonderziele (grün, pink, gold) schon beim ersten Sichten.
 // Zähler: meta.bestiary[id] = {k: Abschüsse/Treffer, s: gesichtet}. Geplante Gegner/Bosse stehen als „???“ drin.
 const BESTIARY=[
-  {id:'robot',cat:'enemy',name:'Roboter',model:'robot',dmg:'1 Herz',hp:'1 · +1 ab Welle 16, danach alle 10 Wellen +1',weak:'Auge, Brustkern oder Energiezelle an der Schulter (rot)',from:1,pts:'100 · Krit +50 · Tempo bis +100',
+  {id:'robot',cat:'enemy',name:'Roboter',model:'robot',dmg:'1 Herz',hp:'1 · +1 ab Level 16, danach alle 10 Level +1',weak:'Auge, Brustkern oder Energiezelle an der Schulter (rot)',from:1,pts:'100 · Krit +50 · Tempo bis +100',
     info:'Taucht hinter Kisten auf, zielt mit Laser, lädt auf und feuert bis zu 2×. Manche gleiten seitlich.',tip:'Schwachstelle treffen, bevor er schießt – sonst kurz vor dem Schuss ausweichen.'},
-  {id:'armored',cat:'enemy',name:'Gepanzerter Roboter',model:'armored',dmg:'1 Herz',hp:'2 · plus Extra-HP ab Welle 16',weak:'wie Roboter – ein Krit knackt den Panzer sofort',from:6,pts:'100 · Krit +50',
+  {id:'armored',cat:'enemy',name:'Gepanzerter Roboter',model:'armored',dmg:'1 Herz',hp:'2 · plus Extra-HP ab Level 16',weak:'wie Roboter – ein Krit knackt den Panzer sofort',from:6,pts:'100 · Krit +50',
     info:'Goldene Kanten und Schulterplatten. Körpertreffer reißen nur die Panzerung ab.',tip:'Krits sparen einen Schuss – oder Armor Piercer nehmen.'},
-  {id:'peeker',cat:'enemy',name:'Späher',model:'robot',dmg:'½ Herz',hp:'1 · plus Extra-HP ab Welle 16',weak:'Auge',from:4,pts:'100 · Krit +50',
+  {id:'peeker',cat:'enemy',name:'Späher',model:'robot',dmg:'½ Herz',hp:'1 · plus Extra-HP ab Level 16',weak:'Auge',from:4,pts:'100 · Krit +50',
     info:'Zeigt nur den Kopf über der Kiste und feuert von dort.',tip:'Kleines Ziel: ruhig zielen statt hektisch klicken.'},
   {id:'popup',cat:'enemy',name:'Pop-up-Ziel',model:'popup',dmg:'–',hp:'1',weak:'cyan Auge',from:1,pts:'100 · Tempo-Bonus',
     info:'Heller Roboter, schießt nicht und ist nur ca. 1 s sichtbar. Die Reaktionszeit wird gemessen.',tip:'Reiner Reflex – treffen, bevor er wieder abtaucht.'},
   {id:'runner',cat:'enemy',name:'Läufer',model:'runner',dmg:'–',hp:'1',weak:'cyan Visier',from:1,pts:'80 · Krit 120',
     info:'Spinnenroboter, rennt quer durchs Bild und schießt nicht.',tip:'Leicht vorhalten – er ist in ca. 3 s weg.'},
-  {id:'drone',cat:'enemy',name:'Drohne',model:'drone',dmg:'½ Herz',hp:'1 · plus Extra-HP ab Welle 16',weak:'Licht an der Front',from:1,pts:'150 · Krit 220',
+  {id:'drone',cat:'enemy',name:'Drohne',model:'drone',dmg:'½ Herz',hp:'1 · plus Extra-HP ab Level 16',weak:'Licht an der Front',from:1,pts:'150 · Krit 220',
     info:'Fliegt Wegpunkte ab, lädt auf, feuert bis zu 3× und fliegt dann davon.',tip:'Beim Aufladen wird sie langsamer – dann das Licht treffen.'},
   {id:'armoredDrone',cat:'enemy',name:'Gepanzerte Drohne',model:'armoredDrone',dmg:'½ Herz',hp:'2 oder mehr',weak:'Licht an der Front',from:6,pts:'150 · Krit 220',
     info:'Drohne mit goldenem Ring und mehr Lebenspunkten.',tip:'Krits halbieren die nötigen Treffer.'},
-  {id:'shieldbot',cat:'enemy',name:'Schild-Roboter',model:'shieldbot',hp:'1 · plus Extra-HP ab Welle 16',weak:'Auge – nur frei, während er den Schild zum Schießen senkt',from:6,pts:'150 · Krit +50',dmg:'1 Herz',
+  {id:'shieldbot',cat:'enemy',name:'Schild-Roboter',model:'shieldbot',hp:'1 · plus Extra-HP ab Level 16',weak:'Auge – nur frei, während er den Schild zum Schießen senkt',from:6,pts:'150 · Krit +50',dmg:'1 Herz',
     info:'Trägt einen Energieschild vor dem Körper, der Treffer blockt. Zum Aufladen senkt er ihn.',tip:'Geduld: in dem Moment schießen, in dem er auflädt – dann ausweichen.'},
   {id:'kamikaze',cat:'enemy',name:'Kamikaze-Drohne',model:'kamikaze',hp:'1',weak:'Licht an der Front',from:11,pts:'120 · Krit 180',dmg:'1 Herz',
     info:'Rast piepend auf deine Position zu, folgt dir mit kurzer Verzögerung und explodiert an der Barriere.',tip:'Abschießen (die Explosion reißt Gegner mit), spät ausweichen oder in Deckung gehen.'},
@@ -3319,8 +3320,8 @@ const BESTIARY=[
     info:'Schild-Mech, Boss von Sektor 1. Feuert Salven aus zwei Schulterkanonen, deren Laser dir folgen. Ab Phase 2 mehr und schnellere Schilde plus Verstärkung, in Phase 3 wechseln die Schilde die Richtung.',
     tip:'Pro Schuss einer Salve einen Schritt ausweichen. Auf Lücken in den Schilden warten – Schildtreffer brechen die Krit-Serie.'},{id:'hive',cat:'boss',name:'Hive',model:'hive',dmg:'Kamikaze 1 Herz · Kern-Salve ½ Herz pro Schuss',hp:'4 Triebwerke à 10 + Kern 30',weak:'Glühende Triebwerks-Einlässe, danach der Kern unter dem Rumpf (nur bei offener Klappe)',from:10,pts:'3000 · +40 Chips',
     info:'Mutterschiff, Boss von Sektor 2. Schickt aus seinem Hangar Kamikaze-Drohnen los. Ab zwei zerstörten Triebwerken schneller und mit Drohnen-Verstärkung. Ohne Triebwerke liegt der Kern frei: Er öffnet sich zum Angriff und feuert Salven.',
-    tip:'Kamikaze-Drohnen zuerst abschießen, dazwischen auf die Triebwerks-Einlässe zielen. Den Kern triffst du nur, solange er feuert – ausweichen und gleichzeitig draufhalten.'},{id:'b15',cat:'boss',future:true,hint:'Boss · Welle 15'},
-  {id:'b20',cat:'boss',future:true,hint:'Boss · Welle 20'},{id:'b25',cat:'boss',future:true,hint:'Boss · Welle 25'},{id:'b50',cat:'boss',future:true,hint:'Final Boss · Welle 50'},
+    tip:'Kamikaze-Drohnen zuerst abschießen, dazwischen auf die Triebwerks-Einlässe zielen. Den Kern triffst du nur, solange er feuert – ausweichen und gleichzeitig draufhalten.'},{id:'b15',cat:'boss',future:true,hint:'Boss · Level 15'},
+  {id:'b20',cat:'boss',future:true,hint:'Boss · Level 20'},{id:'b25',cat:'boss',future:true,hint:'Boss · Level 25'},{id:'b50',cat:'boss',future:true,hint:'Final Boss · Level 50'},
   {id:'friendly',cat:'special',name:'Grüne Drohne',model:'friendly',dmg:'1 Herz (wenn du sie triffst)',seen:true,hp:'1',weak:'–',from:2,pts:'−250 bei Treffer',
     info:'Verbündete Drohne. Ein Treffer kostet ein Leben und 250 Punkte.',tip:'Impulskontrolle: grün = Finger weg.'},
   {id:'heart',cat:'special',name:'Herz-Drohne',model:'heart',dmg:'–',seen:true,hp:'1',weak:'–',from:1,pts:'100 · +1 Herz',
@@ -3400,7 +3401,7 @@ function renderBestiary(){
         const e=bEntry(b.id),cnt=document.createElement('div');cnt.className='bcnt';
         cnt.textContent=b.id==='friendly'?(e.k?e.k+'× getroffen (autsch)':'gesichtet'):(e.k?e.k+'× besiegt':'gesichtet');
         const dl=document.createElement('dl');
-        for(const[k,v]of[['Leben',b.hp],['Schaden',b.dmg||'–'],['Schwachstelle',b.weak],['Ab Welle',b.from],['Punkte',b.pts]]){const dt=document.createElement('dt');dt.textContent=k;const dd=document.createElement('dd');dd.textContent=v;dl.append(dt,dd)}
+        for(const[k,v]of[['Leben',b.hp],['Schaden',b.dmg||'–'],['Schwachstelle',b.weak],['Ab Level',b.from],['Punkte',b.pts]]){const dt=document.createElement('dt');dt.textContent=k;const dd=document.createElement('dd');dd.textContent=v;dl.append(dt,dd)}
         const info=document.createElement('p');info.textContent=b.info;
         const tip=document.createElement('p');tip.className='btip';tip.textContent='Tipp: '+b.tip;
         d.append(cnt,dl,info,tip);
@@ -3417,7 +3418,7 @@ $('bestBack').addEventListener('click',closeBestiary);
 // ---------- Sektor-Speicherpunkte (Menü) ----------
 function renderSectorSel(){
   const sel=$('sectorSel'),cur=+sel.value||1;sel.innerHTML='';
-  for(let s=1;s<=meta.sectorMax;s++){const o=document.createElement('option');o.value=s;o.textContent=`Sektor ${s} – ${SECTORS[s-1].name} (Welle ${(s-1)*WAVES_PER_SECTOR+1})`;sel.append(o)}
+  for(let s=1;s<=meta.sectorMax;s++){const o=document.createElement('option');o.value=s;o.textContent=`Sektor ${s} – ${SECTORS[s-1].name} (ab Level ${(s-1)*WAVES_PER_SECTOR+1})`;sel.append(o)}
   sel.value=Math.min(cur,meta.sectorMax);
   $('sectorRow').classList.toggle('hidden',meta.sectorMax<2);
   const pk=Math.min(4,(+sel.value||1)-1);
