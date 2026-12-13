@@ -27,6 +27,10 @@ h1,.big{font-family:'Russo One',Inter,sans-serif;font-weight:400}
 #combo{font-size:20px;color:var(--gd);text-align:right;min-height:26px;text-shadow:0 0 12px rgba(255,201,58,.6)}
 #lives{position:absolute;bottom:18px;left:20px;font-size:28px;color:var(--pk);letter-spacing:4px;text-shadow:0 0 10px var(--pk)}
 #ammo{position:absolute;bottom:22px;right:22px;display:flex;align-items:center;gap:12px}
+#wpn{position:absolute;bottom:62px;right:22px;display:flex;gap:8px;align-items:center;font-size:13px;color:#7f8db0}
+#wpn span{padding:3px 8px;border:1px solid rgba(127,141,176,.35);border-radius:6px}#wpn span.on{color:#fff;border-color:var(--cy);box-shadow:0 0 10px rgba(53,224,255,.35)}
+#wpn em{font-style:normal;font-size:11px;opacity:.7}
+#bloom{position:absolute;left:0;top:0;border:1.5px dashed rgba(255,255,255,.8);border-radius:50%;pointer-events:none;opacity:0;transition:width .05s,height .05s}
 #ammoN{font:400 22px 'Russo One';color:var(--gd);text-shadow:0 0 10px rgba(255,201,58,.6);font-variant-numeric:tabular-nums}
 #ammo.low #ammoN{color:var(--rd);text-shadow:0 0 10px var(--rd)}
 #ammoBars{display:flex;gap:5px}
@@ -84,7 +88,9 @@ h1,.big{font-family:'Russo One',Inter,sans-serif;font-weight:400}
   <div id="slow"></div>
   <div id="upbar" class="hidden"></div>
   <div id="lives"></div>
+  <div id="wpn" class="hidden"></div>
   <div id="ammo"><span id="ammoN"></span><div id="ammoBars"></div></div>
+  <div id="bloom"></div>
   <div id="reload" class="hidden">R = NACHLADEN</div>
   <div id="critN"></div>
   <div id="bossBar" class="hidden"><div id="bossName"></div><div class="bt"><i id="bossFill"></i><s style="left:66%"></s><s style="left:33%"></s></div></div>
@@ -119,6 +125,7 @@ button.sec{background:transparent;color:var(--cy);border:2px solid var(--cy);box
 .sens input{width:200px;accent-color:var(--cy)}
 .sens span{min-width:64px;text-align:left}
 .devsnd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-top:8px;width:100%}.devsnd button{font-size:12px;padding:4px 9px}
+.shopItem.weapon{border-color:rgba(255,201,58,.5)}.shopItem .wst{font-size:11px;color:#ffc93a;opacity:.85}
 .selx{font:inherit;font-size:14px;padding:6px 10px;border-radius:8px;border:1px solid var(--cy);background:#0b1224;color:#fff}
 #sectorSel{font:inherit;font-size:14px;padding:6px 10px;border-radius:8px;border:1px solid var(--cy);background:#0b1224;color:#fff;max-width:280px}
 .sens label{min-width:150px;text-align:right}
@@ -504,7 +511,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
 <script>
 {
 // Version: bei jeder Änderung am Spiel erhöhen (einzige Quelle, auch für den Update-Check)
-const VERSION='0.22.0',VERSION_DATE='13.12.2026';
+const VERSION='0.23.0',VERSION_DATE='13.12.2026';
 // Testmodus (index.html?dev): unendlich Chips, alles frei, Startwelle wählbar, eigener Spielstand, nichts wird gewertet
 const DEV=/[?&]dev\b/.test(location.search);
 const META_KEY=DEV?'reflexArenaMetaDev':'reflexArenaMeta';
@@ -627,7 +634,24 @@ const gunStripMat=new THREE.MeshBasicMaterial({color:0x35e0ff});   // Leuchtstre
 const g3=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.02,0.32),gunStripMat);g3.position.set(0,0.07,-0.1);
 const muzzleMat=new THREE.MeshBasicMaterial({color:0xffe08a,transparent:true,opacity:0});
 const muzzle=new THREE.Mesh(new THREE.SphereGeometry(0.08,8,8),muzzleMat);muzzle.position.z=-0.42;
-gun.add(g1,g2,g3,muzzle);gun.rotation.order='YXZ';gun.scale.setScalar(0.7);camera.add(gun);
+// Waffenmodelle (v0.23): je Waffe eine Gruppe, Leuchtstreifen/Mündung/Display werden umgesetzt
+const gB=(grp,w,h,d,x,y,z,m=gm)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);grp.add(o);return o};
+const wModels={pistol:new THREE.Group(),rifle:new THREE.Group(),shotgun:new THREE.Group()};
+wModels.pistol.add(g1,g2);
+{ // Gewehr: langer Lauf, Schaft, Zielfernrohr
+  const r=wModels.rifle;
+  gB(r,0.08,0.11,0.6,0,0,-0.12);gB(r,0.035,0.035,0.5,0,0.01,-0.66);gB(r,0.07,0.13,0.28,0,-0.03,0.3);gB(r,0.06,0.16,0.08,0,-0.12,0.08).rotation.x=-0.3;
+  const sc=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.3,10),gm);sc.rotation.x=Math.PI/2;sc.position.set(0,0.1,-0.1);r.add(sc);
+  const lens=new THREE.Mesh(new THREE.CircleGeometry(0.03,12),new THREE.MeshBasicMaterial({color:0x35e0ff}));lens.position.set(0,0.1,0.052);r.add(lens);
+}
+{ // Schrotflinte: zwei dicke Läufe, Pumpgriff aus Holz
+  const s=wModels.shotgun;gB(s,0.12,0.12,0.36,0,0,0);
+  for(const x of[-0.035,0.035]){const b=new THREE.Mesh(new THREE.CylinderGeometry(0.032,0.032,0.62,10),gm);b.rotation.x=Math.PI/2;b.position.set(x,0.02,-0.48);s.add(b)}
+  gB(s,0.1,0.07,0.2,0,-0.07,-0.42,new THREE.MeshStandardMaterial({color:0x5a3a22,roughness:0.8}));gB(s,0.07,0.18,0.09,0,-0.12,0.12).rotation.x=-0.3;
+}
+const W_CFG={pistol:{mz:-0.42,disp:[0,0.015,0.152],strip:[0,0.07,-0.1]},rifle:{mz:-0.95,disp:[0,0.085,0.19],strip:[0,0.06,-0.3]},shotgun:{mz:-0.82,disp:[0,0.065,0.185],strip:[0,0.065,-0.05]}};
+wModels.rifle.visible=wModels.shotgun.visible=false;
+gun.add(wModels.pistol,wModels.rifle,wModels.shotgun,g3,muzzle);gun.rotation.order='YXZ';gun.scale.setScalar(0.7);camera.add(gun);
 // Munitions-Display hinten auf der Waffe (Canvas-Textur, wird nur bei Änderung neu gezeichnet)
 const gunCv=document.createElement('canvas');gunCv.width=128;gunCv.height=80;
 const gunCtx=gunCv.getContext('2d'),gunTex=new THREE.CanvasTexture(gunCv);
@@ -736,7 +760,12 @@ const seq=(fs,d,v,type)=>fs.forEach((f,i)=>setTimeout(()=>tone(f,f,d,v,type),i*7
 const atkKind=e=>!e?'laser':e.type==='drone'?'laserhi':e.type==='boss'?(e.kind==='hive'?'laserheavy':'bullet'):'laser';
 const sfx={
   // Spielerwaffe: Sample (Knall) + Sub-Punch + kurzer Klick für den Anschlag
-  shot(){if(smp('gun',{vol:0.75,jit:0.06,rev:0.08})){tone(150,45,0.11,0.32,'sine');noise(0.03,6000,0.2)}else{noise(0.12,2800,0.55);tone(240,60,0.08,0.22)}},
+  shot(w='pistol'){
+    if(w==='rifle'){if(smp('rifle',{vol:0.85,jit:0.04,rev:0.2})){tone(110,32,0.2,0.42,'sine');noise(0.04,7000,0.25)}else{noise(0.18,2200,0.6);tone(180,40,0.14,0.3)}return}
+    if(w==='shotgun'){if(smp('shotgun',{vol:0.9,jit:0.04,rev:0.22})){tone(80,28,0.26,0.5,'sine');noise(0.1,1800,0.3);smp('rack',{vol:0.4,jit:0.03,delay:0.34})}else{noise(0.25,1500,0.7);tone(120,30,0.2,0.35)}return}
+    if(smp('gun',{vol:0.75,jit:0.06,rev:0.08})){tone(150,45,0.11,0.32,'sine');noise(0.03,6000,0.2)}else{noise(0.12,2800,0.55);tone(240,60,0.08,0.22)}
+  },
+  swap(){smp('swap',{vol:0.55,jit:0.04})||tone(600,900,0.05,0.1,'square')},
   hit(){smp('hit',{vol:0.2,rate:1.15,jit:0.1});tone(900,1500,0.06,0.1)},
   head(){tone(1300,2200,0.09,0.18,'triangle')},
   boom(pan=0){if(smp('boom',{vol:0.8,pan,jit:0.08,rev:0.2}))tone(110,35,0.3,0.35,'sine');else{noise(0.5,900,0.6);tone(130,40,0.35,0.28,'sawtooth')}},
@@ -1614,7 +1643,7 @@ function flashEnemy(e){
   e.flashT=0.07;e.kick=1;
 }
 function unflash(e){if(e.flashT>0&&e.flashSave){e.hitMeshes.forEach((m,i)=>m.material=e.flashSave[i]);e.flashT=0}}
-function dmgNum(pos,d,crit){if(opts.dmgNums)floatText(pos.clone().add(V(rand(-0.25,0.25),0.35,0)),crit?d+'!':String(d),crit?'dn crit':'dn')}
+function dmgNum(pos,d,crit){d=Math.round(d*10)/10;if(opts.dmgNums)floatText(pos.clone().add(V(rand(-0.25,0.25),0.35,0)),crit?d+'!':String(d),crit?'dn crit':'dn')}
 function hitmark(kind){hm.classList.remove('crit','kill');void hm.offsetWidth;if(kind)hm.classList.add(kind);hmT=kind==='kill'?0.24:0.16}
 function ringMark(){const r=$('hmRing');r.classList.remove('on');void r.offsetWidth;r.classList.add('on')}
 // Gemeinsame Kill-Effekte
@@ -1832,6 +1861,7 @@ function critHit(isCrit){
 function breakCritStreak(){if(critStreak){critStreak=0;updCritHUD()}}
 // Jeder Kill: Mehrfach-Kill, wenn der vorige Kill höchstens MULTI_WINDOW Sekunden her ist
 function onKill(){
+  (stats.wk||(stats.wk={}))[curW]=(stats.wk[curW]||0)+1;
   multiN=gameTime-lastKillT<=MULTI_WINDOW?multiN+1:1;lastKillT=gameTime;(stats.killTimes||(stats.killTimes=[])).push(gameTime);
   if(multiN>=2){
     const k=Math.min(5,multiN),name=MULTI_NAMES[k];
@@ -1861,11 +1891,11 @@ const RARITY=[{n:'Gewöhnlich',c:'#35e0ff',w:60},{n:'Selten',c:'#4a7dff',w:28},{
 const CARDS=[
   {id:'piercer',name:'Armor Piercer',r:0,ic:'🔩',d:l=>`Körpertreffer +${l} Schaden – knackt Panzer sofort`},
   {id:'pierce',name:'Piercing Rounds',r:1,ic:'🏹',d:l=>`Schuss durchschlägt das erste Ziel und trifft ${l>1?l+' weitere':'das dahinter'}`},
-  {id:'scatter',name:'Scatter Shot',r:1,ic:'✴️',d:l=>`${1+2*l} Schrotkugeln im kleinen Kegel, nur die mittlere kann kritten. Kostet 2 Schuss`},
+  {id:'scatter',name:'Extra Pellets',r:1,ic:'✴️',needs:'shotgun',d:l=>`+${2*l} Schrotkugeln für die Schrotflinte`},
   {id:'ricochet',name:'Ricochet',r:2,ic:'🔁',d:l=>`Krit-Kill: Kugel springt auf ${l>1?l+' Gegner':'den nächsten Gegner'}`,crit:true},
   {id:'overcharge',name:'Overcharge',r:2,ic:'💥',d:l=>`Jeder ${6-l}. Schuss: doppelter Schaden und kleine Explosion`},
   {id:'chain',name:'Chain Lightning',r:3,ic:'⚡',d:l=>`Krit-Kill: Blitz springt auf ${1+l} Gegner in der Nähe`,crit:true},
-  {id:'mag',name:'Extended Mag',r:0,ic:'📦',d:l=>`+${3*l} Schuss im Magazin`},
+  {id:'mag',name:'Extended Mag',r:0,ic:'📦',d:l=>`+${3*l} Schuss im Magazin (Gewehr/Schrotflinte +${2*l})`},
   {id:'speed',name:'Speed Loader',r:0,ic:'⏩',d:l=>`${[0,40,55,65][l]} % schneller nachladen`},
   {id:'recycler',name:'Recycler',r:1,ic:'♻️',d:l=>`Jeder Krit gibt ${l} Schuss zurück`,crit:true},
   {id:'lastword',name:'Last Word',r:2,ic:'💣',d:l=>`Letzte Kugel im Magazin: dreifacher Schaden und Explosion${l>1?' (größer)':''}`},
@@ -1898,14 +1928,51 @@ const SHOP=[
   {id:'second',name:'Zweite Chance',d:'Einmal pro Run: ein tödlicher Treffer lässt dich mit 1 Herz überleben',costs:[150]}
 ];
 const BASE_HEARTS=3,BASE_MAG=8,BASE_RELOAD=0.85;
+// ---- Waffen (v0.23): Feuerrate, Streuung (Bloom wie in CS), Rückstoß, Reichweite
+// spread/bloom/maxBloom/cone in Grad, recover = Grad/s, kick = px bei 720 px Bildhöhe, rof = Mindestabstand (s).
+// Schaden voll bis near (m), linear bis minF bei far. pellets: Schrotkugeln im Kegel cone, pierce: durchschlägt Ziele.
+// Bloom wächst pro Schuss und erholt sich in Pausen → Dauerfeuer streut; Rückstoß wächst mit dem Bloom.
+const WEAPONS={
+  pistol:{name:'Pistole',ic:'🔫',mag:8,reload:0.85,rof:0.16,dmg:1,spread:0.1,bloom:0.5,maxBloom:2.2,recover:1.6,kick:8,near:30,far:45,minF:0.6,cost:0,
+    d:'Allrounder für mittlere Distanz. Gezielte Einzelschüsse treffen, Dauerfeuer streut.'},
+  rifle:{name:'Gewehr',ic:'🎯',mag:5,reload:1.1,rof:0.45,dmg:2,pierce:1,spread:0.03,bloom:1.6,maxBloom:4,recover:2.5,kick:26,near:60,far:80,minF:0.9,cost:150,
+    d:'Doppelter Schaden, durchschlägt das erste Ziel, auf jede Distanz genau. Langsam, starker Rückstoß.'},
+  shotgun:{name:'Schrotflinte',ic:'💥',mag:5,reload:1.3,rof:0.6,dmg:0.9,pellets:6,cone:2.5,spread:0.3,bloom:0.8,maxBloom:2.5,recover:1.2,kick:34,near:12,far:28,minF:0.2,cost:250,
+    d:'6 Schrotkugeln im Kegel. Verheerend auf kurze Distanz, auf weite Distanz kaum Schaden.'}
+};
+const W_ORDER=['pistol','rifle','shotgun'];
+let curW='pistol',wAmmo={},bloom=0,kickY=0,lastShotT=-9,switchT=0;
+const W=()=>WEAPONS[curW];
+const owned=()=>W_ORDER.filter(w=>DEV||w==='pistol'||meta.weapons.includes(w));
+const magFor=w=>WEAPONS[w].mag+(mode==='waves'?meta.up.mag+Math.round(3*WEAPONS[w].mag/8)*L('mag'):0);
+const falloff=(w,d)=>{const x=WEAPONS[w];return d<=x.near?1:d>=x.far?x.minF:1-(1-x.minF)*(d-x.near)/(x.far-x.near)};
+const degPx=deg=>Math.tan(THREE.MathUtils.degToRad(deg))/Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*innerHeight/2;
+function showWeapon(){
+  for(const w of W_ORDER)wModels[w].visible=w===curW;
+  const c=W_CFG[curW];muzzle.position.z=c.mz;gunDisp.position.set(...c.disp);g3.position.set(...c.strip);gunDispKey='';
+  const list=owned(),el=$('wpn');
+  el.innerHTML=list.map(w=>`<span class="${w===curW?'on':''}">${WEAPONS[w].ic} ${WEAPONS[w].name}</span>`).join('')+`<em>${keyLabel(binds.weapon[0])} / Mausrad</em>`;
+  el.classList.toggle('hidden',list.length<2||mode==='reaction');
+}
+// Waffe wechseln (Q / Mausrad): Magazinstand bleibt je Waffe erhalten, laufendes Nachladen bricht ab
+function switchWeapon(dir=1){
+  if(state!=='play'||mode==='reaction'||waveState==='pick'||switchT>0.12)return;
+  const list=owned();if(list.length<2)return;
+  wAmmo[curW]=ammo;reloading=0;
+  curW=list[(list.indexOf(curW)+dir+list.length)%list.length];
+  recalcRun();ammo=Math.min(wAmmo[curW]??maxAmmo,maxAmmo);switchT=0.3;bloom=0;kickY=0;
+  sfx.swap();showWeapon();hudAll();
+  if(ammo===0)setTimeout(()=>{if(state==='play'&&ammo===0)startReload()},320);
+}
 const CRIT_SET=['recycler','ricochet','vampire','chain','timewarp'];
 
 // ---- Meta (dauerhaft): Chips, Werkstatt-Stufen, freigeschaltete Karten
-let meta={chips:0,earned:0,up:{heart:0,mag:0,reroll:0,luck:0,start:0,second:0},unlocked:START_UNLOCKED.slice(),sectorMax:1,bestiary:{}};
+let meta={chips:0,earned:0,up:{heart:0,mag:0,reroll:0,luck:0,start:0,second:0},unlocked:START_UNLOCKED.slice(),sectorMax:1,bestiary:{},weapons:['pistol']};
 try{
   const m=JSON.parse(localStorage.getItem(META_KEY)||'null');
   if(m){meta.chips=m.chips|0;meta.earned=m.earned|0;Object.assign(meta.up,m.up||{});meta.sectorMax=Math.max(1,m.sectorMax|0);
     if(m.bestiary&&typeof m.bestiary==='object')meta.bestiary=m.bestiary;
+    if(Array.isArray(m.weapons))meta.weapons=[...new Set(['pistol',...m.weapons.filter(w=>WEAPONS[w])])];
     if(Array.isArray(m.unlocked))meta.unlocked=[...new Set([...START_UNLOCKED,...m.unlocked.filter(id=>CARD[id])])]}
 }catch(e){}
 if(DEV){meta.unlocked=CARDS.map(c=>c.id);meta.sectorMax=SECTORS.length}   // Testmodus: alles frei
@@ -1916,10 +1983,10 @@ const canPay=c=>DEV||meta.chips>=c,pay=c=>{if(!DEV)meta.chips-=c};
 let ups={},upOrder=[],rerolls=0,shield=0,vampN=0,shotN=0,slowT=0,slowF=1,lastSteadyT=-99,duckPressT=-9;
 let chipsRun=0,runAwarded=true,setActive=false;
 const L=id=>ups[id]||0;
-const reloadTime=()=>BASE_RELOAD*[1,0.6,0.45,0.35][L('speed')];
+const reloadTime=()=>WEAPONS[curW].reload*[1,0.6,0.45,0.35][L('speed')];
 const timeScale=()=>slowT>0?slowF:1;
 function recalcRun(){
-  maxAmmo=BASE_MAG+(mode==='waves'?meta.up.mag+3*L('mag'):0);
+  maxAmmo=magFor(curW);
   maxLives=Math.max(1,(mode==='waves'?BASE_HEARTS+meta.up.heart:5)+L('heart')-(L('glass')?2:0));
   lives=Math.min(lives,maxLives);ammo=Math.min(ammo,maxAmmo);
 }
@@ -1927,7 +1994,8 @@ function resetRun(){
   ups={};upOrder=[];rerolls=1+meta.up.reroll;shield=0;vampN=0;shotN=0;slowT=0;slowF=1;lastSteadyT=-99;
   chipsRun=0;runAwarded=mode!=='waves';setActive=false;M.weak.color.setHex(0xff2a3a);
   $('slow').style.opacity=0;
-  recalcRun();lives=maxLives;ammo=maxAmmo;secondChance=mode==='waves'&&meta.up.second?1:0;
+  curW='pistol';bloom=kickY=0;switchT=0;recalcRun();lives=maxLives;ammo=maxAmmo;
+  wAmmo={};for(const w of W_ORDER)wAmmo[w]=magFor(w);showWeapon();secondChance=mode==='waves'&&meta.up.second?1:0;
   let start=null;
   if(mode==='waves'&&meta.up.start){
     const pool=CARDS.filter(c=>c.r===0&&meta.unlocked.includes(c.id));
@@ -1996,7 +2064,7 @@ function slowMo(dur,f){
 const rarityWeights=()=>{const s=Math.min(30,wave*0.8+meta.up.luck*6);return[60-s,28+s*0.55,10+s*0.33,2+s*0.12]};
 function rollRarity(w){let x=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++){x-=w[i];if(x<=0)return i}return 0}
 function drawHand(chest){
-  const avail=CARDS.filter(c=>meta.unlocked.includes(c.id)&&L(c.id)<cardMax(c)),hand=[];
+  const avail=CARDS.filter(c=>meta.unlocked.includes(c.id)&&L(c.id)<cardMax(c)&&(!c.needs||owned().includes(c.needs))),hand=[];
   const w=rarityWeights();
   for(let i=0;i<3&&hand.length<avail.length;i++){
     let r=rollRarity(w);
@@ -2130,6 +2198,16 @@ function closeShop(){$('shop').classList.add('hidden');$('menu').classList.remov
 function renderShop(){
   $('shopChips').textContent=DEV?'◆ ∞ Chips (Testmodus)':'◆ '+meta.chips+' Chips';
   const g=$('shopGrid');g.innerHTML='';
+  for(const id of W_ORDER.slice(1)){                       // Waffen kaufen (Pistole hat jeder)
+    const w=WEAPONS[id],has=owned().includes(id),d=document.createElement('div');d.className='shopItem weapon';
+    const h=document.createElement('b');h.textContent=w.ic+' '+w.name;
+    const p=document.createElement('span');p.textContent=w.d;
+    const st=document.createElement('span');st.className='wst';st.textContent=`Magazin ${w.mag} · Schaden ${w.pellets?w.pellets+'×'+w.dmg:w.dmg} · Reichweite ${w.near>=50?'weit':w.near>=25?'mittel':'kurz'}`;
+    const btn=document.createElement('button');btn.className='buy';
+    if(has){btn.textContent='Gekauft';btn.disabled=true}
+    else{btn.textContent=w.cost+' ◆';btn.disabled=!canPay(w.cost);btn.onclick=()=>{if(!canPay(w.cost))return;pay(w.cost);meta.weapons.push(id);saveMeta();sfx.legend();renderShop()}}
+    d.append(h,p,st,btn);g.append(d);
+  }
   for(const s of SHOP){
     const lv=meta.up[s.id]||0,max=s.costs.length,cost=s.costs[lv];
     const d=document.createElement('div');d.className='shopItem';
@@ -2172,45 +2250,47 @@ function castAt(x,y){
 }
 function shoot(){
   if(state!=='play'||duckT>0.3||waveState==='travel'||waveState==='pick')return;
-  if(reloading>0)return;                       // während des Nachladens kein Schuss
+  if(reloading>0||switchT>0)return;            // während Nachladen/Waffenwechsel kein Schuss
+  const now=performance.now()/1000,w=W(),rt=mode==='reaction';
+  if(now-lastShotT<w.rof)return;               // Feuerrate
   if(ammo<=0){sfx.empty();return}
-  const rt=mode==='reaction',scatter=!rt&&L('scatter');
-  if(!rt){ammo-=scatter&&ammo>=2?2:1;if(ammo<LOW_AMMO)sfx.lowAmmo(ammo)}   // letzte 3 Schüsse: heller Unterton
-  stats.shots++;sfx.shot();gunKick=1;muzzleMat.opacity=1;shotN++;
+  lastShotT=now;
+  if(!rt){ammo--;if(ammo<LOW_AMMO)sfx.lowAmmo(ammo)}   // letzte 3 Schüsse: heller Unterton
+  stats.shots++;sfx.shot(curW);gunKick=clamp(w.kick/14,0.6,1.8);muzzleMat.opacity=1;shotN++;
   // Spezialmunition: Overcharge (jeder n-te Schuss) und Last Word (letzte Kugel)
   const over=!rt&&L('overcharge')&&shotN%(6-L('overcharge'))===0;
   const last=!rt&&L('lastword')&&ammo===0;
   const mul=(over?2:1)*(last?3:1);
   if(over||last){muzzle.scale.setScalar(2.2);flashScreen(last?'#ff3344':'#ffc93a',0.18)}
-  const hits=castAt(cx,cy);recoil=1;updRay();   // Treffer wird vor dem Rückstoß ermittelt
-  const h=hits[0],e0=h&&h.object.userData.e;
-  let anyHit=false;
-  if(e0&&e0.alive){
-    hitEnemy(e0,h.object.userData.part,h.point,{mul});anyHit=true;
-    // Piercing Rounds: weitere Gegner auf derselben Linie, bis eine Deckung im Weg ist
-    if(L('pierce')){
-      let n=L('pierce');const done=[e0];
-      for(const x of hits.slice(1)){
-        const e=x.object.userData.e;if(!e){break}
-        if(done.includes(e)||!e.alive)continue;
-        if(e.type==='friendly'||e.type==='gold')continue;
-        bonusHit(e,x.point,mul);done.push(e);if(--n<=0)break;
+  // Streuung: Grundstreuung + Bloom (aktueller Wert gilt für diesen Schuss), Treffpunkt um den Rückstoß versetzt.
+  // Reaktionstest: keine Streuung, kein Rückstoß (Messwerte bleiben vergleichbar)
+  const sp=rt?0:w.spread+bloom,ang=Math.random()*Math.PI*2,rr=degPx(sp)*Math.sqrt(Math.random());
+  const ax=cx+Math.cos(ang)*rr,ay=cy-kickY+Math.sin(ang)*rr;
+  if(!rt){bloom=Math.min(w.maxBloom,bloom+w.bloom);kickY=Math.min(innerHeight*0.18,kickY+w.kick*innerHeight/720*(0.5+bloom/w.maxBloom))}
+  const pellets=w.pellets?w.pellets+2*L('scatter'):1;
+  let anyHit=false,firstH=null;
+  for(let i=0;i<pellets;i++){
+    let px=ax,py=ay;
+    if(i>0){const a=i/(pellets-1)*Math.PI*2+Math.random()*0.6,r=degPx(w.cone)*(0.45+0.55*Math.random());px+=Math.cos(a)*r;py+=Math.sin(a)*r}
+    const hits=castAt(px,py),h=hits[0],e0=h&&h.object.userData.e;
+    if(i===0)firstH=h;
+    if(!h)continue;
+    const f=(rt?1:falloff(curW,h.distance))*w.dmg*mul;          // Reichweite: Schaden fällt mit der Distanz
+    if(e0&&e0.alive&&!(i>0&&(e0.type==='friendly'||e0.type==='gold'))){
+      if(i===0)hitEnemy(e0,h.object.userData.part,h.point,{mul:f});else bonusHit(e0,h.point,f);   // nur die mittlere Kugel kann kritten
+      anyHit=true;
+      // Durchschlag: Gewehr + Piercing Rounds – weitere Gegner auf derselben Linie, bis eine Deckung im Weg ist
+      let n=i===0?(w.pierce||0)+L('pierce'):0;const done=[e0];
+      for(const x of n>0?hits.slice(1):[]){
+        const e=x.object.userData.e;if(!e)break;
+        if(done.includes(e)||!e.alive||e.type==='friendly'||e.type==='gold')continue;
+        bonusHit(e,x.point,f);done.push(e);if(--n<=0)break;
       }
-    }
+    }else explode(h.point,0xffb050,i?2:4,i?0.3:0.4);
   }
-  // Scatter Shot: zusätzliche Kugeln im kleinen Kegel (können nicht kritten)
-  if(scatter){
-    const offs=[[-30,0],[30,0],[0,-24],[0,24],[-22,-18],[22,18]].slice(0,2*L('scatter'));
-    for(const[ox,oy]of offs){
-      const x=castAt(cx+ox,cy+oy)[0],e=x&&x.object.userData.e;
-      if(e&&e.alive&&e.type!=='friendly'&&e.type!=='gold'){bonusHit(e,x.point,mul);anyHit=true}
-      else if(x)explode(x.point,0xffb050,2,0.3);
-    }
-    updRay();
-  }
-  if((over||last)&&h)blast(h.point,last?1.5+0.5*(L('lastword')-1):1.4,1);
+  recoil=1;updRay();                            // Kamera-Ruck erst nach der Trefferprüfung
+  if((over||last)&&firstH)blast(firstH.point,last?1.5+0.5*(L('lastword')-1):1.4,1);
   if(!anyHit){
-    if(h)explode(h.point,0xffb050,4,0.4);
     // Steady Hands: ein Fehlschuss pro Abklingzeit bricht die Combo nicht
     if(L('steady')&&gameTime-lastSteadyT>=[0,10,7,5][L('steady')]){lastSteadyT=gameTime;floatText(V(camX,BASE_Y+0.2,camZ-3),'STEADY','c')}
     else breakCombo();
@@ -2218,7 +2298,7 @@ function shoot(){
     if(L('allin')){score=Math.max(0,score-100);floatText(V(camX,BASE_Y,camZ-3),'−100','r')}
   }
   if(!rt&&ammo===0)startReload();             // leer → automatisch nachladen
-  hudAll();
+  hudAll();placeCross();
 }
 // crit=true: Punkte zusätzlich mit Krit-Serienbonus; Glass Cannon ×2, All In ×3 auf Krits
 function addScore(base,pos,label,cls,crit){
@@ -2588,7 +2668,11 @@ const hmRingEl=$('hmRing');
 const cross=$('cross'),hm=$('hm'),rtEl=$('rt'),coverEl=$('cover'),reloadEl=$('reload'),critEl=$('critN');
 // Fadenkreuz wird auch direkt im mousemove gesetzt → hängt nicht an der 3D-Bildrate
 function placeCross(){
-  const tr=`translate(${cx}px,${cy}px)`;
+  const tr=`translate(${cx}px,${cy-kickY}px)`;
+  const bl=$('bloom');
+  if(mode==='reaction'||state!=='play')bl.style.opacity=0;
+  else{const w=W(),r=Math.max(9,degPx((w.cone||0)+w.spread+bloom));bl.style.width=bl.style.height=(2*r)+'px';bl.style.transform=tr+' translate(-50%,-50%)';
+    bl.style.opacity=w.cone?0.55:Math.min(0.6,0.12+bloom/w.maxBloom*0.6)}
   cross.style.transform=tr+` scale(${1+gunKick*0.35})`;
   hm.style.transform=tr;hmRingEl.style.transform=tr;rtEl.style.transform=`translate(${cx+28}px,${cy-38}px)`;
   reloadEl.style.transform=`translate(${cx}px,${cy+36}px) translateX(-50%)`;
@@ -2622,8 +2706,9 @@ function updCamera(dt){
   updRay();
   // Waffe
   gunKick=Math.max(0,gunKick-dt*8);
+  bloom=Math.max(0,bloom-W().recover*dt);kickY*=Math.exp(-dt*4);if(kickY<0.3)kickY=0;switchT=Math.max(0,switchT-dt);
   const rl=reloading>0?Math.sin(Math.PI*(1-reloading/reloadDur)):0;   // Nachlade-Animation: Waffe kippt weg
-  gun.position.set(0.3-stepDir*0.06*stepS,-0.3-duckT*0.4-rl*0.14-stepS*0.03,-0.75+gunKick*0.06);
+  gun.position.set(0.3-stepDir*0.06*stepS,-0.3-duckT*0.4-rl*0.14-stepS*0.03-switchT/0.3*0.25,-0.75+gunKick*0.06);   // Wechsel: Waffe kommt von unten
   const th=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
   const d=V(ndc.x*th*camera.aspect*30-gun.position.x,ndc.y*th*30-gun.position.y,-30-gun.position.z);
   gun.rotation.set(Math.atan2(d.y,Math.hypot(d.x,d.z))+gunKick*0.25-rl*0.5,Math.atan2(-d.x,-d.z),rl*0.7);
@@ -2866,7 +2951,7 @@ function gameOver(){
   const pre=stats.tkills?Math.round(stats.preempt/stats.tkills*100):0;
   const med=median(r);
   const critQ=stats.chits?Math.round(stats.crits/stats.chits*100):0;
-  saveHistory({d:Date.now(),m:mode,avg,med,best:bestR,n:r.length,acc,score,wave:mode==='waves'?wave:0,crit:critQ,cs:stats.maxCrit,chips:chipsRun,ups:upOrder.length,ss:stats.startSector||1,jit:stats.jit||0,lt:stats.lightning||0,rm:stats.reflex||0,mm:stats.maxMulti||0,mc:maxCombo});
+  saveHistory({d:Date.now(),m:mode,avg,med,best:bestR,n:r.length,acc,score,wave:mode==='waves'?wave:0,crit:critQ,cs:stats.maxCrit,chips:chipsRun,ups:upOrder.length,ss:stats.startSector||1,jit:stats.jit||0,lt:stats.lightning||0,rm:stats.reflex||0,mm:stats.maxMulti||0,mc:maxCombo,wk:stats.wk||{}});
   $('rating').textContent=DEV?'Testmodus – nicht gewertet':ratingFor(avg);
   let cells;
   if(mode==='reaction'){
@@ -2912,6 +2997,7 @@ function gameOver(){
     ['Lightning (< 300 ms)',stats.lightning||0],
     ['Reflex master',stats.reflex||0],
     ['Max. Multikill',stats.maxMulti||0],
+    ...(Object.keys(stats.wk||{}).length>1?[['Kills je Waffe',W_ORDER.filter(w=>stats.wk[w]).map(w=>WEAPONS[w].name+' '+stats.wk[w]).join(' · ')]]:[]),
     ['Grüne erwischt',stats.friendly],
     ['Upgrades',upOrder.length],
     ['Chips verdient','◆ '+chipsRun,true]
@@ -3001,7 +3087,8 @@ const ACTIONS=[
   {id:'right',label:'Position rechts',g:'play',def:['KeyD','ArrowRight']},
   {id:'cover',label:'Deckung (halten)',g:'play',def:['KeyS','Space']},
   {id:'reload',label:'Nachladen',g:'play',def:['KeyR',null]},
-  {id:'weapon',label:'Waffe wechseln',note:'ab Waffen-Update',g:'play',def:['KeyQ','WheelDown']},
+  {id:'weapon',label:'Nächste Waffe',g:'play',def:['KeyQ','WheelDown']},
+  {id:'weaponPrev',label:'Vorige Waffe',g:'play',def:['WheelUp',null]},
   {id:'card1',label:'Karte 1 wählen',g:'pick',def:['Digit1','Numpad1']},
   {id:'card2',label:'Karte 2 wählen',g:'pick',def:['Digit2','Numpad2']},
   {id:'card3',label:'Karte 3 wählen',g:'pick',def:['Digit3','Numpad3']},
@@ -3145,7 +3232,8 @@ function press(code){
     else if(a==='left')stepLane(-1);
     else if(a==='right')stepLane(1);
     else if(a==='reload')startReload();
-    else if(a==='weapon'){}                       // Waffenwechsel folgt mit dem Waffen-Update
+    else if(a==='weapon')switchWeapon(1);
+    else if(a==='weaponPrev')switchWeapon(-1);
     else if(a==='mute')setMuted(!muted);
     else if(a==='music'){music.setOn(!music.on);syncMusicUI()}
     else if(a==='fps'){opts.fps=!opts.fps;saveOpts();applyOpts()}
@@ -3406,6 +3494,7 @@ if(/[?&]test\b/.test(location.search))window.__ra={
   station:()=>({SZ,idx:stationIdx,lane,camX,camZ,camY:camera.position.y,travel:!!travel,crates:crates.length,duck:duckT,objs:scene.children.length}),
   skipWave:()=>{for(const e of enemies)removeEnemy(e);enemies=[];toSpawn=0},
   sfxBank:()=>({loaded:Object.fromEntries(Object.entries(bank).map(([k,v])=>[k,v.length])),played:{...smpCount}}),
+  weapon:()=>({cur:curW,owned:owned(),bloom,kickY,ammo,wAmmo:{...wAmmo},max:maxAmmo}),switchWeapon:d=>switchWeapon(d),
   annSay:(k,o)=>announcer.say(k,o),annMode:m=>announcer.setMode(m),comboUp:()=>comboUp(),breakCombo:()=>breakCombo(),
   quiet:()=>{for(const e of enemies)removeEnemy(e);enemies=[];spawnT=fodderT=friendlyT=goldT=heartT=kamiT=1e9;clearBullets()},
   ammoUI:()=>{const r=$('ammoRing');return{segments:r.children.length,lit:r.querySelectorAll('path.on').length,low:r.classList.contains('low'),reloadHint:!$('reload').classList.contains('hidden'),text:$('ammoN').textContent,gun:gunDispKey}},

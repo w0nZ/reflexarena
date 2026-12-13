@@ -70,6 +70,11 @@ und einen Speicherpunkt: Neue Runs können dann ab diesem Sektor starten (mit St
 
 Nach jeder Welle fährt die Kamera zum nächsten, zufällig erzeugten Abschnitt mit neuer Deckung und Neonfarbe.
 
+## Waffen
+Pistole (Start), Gewehr und Schrotflinte (in der Werkstatt kaufbar), Wechsel mit **Q / Mausrad**. Jede Waffe hat
+Feuerrate, Streuung (wächst bei Dauerfeuer, Kreis am Fadenkreuz), Rückstoß und Reichweite – gezielte Einzelschüsse
+schlagen Dauerfeuer.
+
 ## Upgrades & Werkstatt
 
 - Nach jeder Welle **1 aus 3 Karten** wählen (Fadenkreuz-Klick oder 1/2/3, R = neu ziehen); alle 5 Wellen eine Kiste
