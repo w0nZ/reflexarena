@@ -431,6 +431,20 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     gameover „Game over“, record „New record“, boss „Boss incoming“, bossdown „Boss defeated“, phase „Phase two/three“.
     Empfehlung: MP3 oder OGG, mono, 44,1 kHz, Stille am Anfang/Ende abgeschnitten, Lautstärke normalisiert.
     Achtung: Dateien werden über `fetch`/`Audio` geladen → funktioniert online; lokal per `file://` je nach Browser eingeschränkt.
+  - **Neue Gegner-Ideen (Fabian, 13.12.2026):**
+    - **Self-Repair-Bot:** Bei Treffern fallen Teile ab (Arme/Kanone), er läuft los und sammelt sie wieder ein –
+      in dieser Phase muss man ihn erledigen, sonst repariert er sich vollständig.
+    - **Granaten-Bot:** wirft langsam fliegende Granaten in Bögen. Granaten lassen sich in der Luft abschießen, die
+      Explosion trifft umstehende Bots. Der Explosion kann man nicht ausweichen, nur in Deckung gehen.
+    - **Roboterhund** (vierbeinig, Gewehr auf dem Rücken): läuft von Kiste zu Kiste, bleibt stehen und schießt.
+    - **Grashüpfer/Frösche:** springen in Bögen von links nach rechts bzw. von Kiste zu Kiste – Sprungkurven sind
+      schwerer zu treffen als lineare Läufer.
+  - **Gegner-Fahrplan (Vorschlag, je Sektor ein neuer Gegner):** S2 (W6) Schild-Roboter · S3 (W11) Kamikaze-Drohne ·
+    S4 (W16) Roboterhund · S5 (W21) Grashüpfer/Frösche · S6 (W26) Granaten-Bot · S7 (W31) Self-Repair-Bot ·
+    S8 (W36) Scharfschütze · S9 (W41) Mörser-Roboter / Tarn-Roboter · S10 Elite-Varianten. Splitter und
+    Reparatur-Drohne als spätere Ergänzung. Reihenfolge kann sich mit den Bossen noch verschieben.
+  - **Unterschiedlich starke Angriffe (Fabian, 13.12.2026):** Schwer zu treffende Gegner machen nur ein halbes Herz
+    Schaden (umgesetzt ab v0.19: halbe Herzen).
   - **Boss- und Gegner-Konzept (v0.15 ff.):** Bosse: W5 Bulwark (rotierende Schildplatten, Kern kurz frei,
     3er-Salven), W10 Hive (Mutterschiff, Kamikaze-Drohnen, erst 4 Triebwerke, dann Kern), W15 Twin Sentinels
     (zwei Türme, abwechselnd, Schwachstelle nur beim Laden offen), W20 Juggernaut (marschiert auf dich zu,
