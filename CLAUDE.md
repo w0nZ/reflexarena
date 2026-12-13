@@ -497,10 +497,11 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     | v0.21 | (erledigt, v0.21.0) Boss **Hive** (Welle 10), Angriffsart Beschwörung |
     | v0.22 | (erledigt, v0.22.0) **Sound 2.0** auf Sample-Basis (Dateien sind Godot-tauglich): Klang pro Gegner-Angriffsart (Laser, Kugelfeuer, Explosion, Blitz, Flamme), bessere Treffer/Explosionen, Grundlage für Waffensounds |
     | v0.23 | (erledigt, v0.23.0) **Waffen 1:** Waffenwechsel (Mausrad/Q), Gewehr + Schrotflinte (eigene Sounds), Scatter-Shot-Karte umbauen |
-    | v0.24 | **Waffen 2:** MP (vollautomatisch, Taste halten, schnellster Bloom/Rückstoß) + Granatwerfer (eigene Sounds), Spezialangriff (rechte Maustaste) |
-    | v0.25 | **Flammenwerfer-Bot + Tesla-Bot** (Angriffsarten Flamme = Dauerstrahl, nur Positionswechsel; Blitz = springt über, Ducken) – nutzen das Robotermodell |
-    | v0.26 | **Sektoren mit eigenem Spielgefühl** (Mechanik statt Grafik): Gegner-Schwerpunkt, Modifikator/Gefahr und Musik-Variante pro Sektor, günstige Optik (Licht, Nebel, Partikel) |
-    | v0.27 | **Elemente** (Feuer/Eis/Blitz-Munition als Karten) + **Grind** (aufwertbare Karten, Fragmente) |
+    | v0.24 | **Waffen 2 – Energiewaffen:** Energie-Umbau (Ion-Pistole, Präzisionsgewehr, Streu-Blaster), **Loadout 2 Slots**, **Impulsgewehr** (3er-Salve), **Plasma-Sturmgewehr** (vollautomatisch, Überhitzung) |
+    | v0.25 | **Waffen 3:** **Schwerer Blaster** (Krit ×3), **Railgun** (aufladen, durchschlägt alles), **Granaten** auf der rechten Maustaste: EMP (Reboot 1,5 s), Explosion, Mörser (trifft hinter Deckung) |
+    | v0.26 | **Flammenwerfer-Bot + Tesla-Bot** (Angriffsarten Flamme = Dauerstrahl, nur Positionswechsel; Blitz = springt über, Ducken) – nutzen das Robotermodell |
+    | v0.27 | **Sektoren mit eigenem Spielgefühl** (Mechanik statt Grafik): Gegner-Schwerpunkt, Modifikator/Gefahr und Musik-Variante pro Sektor, günstige Optik (Licht, Nebel, Partikel) |
+    | v0.28 | **Elemente** (Feuer/Eis/Blitz-Munition als Karten) + **Grind** (aufwertbare Karten, Fragmente) |
     | → | **Godot-Entscheidung** (spätestens hier; vorher optional ein kleiner Godot-Prototyp zum Vergleich) |
     | danach | Je nach Entscheidung in Godot oder weiter im Web: Bosse Twin Sentinels, Juggernaut, Phantom, Mk II, **Overmind** (W50); Gegner Roboterhund, Frösche, Granaten-Bot, Self-Repair-Bot, Scharfschütze, Mörser, Tarn; echte 3D-Modelle; Sektor-Optik komplett; Karten mit sichtbarer Wirkung; Jahreszeiten/Events; Spielernamen + Rangliste (Steam); neues Menü-Design |
   - **Feedback Raphael (12.12.2026, 20:44), für später einplanen:**
@@ -554,7 +555,12 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     (nur Wechsel). Gegner: W6 Schild-Roboter, W11 Kamikaze-Drohne, W16 Scharfschütze, W21 Splitter,
     W26 Reparatur-Drohne, W31 Mörser-Roboter, W36 Tarn-Roboter, W41+ Elite-Varianten. Sektoren mit eigener
     Optik (Stadt, Industrie, Hafen, Rechenzentrum, Orbitalstation …). Boss-HP-Balken, eigene Musik-Ebene.
-  - **Waffen-Konzept (v0.23/v0.24)** (Wunsch Fabian): **Schrotflinte** (Streuschuss), **Gewehr** (weniger Schuss, mehr Durchschlag/
+  - **Waffen-Konzept 2.0 (13.12.2026, abgenommen):** Energiewaffen statt Patronen (Gegner sind Roboter), Grundtypen angelehnt an
+    Halo/Destiny, aber eigene Namen/Werte. Jede Waffe trainiert eine andere Zielfähigkeit: Ion-Pistole (Flicks), Impulsgewehr
+    (3er-Salve, ruhig halten), Plasma-Sturmgewehr (vollautomatisch, Überhitzung statt Magazin, Tracking), Präzisionsgewehr
+    (Distanz), Schwerer Blaster (Krit ×3), Streu-Blaster (Nahbereich), Railgun (aufladen, Timing). **Loadout: 2 Waffen pro Run**
+    + 1 Granatenart (rechte Maustaste, 2 Ladungen pro Welle, +1 alle 10 Kills). MP und Raketenwerfer gestrichen (Überschneidung).
+  - **Waffen-Konzept (v0.23/v0.24, alt)** (Wunsch Fabian): **Schrotflinte** (Streuschuss), **Gewehr** (weniger Schuss, mehr Durchschlag/
     Schaden), **MP/Maschinengewehr** (hohe Feuerrate, großes Magazin, wenig Schaden), **Granatwerfer** (Flächenschaden,
     wenig Munition). Alle in der Werkstatt mit Chips **freischaltbar**. Waffenwechsel per **Mausrad oder Q**;
     **rechte Maustaste** = Spezialangriff (pro Waffe eigener, z. B. Granate, Zielfernrohr, Dauerfeuer).
