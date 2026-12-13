@@ -131,6 +131,24 @@ button.sec{background:transparent;color:var(--cy);border:2px solid var(--cy);box
 .modes p{margin:8px 0 0;font-size:13px;color:#9fb3d9}
 button.alt{background:var(--pk);box-shadow:0 0 26px rgba(255,58,138,.6)}button.alt:hover{background:#ff7ab0}
 #wave.low{color:var(--rd);text-shadow:0 0 12px var(--rd)}
+/* ---- Enzyklopädie (v0.16) ---- */
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));gap:12px;margin-bottom:16px;text-align:left;align-items:start}
+.bcard{border:2px solid rgba(53,224,255,.45);border-radius:14px;background:linear-gradient(180deg,#121b33,#090e1d);padding:10px;display:flex;flex-direction:column;gap:5px;box-shadow:0 0 16px rgba(53,224,255,.15)}
+.bcard.locked{border-style:dashed;border-color:#3a4766;box-shadow:none}
+.bpic{position:relative;height:110px;border-radius:10px;background:radial-gradient(circle at 50% 60%,#1b2a50,#0a0f1e);display:grid;place-items:center;overflow:hidden}
+.bpic img{max-width:100%;max-height:100%}
+.bcard.locked .bpic img{filter:brightness(0) drop-shadow(0 0 1px #3a4766)}
+.bpic span{position:absolute;font:400 48px 'Russo One';color:#56657f}
+.bcard b{font:400 16px 'Russo One';color:#fff;text-align:center}
+.bcard.locked b{color:#56657f}
+.bcnt{font:800 11px Inter;letter-spacing:.5px;color:var(--gd);text-align:center;text-transform:uppercase}
+.bcard dl{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;margin:4px 0 0;font-size:12px}
+.bcard dt{color:#7f93b8}.bcard dd{margin:0;color:#dbe6ff}
+.bcard p{margin:2px 0 0;font-size:12px;line-height:1.4;color:#c8d6f0}
+.bcard .btip{color:#9fe8ff}
+.bcard .bhint{color:#56657f;text-align:center}
+.chestLoot{font:400 24px 'Russo One';color:var(--gd);text-shadow:0 0 14px rgba(255,201,58,.7);min-height:30px}
+
 /* ---- Menü & Einstellungen (v0.15) ---- */
 .nav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 .nav button.sec{margin:0}
@@ -284,6 +302,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
     </div>
     <div class="nav">
       <button class="sec" id="openShop">Werkstatt</button>
+      <button class="sec" id="openBest">Enzyklopädie</button>
       <button class="sec" id="openStats">Statistik</button>
       <button class="sec" id="openSettings">Einstellungen</button>
     </div>
@@ -323,6 +342,14 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
     </div>
     <div class="spane hidden" data-p="help"><div class="rules" id="helpRules"></div></div>
     <button class="sec" id="settingsBack">Zurück</button>
+  </div>
+</div>
+<div id="bestiary" class="screen hidden">
+  <div class="panel wide">
+    <h1 class="h2">ENZYKLOPÄDIE</h1>
+    <p class="sub" id="bestProg"></p>
+    <div id="bestList"></div>
+    <button class="sec" id="bestBack">Zurück</button>
   </div>
 </div>
 <div id="shop" class="screen hidden">
@@ -889,7 +916,7 @@ function spawnRobot(opt={}){
   g.scale.setScalar(RS);g.position.set(baseX,-HID,c.z-1.0);scene.add(g);
   // Reaktionstest: fast sofort sichtbar (ab ~30 ms über der Kiste), Messung ab da
   const quick=mode==='reaction';
-  const e={type:'robot',g,head,eyeMat,eyeBase,weak,orb,crate:c,armorParts,state:'rise',t:0,riseT:quick?0.08:0.2,hp:passive?1:(armored?2:1)+D.hpBonus(),armored,shots:0,fired:false,alive:true,charge:0,reactStart:gameTime+(quick?0.03:0.08),wait:0,
+  const e={type:'robot',g,head,eyeMat,eyeBase,weak,orb,crate:c,armorParts,wasArmored:armored,state:'rise',t:0,riseT:quick?0.08:0.2,hp:passive?1:(armored?2:1)+D.hpBonus(),armored,shots:0,fired:false,alive:true,charge:0,reactStart:gameTime+(quick?0.03:0.08),wait:0,
     passive,top:peek?-0.55:0,baseX,strafe:strafe?{amp:rand(0.6,1.0),sp:rand(1.2,2.2)*(Math.random()<0.5?-1:1),ph:rand(0,6)}:null,life:0};
   const crits=weak==='core'?[chest]:weak==='cell'?[cell]:[eye,eyeHit];
   tag(e,[body,chest,head,eye,armL,armR,...(cell?[cell]:[]),...(eyeHit?[eyeHit]:[])],crits);
@@ -932,6 +959,7 @@ function spawnDrone(){
   const d=buildDrone(false);const s=Math.random()<0.5?-1:1;
   d.g.scale.setScalar(1.3);d.g.position.set(s*rand(12,16),rand(4,6),SZ+rand(-20,-14));scene.add(d.g);
   const e={type:'drone',...d,state:'patrol',t:0,hp:((wave>=6&&Math.random()<0.3)?2:1)+D.hpBonus(),shots:0,fired:false,alive:true,vel:V(),wp:droneWp(),cool:rand(1.4,2.8),charge:0};
+  e.wasArmored=e.hp>1;
   if(e.hp>1){const ring=new THREE.Mesh(G.ring,M.plate);ring.rotation.x=Math.PI/2;d.g.add(ring);e.armorParts=[ring]}   // gepanzerte Drohne
   addPips(e,0.62);
   tag(e,d.parts,[d.light]);enemies.push(e);stats.spawned++;
@@ -940,20 +968,20 @@ function spawnFriendly(){
   const d=buildDrone(true);const dir=Math.random()<0.5?1:-1;
   d.g.scale.setScalar(1.3);d.g.position.set(-dir*21,rand(2.5,4.5),SZ+rand(-10,-3));scene.add(d.g);
   const e={type:'friendly',...d,dir,speed:rand(4,6),alive:true,t:0,baseY:d.g.position.y};
-  tag(e,d.parts,[]);enemies.push(e);
+  tag(e,d.parts,[]);enemies.push(e);seen('friendly');
 }
 // Herz-Drohne: selten, schnell, pink – Abschuss heilt 1 Herz
 function spawnHeart(){
   const d=buildDrone('heart');const dir=Math.random()<0.5?1:-1;
   d.g.scale.setScalar(1.2);d.g.position.set(-dir*20,rand(2.6,4.6),SZ+rand(-9,-3));scene.add(d.g);
   const e={type:'heart',...d,dir,speed:rand(6,8),alive:true,t:0,baseY:d.g.position.y};
-  tag(e,d.parts,[]);enemies.push(e);
+  tag(e,d.parts,[]);enemies.push(e);seen('heart');
 }
 function spawnGold(){
   const m=new THREE.Mesh(G.gold,M.gold);const dir=Math.random()<0.5?1:-1;
   m.position.set(-dir*17,rand(2,4.5),SZ+rand(-8,-2));scene.add(m);
   const e={type:'gold',g:m,dir,speed:rand(8,11),alive:true,t:0,baseY:m.position.y};
-  tag(e,[m],[]);enemies.push(e);
+  tag(e,[m],[]);enemies.push(e);seen('gold');
 }
 function removeEnemy(e){e.alive=false;scene.remove(e.g);if(e.crate)e.crate.busy=false;stopTone(e.snd);e.snd=null;endAim(e)}
 const hostiles=()=>enemies.filter(e=>e.alive&&((e.type==='robot'&&!e.passive)||e.type==='drone')).length;
@@ -1185,10 +1213,11 @@ const BASE_HEARTS=3,BASE_MAG=8,BASE_RELOAD=0.85;
 const CRIT_SET=['recycler','ricochet','vampire','chain','timewarp'];
 
 // ---- Meta (dauerhaft): Chips, Werkstatt-Stufen, freigeschaltete Karten
-let meta={chips:0,earned:0,up:{heart:0,mag:0,reroll:0,luck:0,start:0,second:0},unlocked:START_UNLOCKED.slice(),sectorMax:1};
+let meta={chips:0,earned:0,up:{heart:0,mag:0,reroll:0,luck:0,start:0,second:0},unlocked:START_UNLOCKED.slice(),sectorMax:1,bestiary:{}};
 try{
   const m=JSON.parse(localStorage.getItem(META_KEY)||'null');
   if(m){meta.chips=m.chips|0;meta.earned=m.earned|0;Object.assign(meta.up,m.up||{});meta.sectorMax=Math.max(1,m.sectorMax|0);
+    if(m.bestiary&&typeof m.bestiary==='object')meta.bestiary=m.bestiary;
     if(Array.isArray(m.unlocked))meta.unlocked=[...new Set([...START_UNLOCKED,...m.unlocked.filter(id=>CARD[id])])]}
 }catch(e){}
 if(DEV){meta.unlocked=CARDS.map(c=>c.id);meta.sectorMax=SECTORS.length}   // Testmodus: alles frei
@@ -1302,9 +1331,12 @@ function openPick(kind){
   pickChest=pickKind==='wave'&&wave%WAVES_PER_SECTOR===0;
   const el=$('pick');el.classList.remove('hidden');void el.offsetWidth;el.classList.add('on');
   if(pickChest){
-    el.innerHTML='<div class="chest"><div class="glow"></div><div class="box"></div><div class="lid"></div></div><div id="pickTitle">KISTE!</div>';
+    // Sektor-Belohnung: Kiste mit Chip-Paket + Kartenwahl mit garantierter epischer/legendärer Karte
+    const bonus=20+2*wave;
+    el.innerHTML='<div class="chest"><div class="glow"></div><div class="box"></div><div class="lid"></div></div><div id="pickTitle">SEKTOR-BELOHNUNG</div><div class="chestLoot" id="chestLoot"></div>';
     sfx.chest();
-    pickTimers.push(setTimeout(()=>{el.querySelector('.chest').classList.add('open');sfx.legend();flashScreen('#ffc93a')},900));
+    pickTimers.push(setTimeout(()=>{el.querySelector('.chest').classList.add('open');sfx.legend();flashScreen('#ffc93a');
+      addChips(bonus);const lt=$('chestLoot');if(lt)lt.textContent='◆ +'+Math.round(bonus*(1+0.5*L('bounty'))*runChipMul)+' Chips'},900));
     pickTimers.push(setTimeout(()=>dealHand(),1700));
   }else dealHand();
 }
@@ -1331,7 +1363,7 @@ function renderPick(){
   clearPickTimers();pickReady=false;
   const el=$('pick');el.innerHTML='';
   const title=document.createElement('div');title.id='pickTitle';
-  title.textContent=pickKind==='start'?`STARTPAKET – KARTE ${startPickTotal-startPicks+1} / ${startPickTotal}`:pickChest?'KISTE – WÄHLE EINE KARTE':'WÄHLE EIN UPGRADE';
+  title.textContent=pickKind==='start'?`STARTPAKET – KARTE ${startPickTotal-startPicks+1} / ${startPickTotal}`:pickChest?'SEKTOR-BELOHNUNG – WÄHLE EINE KARTE':'WÄHLE EIN UPGRADE';
   const row=document.createElement('div');row.className='cards';
   hand.forEach((c,i)=>row.append(cardEl(c,i)));
   const foot=document.createElement('div');foot.id='pickFoot';
@@ -1510,16 +1542,16 @@ const dmgFor=(crit,o)=>((crit?2:1+L('piercer'))*(L('glass')?2:1)*(o.mul||1));
 // o.bonus: Folgetreffer (Ricochet, Blitz, Explosion, Durchschlag …) – zählt nicht für Trefferquote und Krit-Serie
 function hitEnemy(e,part,point,o={}){
   if(e.type==='friendly'){
-    stats.friendly++;sfx.bad();explode(point,0x3dff8a,16,1);removeEnemy(e);breakCritStreak();
+    stats.friendly++;sfx.bad();explode(point,0x3dff8a,16,1);removeEnemy(e);breakCritStreak();killed('friendly');
     floatText(point,'NICHT SCHIESSEN!','r');score=Math.max(0,score-250);playerHit(true);return;
   }
   const bonus=!!o.bonus,crit=!bonus&&part==='crit';
   if(!bonus){stats.hits++;hmT=0.12}
   if(e.type==='gold'){                        // keine Schwachstelle → Krit-Serie bleibt unberührt
-    stats.gold++;sfx.gold();explode(point,0xffc93a,20,1);removeEnemy(e);combo++;
+    stats.gold++;sfx.gold();explode(point,0xffc93a,20,1);removeEnemy(e);combo++;killed('gold');
     addScore(300,point,'BONUS · ◆5','g');addChips(5);
   }else if(e.type==='heart'){                  // Herz-Drohne heilt
-    stats.hearts=(stats.hearts||0)+1;sfx.gold();explode(point,0xff5fa2,22,1);removeEnemy(e);combo++;
+    stats.hearts=(stats.hearts||0)+1;sfx.gold();explode(point,0xff5fa2,22,1);removeEnemy(e);combo++;killed('heart');
     addScore(100,point,lives<maxLives?'+1 ♥':'BONUS','g');lives=Math.min(maxLives,lives+1);
   }else{
     if(!bonus){critHit(crit);if(crit)onCritHit()}else sfx.hit();
@@ -1546,6 +1578,7 @@ function hitEnemy(e,part,point,o={}){
         sfx.boom();shake=Math.max(shake,0.12);
         const hp=(e.crit||e.head).getWorldPosition(V());explode(hp,0xff8a3a,24,1);removeEnemy(e);
         addScore(base,hp,label,crit?'g':'',crit);onKill();addChips(crit?2:1);
+        killed(e.passive?'popup':e.wasArmored?'armored':e.top<0?'peeker':'robot');
         if(crit)onCritKill(hp,e);
       }
     }else if(e.type==='drone'){
@@ -1555,14 +1588,14 @@ function hitEnemy(e,part,point,o={}){
         stats.kills++;stats.tkills++;if(!e.fired)stats.preempt++;sfx.boom();shake=Math.max(shake,0.12);
         if(crit)stats.heads++;
         const pos=e.g.position.clone();explode(pos,0x35e0ff,26,1.1);removeEnemy(e);
-        addScore(crit?220:150,pos,crit?'CRIT':'',crit?'g':'c',crit);onKill();addChips(crit?2:1);
+        addScore(crit?220:150,pos,crit?'CRIT':'',crit?'g':'c',crit);onKill();addChips(crit?2:1);killed(e.wasArmored?'armoredDrone':'drone');
         if(crit)onCritKill(pos,e);
       }
     }else if(e.type==='runner'){
       stats.kills++;if(crit)stats.heads++;
       sfx.boom();const pos=e.g.position.clone();pos.y+=0.5;
       explode(pos,0x35e0ff,16,0.8);removeEnemy(e);
-      addScore(crit?120:80,pos,crit?'CRIT':'',crit?'g':'c',crit);onKill();addChips(crit?2:1);
+      addScore(crit?120:80,pos,crit?'CRIT':'',crit?'g':'c',crit);onKill();addChips(crit?2:1);killed('runner');
       if(crit)onCritKill(pos,e);
     }
   }
@@ -2082,7 +2115,7 @@ $('pause').classList.remove('hidden');if(locked())document.exitPointerLock()}
 function resume(){state='play';$('pause').classList.add('hidden');last=performance.now();initAudio();resumeChargeTones();music.setMood(waveState==='pick'?'pause':'game');lock()}
 function gameOver(){
   state='over';if(locked())document.exitPointerLock();hudAll();music.setMood('over');
-  slowT=0;slowF=1;$('slow').style.opacity=0;awardChips();
+  slowT=0;slowF=1;$('slow').style.opacity=0;awardChips();saveMeta();
   for(const e of enemies){stopTone(e.snd);e.snd=null}
   clearBullets();$('warn').style.opacity=0;
   const r=stats.reactions,avg=r.length?Math.round(r.reduce((a,b)=>a+b,0)/r.length):0,bestR=r.length?Math.min(...r):0;
@@ -2152,7 +2185,7 @@ $('start').addEventListener('click',()=>startGame('waves'));
 $('startRT').addEventListener('click',()=>startGame('reaction'));
 $('again').addEventListener('click',()=>startGame());
 $('resume').addEventListener('click',resume);
-function toMenu(){awardChips();setTimeout(renderSectorSel,0);closePickNow();slowT=0;slowF=1;$('slow').style.opacity=0;state='menu';clearScene();['pause','over'].forEach(id=>$(id).classList.add('hidden'));$('menu').classList.remove('hidden');$('best').textContent=bestText();hudAll();music.setMood('menu');applyUpdate()}
+function toMenu(){awardChips();saveMeta();setTimeout(renderSectorSel,0);closePickNow();slowT=0;slowF=1;$('slow').style.opacity=0;state='menu';clearScene();['pause','over'].forEach(id=>$(id).classList.add('hidden'));$('menu').classList.remove('hidden');$('best').textContent=bestText();hudAll();music.setMood('menu');applyUpdate()}
 $('quit').addEventListener('click',toMenu);
 $('toMenu').addEventListener('click',toMenu);
 $('openStats').addEventListener('click',openStats);
@@ -2364,6 +2397,7 @@ addEventListener('keydown',e=>{
     if(settingsOpen())closeSettings();
     else if(!$('statsS').classList.contains('hidden'))closeStats();
     else if(!$('shop').classList.contains('hidden'))closeShop();
+    else if(!$('bestiary').classList.contains('hidden'))closeBestiary();
     else if(state==='play')pause();
     return;
   }
@@ -2397,6 +2431,117 @@ addEventListener('resize',()=>{
   placeCross();
 });
 resetStats();hudAll();
+
+// ---------- Enzyklopädie ----------
+// Gegner/Bosse werden mit dem ersten Abschuss sichtbar, Sonderziele (grün, pink, gold) schon beim ersten Sichten.
+// Zähler: meta.bestiary[id] = {k: Abschüsse/Treffer, s: gesichtet}. Geplante Gegner/Bosse stehen als „???“ drin.
+const BESTIARY=[
+  {id:'robot',cat:'enemy',name:'Roboter',model:'robot',hp:'1 · +1 ab Welle 16, danach alle 10 Wellen +1',weak:'Auge, Brustkern oder Energiezelle an der Schulter (rot)',from:1,pts:'100 · Krit +50 · Tempo bis +100',
+    info:'Taucht hinter Kisten auf, zielt mit Laser, lädt auf und feuert bis zu 2×. Manche gleiten seitlich.',tip:'Schwachstelle treffen, bevor er schießt – sonst kurz vor dem Schuss ausweichen.'},
+  {id:'armored',cat:'enemy',name:'Gepanzerter Roboter',model:'armored',hp:'2 · plus Extra-HP ab Welle 16',weak:'wie Roboter – ein Krit knackt den Panzer sofort',from:6,pts:'100 · Krit +50',
+    info:'Goldene Kanten und Schulterplatten. Körpertreffer reißen nur die Panzerung ab.',tip:'Krits sparen einen Schuss – oder Armor Piercer nehmen.'},
+  {id:'peeker',cat:'enemy',name:'Späher',model:'robot',hp:'1 · plus Extra-HP ab Welle 16',weak:'Auge',from:4,pts:'100 · Krit +50',
+    info:'Zeigt nur den Kopf über der Kiste und feuert von dort.',tip:'Kleines Ziel: ruhig zielen statt hektisch klicken.'},
+  {id:'popup',cat:'enemy',name:'Pop-up-Ziel',model:'popup',hp:'1',weak:'cyan Auge',from:1,pts:'100 · Tempo-Bonus',
+    info:'Heller Roboter, schießt nicht und ist nur ca. 1 s sichtbar. Die Reaktionszeit wird gemessen.',tip:'Reiner Reflex – treffen, bevor er wieder abtaucht.'},
+  {id:'runner',cat:'enemy',name:'Läufer',model:'runner',hp:'1',weak:'cyan Visier',from:1,pts:'80 · Krit 120',
+    info:'Spinnenroboter, rennt quer durchs Bild und schießt nicht.',tip:'Leicht vorhalten – er ist in ca. 3 s weg.'},
+  {id:'drone',cat:'enemy',name:'Drohne',model:'drone',hp:'1 · plus Extra-HP ab Welle 16',weak:'Licht an der Front',from:1,pts:'150 · Krit 220',
+    info:'Fliegt Wegpunkte ab, lädt auf, feuert bis zu 3× und fliegt dann davon.',tip:'Beim Aufladen wird sie langsamer – dann das Licht treffen.'},
+  {id:'armoredDrone',cat:'enemy',name:'Gepanzerte Drohne',model:'armoredDrone',hp:'2 oder mehr',weak:'Licht an der Front',from:6,pts:'150 · Krit 220',
+    info:'Drohne mit goldenem Ring und mehr Lebenspunkten.',tip:'Krits halbieren die nötigen Treffer.'},
+  {id:'shield',cat:'enemy',future:true},{id:'kamikaze',cat:'enemy',future:true},{id:'sniper',cat:'enemy',future:true},
+  {id:'splitter',cat:'enemy',future:true},{id:'medic',cat:'enemy',future:true},{id:'mortar',cat:'enemy',future:true},{id:'cloak',cat:'enemy',future:true},
+  {id:'b5',cat:'boss',future:true,hint:'Boss · Welle 5'},{id:'b10',cat:'boss',future:true,hint:'Boss · Welle 10'},{id:'b15',cat:'boss',future:true,hint:'Boss · Welle 15'},
+  {id:'b20',cat:'boss',future:true,hint:'Boss · Welle 20'},{id:'b25',cat:'boss',future:true,hint:'Boss · Welle 25'},{id:'b50',cat:'boss',future:true,hint:'Final Boss · Welle 50'},
+  {id:'friendly',cat:'special',name:'Grüne Drohne',model:'friendly',seen:true,hp:'1',weak:'–',from:2,pts:'−250 bei Treffer',
+    info:'Verbündete Drohne. Ein Treffer kostet ein Leben und 250 Punkte.',tip:'Impulskontrolle: grün = Finger weg.'},
+  {id:'heart',cat:'special',name:'Herz-Drohne',model:'heart',seen:true,hp:'1',weak:'–',from:1,pts:'100 · +1 Herz',
+    info:'Selten, schnell und pink. Ein Abschuss heilt ein Herz.',tip:'Immer ein Auge auf den Himmel – sie ist schnell weg.'},
+  {id:'gold',cat:'special',name:'Goldener Kristall',model:'gold',seen:true,hp:'1',weak:'–',from:1,pts:'300 · +5 Chips',
+    info:'Fliegt sehr schnell quer durchs Bild.',tip:'Mitziehen und früh abdrücken.'}
+];
+const BCATS=[['enemy','Gegner'],['boss','Bosse'],['special','Besondere Ziele']];
+function bEntry(id){return meta.bestiary[id]||(meta.bestiary[id]={k:0,s:0})}
+function killed(id){bEntry(id).k++}
+function seen(id){bEntry(id).s=1}
+const bKnown=b=>!b.future&&(DEV||(b.seen?(bEntry(b.id).s||bEntry(b.id).k):bEntry(b.id).k>0));
+// 3D-Vorschau: eigener kleiner Renderer, jedes Modell wird einmal gerendert und als Bild zwischengespeichert
+let pvR=null,pvScene=null,pvCam=null;const pvCache={};
+function robotModel(kind){
+  const g=new THREE.Group(),armored=kind==='armored',popup=kind==='popup';
+  const body=new THREE.Mesh(G.body,armored?M.armor:popup?M.popup:M.robot);body.position.y=1.05;
+  const chest=new THREE.Mesh(G.chest,M.cyan);chest.position.set(0,1.15,0.31);
+  const head=new THREE.Mesh(G.head,armored?M.armor:M.dark);head.position.y=1.78;
+  const eye=new THREE.Mesh(G.eye,new THREE.MeshBasicMaterial({color:popup?0x35e0ff:0xff2a3a}));eye.position.set(0,1.8,0.26);
+  const ant=new THREE.Mesh(G.ant,M.dark);ant.position.set(0.18,2.12,0);
+  const aL=new THREE.Mesh(G.arm,M.dark);aL.position.set(-0.6,1.1,0.1);const aR=new THREE.Mesh(G.arm,M.dark);aR.position.set(0.6,1.1,0.15);
+  g.add(body,chest,head,eye,ant,aL,aR);
+  if(armored){const eb=new THREE.LineSegments(G.bodyEdges,M.armorEdge);eb.position.copy(body.position);const eh=new THREE.LineSegments(G.headEdges,M.armorEdge);eh.position.copy(head.position);
+    const pl=new THREE.Mesh(G.plate,M.plate);pl.position.set(-0.6,1.28,0.1);const pr=new THREE.Mesh(G.plate,M.plate);pr.position.set(0.6,1.28,0.15);g.add(eb,eh,pl,pr)}
+  return g;
+}
+function buildPreview(model){
+  if(model==='robot'||model==='armored'||model==='popup')return robotModel(model);
+  if(model==='runner'){const g=new THREE.Group(),b=new THREE.Mesh(G.rBody,M.robot);b.position.y=0.42;const v=new THREE.Mesh(G.rVisor,M.cyan);v.position.set(0,0.47,0.31);
+    g.add(b,v);for(const[x,z]of[[0.4,0.22],[-0.4,0.22],[0.4,-0.22],[-0.4,-0.22]]){const l=new THREE.Mesh(G.rLeg,M.dark);l.position.set(x,0.2,z);g.add(l)}g.rotation.y=-0.6;return g}
+  if(model==='drone'||model==='armoredDrone'||model==='friendly'||model==='heart'){
+    const d=buildDrone(model==='friendly'?true:model==='heart'?'heart':false);
+    if(model==='armoredDrone'){const r=new THREE.Mesh(G.ring,M.plate);r.rotation.x=Math.PI/2;d.g.add(r)}
+    d.g.rotation.x=0.45;return d.g;
+  }
+  if(model==='gold'){const m=new THREE.Mesh(G.gold,M.gold);m.rotation.set(0.4,0.6,0);return m}
+  return null;
+}
+function previewImg(model){
+  if(pvCache[model]!==undefined)return pvCache[model];
+  try{
+    if(!pvR){
+      pvR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});pvR.setPixelRatio(1);pvR.setSize(240,170);
+      pvScene=new THREE.Scene();pvScene.add(new THREE.HemisphereLight(0xc8d8ff,0x202036,1.0));
+      const dl=new THREE.DirectionalLight(0xffffff,0.9);dl.position.set(3,4,5);pvScene.add(dl);
+      pvCam=new THREE.PerspectiveCamera(32,240/170,0.1,60);
+    }
+    const g=buildPreview(model);if(!g)return pvCache[model]='';
+    pvScene.add(g);g.updateMatrixWorld(true);
+    const box=new THREE.Box3().setFromObject(g),c=box.getCenter(V()),r=box.getSize(V()).length();
+    pvCam.position.set(c.x+r*0.45,c.y+r*0.3,c.z+r*1.35);pvCam.lookAt(c);
+    pvR.render(pvScene,pvCam);pvCache[model]=pvR.domElement.toDataURL();pvScene.remove(g);
+  }catch(e){pvCache[model]=''}
+  return pvCache[model];
+}
+function renderBestiary(){
+  const list=$('bestList');list.innerHTML='';
+  const real=BESTIARY.filter(b=>!b.future),known=real.filter(bKnown).length;
+  $('bestProg').textContent=`${known} von ${BESTIARY.length} entdeckt`+(DEV?' (Testmodus: alles sichtbar)':'');
+  for(const[cat,title]of BCATS){
+    const h=document.createElement('h3');h.className='sh3';h.textContent=title;list.append(h);
+    const grid=document.createElement('div');grid.className='bgrid';list.append(grid);
+    for(const b of BESTIARY.filter(x=>x.cat===cat)){
+      const ok=bKnown(b),d=document.createElement('div');d.className='bcard'+(ok?'':' locked');
+      const pic=document.createElement('div');pic.className='bpic';
+      const src=b.model?previewImg(b.model):'';
+      if(src){const img=document.createElement('img');img.src=src;img.alt='';pic.append(img)}
+      if(!ok){const q=document.createElement('span');q.textContent='?';pic.append(q)}
+      const n=document.createElement('b');n.textContent=ok?b.name:'???';
+      d.append(pic,n);
+      if(ok){
+        const e=bEntry(b.id),cnt=document.createElement('div');cnt.className='bcnt';
+        cnt.textContent=b.id==='friendly'?(e.k?e.k+'× getroffen (autsch)':'gesichtet'):(e.k?e.k+'× besiegt':'gesichtet');
+        const dl=document.createElement('dl');
+        for(const[k,v]of[['Leben',b.hp],['Schwachstelle',b.weak],['Ab Welle',b.from],['Punkte',b.pts]]){const dt=document.createElement('dt');dt.textContent=k;const dd=document.createElement('dd');dd.textContent=v;dl.append(dt,dd)}
+        const info=document.createElement('p');info.textContent=b.info;
+        const tip=document.createElement('p');tip.className='btip';tip.textContent='Tipp: '+b.tip;
+        d.append(cnt,dl,info,tip);
+      }else{const hint=document.createElement('p');hint.className='bhint';hint.textContent=b.hint||(b.future?'Noch nicht entdeckt':'Noch nicht besiegt');d.append(hint)}
+      grid.append(d);
+    }
+  }
+}
+function openBestiary(){$('menu').classList.add('hidden');$('bestiary').classList.remove('hidden');document.body.classList.add('stats-open');renderBestiary()}
+function closeBestiary(){$('bestiary').classList.add('hidden');$('menu').classList.remove('hidden');document.body.classList.remove('stats-open')}
+$('openBest').addEventListener('click',openBestiary);
+$('bestBack').addEventListener('click',closeBestiary);
 
 // ---------- Sektor-Speicherpunkte (Menü) ----------
 function renderSectorSel(){
@@ -2464,6 +2609,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdat
 window.__uid=0;
 if(/[?&]test\b/.test(location.search))window.__ra={
   info:()=>({state,mode,wave,lives,score,ammo,rtLeft,stats,critStreak,reloading,waveState,maxAmmo,maxLives,shield,chipsRun,slowT,version:VERSION}),
+  bestiary:()=>JSON.parse(JSON.stringify(meta.bestiary)),
   ups:()=>({ups:{...ups},order:upOrder.slice(),rerolls,hand:hand.map(c=>c&&c.id),pickReady,setActive,meta:JSON.parse(JSON.stringify(meta))}),
   give:id=>applyCard(id),
   setWave:n=>{wave=n},

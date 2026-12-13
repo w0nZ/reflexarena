@@ -17,6 +17,11 @@ keine Installation nötig. Three.js liegt in `vendor/`, das Spiel läuft also au
 - **Reaktionstest:** 60 Sekunden, je ein Pop-up-Ziel mit zufälliger Wartezeit, kein Gegenfeuer.
   Auswertung: Ø, Median, beste Zeit, Streuung (σ), Treffer, Verpasst, Trefferquote
 
+## Enzyklopädie
+
+Im Menü unter **Enzyklopädie**: alle Gegner, Bosse und Sonderziele als Karten mit Werten, Schwachstellen und Tipps.
+Neue Einträge erscheinen erst, wenn man den Gegner besiegt (bzw. das Sonderziel gesehen) hat.
+
 ## Testmodus
 
 `index.html?dev` (online: https://w0nz.github.io/reflexarena/?dev) startet einen Testmodus mit eigenem Spielstand:

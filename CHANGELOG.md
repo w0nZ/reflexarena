@@ -3,6 +3,14 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## Unveröffentlicht (Branch `feature/v0.16`)
+- **Enzyklopädie** (Menü): Karten mit 3D-Vorschau aus den echten Modellen, Leben, Schwachstelle, ab Welle,
+  Punkte, Verhalten, Tipp und Zähler („42× besiegt“). Bereiche Gegner, Bosse, Besondere Ziele.
+  Gegner erscheinen nach dem ersten Abschuss, grüne Drohne / Herz-Drohne / goldener Kristall beim ersten
+  Sichten; der Rest als Silhouette bzw. „???“ (inkl. Plätzen für geplante Gegner und die 6 Bosse).
+  Fortschritt „x von 23 entdeckt“. Testmodus zeigt alles
+- **Kiste = Sektor-Belohnung:** zusätzlich ein Chip-Paket (20 + 2 × Welle), Titel „SEKTOR-BELOHNUNG“
+
 ## 0.15.0 – 13.12.2026
 Neuer Startbildschirm & Einstellungen:
 - **Aufgeräumtes Hauptmenü:** Spielmodi, Sektor-Start, Werkstatt / Statistik / Einstellungen; Hinweis für

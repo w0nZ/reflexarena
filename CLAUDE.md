@@ -124,6 +124,16 @@ Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm
   Werkstatt-Stufen `SHOP`. Chips: Kill 1, Krit-Kill 2, Welle 3+wave, ×Bounty; Gutschrift bei Game Over oder Beenden (`awardChips`).
 - Gemessen (Bot, 3 Herzen, nimmt immer Karte 1): Welle 2–3, 40–66 Chips pro Run. Alles freischalten/kaufen ≈ 2.500 Chips.
 
+### Enzyklopädie (v0.16)
+- `BESTIARY` (id, cat `enemy|boss|special`, name, model, hp, weak, from, pts, info, tip; `future:true` = geplant, `seen:true`
+  = schon beim Sichten frei). Zähler `meta.bestiary[id] = {k, s}` über `killed(id)` / `seen(id)`; gespeichert bei
+  Spielende und Rückkehr ins Menü. Roboter-IDs: `popup` (passiv), `armored` (`e.wasArmored`), `peeker` (`e.top<0`),
+  sonst `robot`; Drohnen `armoredDrone` wenn hp > 1 beim Spawn.
+- 3D-Vorschau: eigener `WebGLRenderer` (`pvR`, 240×170), `buildPreview(model)` baut Modelle aus `G`/`M`, Ergebnis als
+  Data-URL in `pvCache`. **Neue Gegner/Bosse:** Eintrag in `BESTIARY` (statt `future`), `buildPreview`-Fall und
+  `killed('id')` im Kill-Zweig ergänzen.
+- Kiste (`pickChest`) gibt zusätzlich `20 + 2·wave` Chips (`#chestLoot`).
+
 ### Menü, Einstellungen & Tastenbelegung (v0.15)
 - Hauptmenü: Modi, `#sectorRow`, Navigation (`#openShop`, `#openStats`, `#openSettings`). Pause: `#pauseKeys`,
   Upgrades, `#openSettingsP`. Einstellungen `#settings` mit Reitern `.stab`/`.spane` (keys, mouse, gfx, audio, help);
@@ -356,7 +366,7 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     | v0.13 | (erledigt, v0.13.0) **Testmodus** (`?dev`): unendlich Chips, alles freigeschaltet, Startwelle wählen, unverwundbar, Karten geben, Welle überspringen, Gegner spawnen; eigener Spielstand, nichts wird gewertet |
     | v0.14 | (erledigt, v0.14.0, inkl. Herz-Optionen 1–4) **Sektoren** (10 × 5 Wellen) mit eigener Optik, Schwierigkeit auf 50 Wellen gestreckt, HUD „Sektor 2 · Welle 7“, **Sektoren als Speicherpunkte**: Start ab jedem erreichten Sektor wählbar (Balancing offen: weniger Chips / Ausgleichskarten beim späteren Einstieg) |
     | v0.15 | (erledigt, v0.15.0) **Neuer Startbildschirm + Einstellungen**: Reiter Steuerung (frei belegbare Tasten inkl. Maustasten/Mausrad, Konflikterkennung, Standard), Maus, Grafik, Audio (neu: Effekt-Lautstärke), Anleitung; aus Menü und Pause erreichbar |
-    | v0.16 | **Gegner-Enzyklopädie** (Karten mit 3D-Vorschau, Leben, Schwachstellen, Tipps; erst nach Abschuss bzw. Sichtung sichtbar, Rest „?“; Abschuss-Zähler) + **Kiste als Sektor-Belohnung** (zusätzlich Chip-Paket, später Fragmente) |
+    | v0.16 | (umgesetzt, Branch `feature/v0.16`) **Gegner-Enzyklopädie** (Karten mit 3D-Vorschau, Leben, Schwachstellen, Tipps; erst nach Abschuss bzw. Sichtung sichtbar, Rest „?“; Abschuss-Zähler) + **Kiste als Sektor-Belohnung** (zusätzlich Chip-Paket, später Fragmente) |
     | danach | Treffer-Feedback/Krit-Combo (Feedback Raphael), dann Boss-System |
     | v0.17 | **Boss-System** (Lebensbalken, Phasen, Salven-Angriff) + Boss **Bulwark** (Welle 5) |
     | v0.18 | **Schild-Roboter + Kamikaze-Drohne** |
