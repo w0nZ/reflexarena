@@ -515,10 +515,11 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     | v0.22 | (erledigt, v0.22.0) **Sound 2.0** auf Sample-Basis (Dateien sind Godot-tauglich): Klang pro Gegner-Angriffsart (Laser, Kugelfeuer, Explosion, Blitz, Flamme), bessere Treffer/Explosionen, Grundlage für Waffensounds |
     | v0.23 | (erledigt, v0.23.0) **Waffen 1:** Waffenwechsel (Mausrad/Q), Gewehr + Schrotflinte (eigene Sounds), Scatter-Shot-Karte umbauen |
     | v0.24 | (erledigt, v0.24.0) **Waffen 2 – Energiewaffen:** Energie-Umbau (Ion-Pistole, Präzisionsgewehr, Streu-Blaster), **Loadout 2 Slots**, **Impulsgewehr** (3er-Salve), **Plasma-Sturmgewehr** (vollautomatisch, Überhitzung) |
-    | v0.25 | **Waffen 3:** **Schwerer Blaster** (Krit ×3), **Railgun** (aufladen, durchschlägt alles), **Granaten** auf der rechten Maustaste: EMP (Reboot 1,5 s), Explosion, Mörser (trifft hinter Deckung) |
-    | v0.26 | **Flammenwerfer-Bot + Tesla-Bot** (Angriffsarten Flamme = Dauerstrahl, nur Positionswechsel; Blitz = springt über, Ducken) – nutzen das Robotermodell |
-    | v0.27 | **Sektoren mit eigenem Spielgefühl** (Mechanik statt Grafik): Gegner-Schwerpunkt, Modifikator/Gefahr und Musik-Variante pro Sektor, günstige Optik (Licht, Nebel, Partikel) |
-    | v0.28 | **Elemente** (Feuer/Eis/Blitz-Munition als Karten) + **Grind** (aufwertbare Karten, Fragmente) |
+    | v0.25 | **Waffen 3:** **Schwerer Blaster** (Krit ×3), **Railgun** (aufladen, durchschlägt alles), **Granaten** auf der rechten Maustaste: EMP (Reboot 1,5 s), Explosion, Mörser (trifft hinter Deckung), **Waffenkammer** nach jedem Sektor (Loadout neu wählen) |
+    | v0.26 | **Karten 2.0:** Waffen-Mods (Karte einer der 2 Waffen zuordnen, bleiben für den Run an der Waffe, max. 3, am Modell sichtbar) + Spieler-Karten (global), waffenspezifische Karten, mehr Set-Boni |
+    | v0.27 | **Flammenwerfer-Bot + Tesla-Bot** (Angriffsarten Flamme = Dauerstrahl, nur Positionswechsel; Blitz = springt über, Ducken) – nutzen das Robotermodell |
+    | v0.28 | **Sektoren mit eigenem Spielgefühl** (Mechanik statt Grafik): Gegner-Schwerpunkt, Modifikator/Gefahr und Musik-Variante pro Sektor, günstige Optik (Licht, Nebel, Partikel) |
+    | v0.29 | **Elemente** (Feuer/Eis/Blitz-Munition als Karten) + **Grind** (aufwertbare Karten, Fragmente) |
     | → | **Godot-Entscheidung** (spätestens hier; vorher optional ein kleiner Godot-Prototyp zum Vergleich) |
     | danach | Je nach Entscheidung in Godot oder weiter im Web: Bosse Twin Sentinels, Juggernaut, Phantom, Mk II, **Overmind** (W50); Gegner Roboterhund, Frösche, Granaten-Bot, Self-Repair-Bot, Scharfschütze, Mörser, Tarn; echte 3D-Modelle; Sektor-Optik komplett; Karten mit sichtbarer Wirkung; Jahreszeiten/Events; Spielernamen + Rangliste (Steam); neues Menü-Design |
   - **Feedback Raphael (12.12.2026, 20:44), für später einplanen:**
@@ -611,6 +612,9 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
       (z. B. Flammenwerfer-Roboter auf kurze Distanz, Blitz bei Boss Twin Sentinels).
     - **Offen:** reine WebAudio-Synthese (heute) vs. lizenzfreie Samples (CC0, z. B. Kenney, Sonniss-GDC-Pakete) als Basis +
       Synthese-Schichten. Samples klingen deutlich besser, kosten ~1–3 MB.
+  - **Karten 2.0 / Skill-Tree (abgenommen 13.12.2026):** pro Run zufällige Karten (Waffen-Mods + Spieler-Karten + Sets),
+    dauerhaft ein **Skill-Tree in der Werkstatt** statt der flachen Liste (= Grind). Kein Skill-Tree pro Run. Waffenpreise
+    (150–250) später mit dem Skill-Tree neu abstimmen (Messung: 40–66 Chips pro Run).
   - **Grind-Konzept** (Wunsch Fabian): mehr Karten und **aufwertbare Karten** (dauerhafte
     Kartenstufen in der Werkstatt, z. B. über Karten-Fragmente aus Kisten), ggf. Waffen-Upgrades;
     alternativ/zusätzlich **weniger Chips** pro Run. Ziel: Fortschritt über viele Runs spürbar halten.
