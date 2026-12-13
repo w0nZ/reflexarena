@@ -501,7 +501,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
 <script>
 {
 // Version: bei jeder Änderung am Spiel erhöhen (einzige Quelle, auch für den Update-Check)
-const VERSION='0.21.0',VERSION_DATE='13.12.2026';
+const VERSION='0.21.1',VERSION_DATE='13.12.2026';
 // Testmodus (index.html?dev): unendlich Chips, alles frei, Startwelle wählbar, eigener Spielstand, nichts wird gewertet
 const DEV=/[?&]dev\b/.test(location.search);
 const META_KEY=DEV?'reflexArenaMetaDev':'reflexArenaMeta';
@@ -1266,18 +1266,21 @@ function setPlates(e,n){
   for(const m of e.hitMeshes)m.userData={e,part:(m===e.core||m===e.coreHit)?'crit':e.plates.includes(m)?'shield':'body'};
 }
 // ---- Hive (Welle 10): Mutterschiff, beschwört Kamikaze-Drohnen. Erst die 4 Triebwerke, dann der Kern. ----
-// Phase 1: 4–3 Triebwerke, Phase 2: 2–1 (schneller + normale Drohnen), Phase 3: Kern frei – öffnet sich zum Angriff (Salve).
-const HIVE={name:'HIVE',engineHp:10,coreHp:30,phases:[
-  {kamiT:3.4,maxKami:2,drone:0},
-  {kamiT:2.4,maxKami:3,drone:6},
+// Phase 1: 4–3 Triebwerke, Phase 2: 2–1 (schneller, Drohnen, Schilde: nur ein Triebwerk frei, wechselt nach 2 Treffern/1 Krit),
+// Phase 3: Kern frei – öffnet sich zum Angriff (Salve). Phase 1–2: gelegentlich langsame Kugel aus einem Triebwerk.
+const HIVE={name:'HIVE',engineHp:10,coreHp:30,slowShot:1.35,phases:[
+  {kamiT:3.4,maxKami:2,drone:0,slow:3.6},
+  {kamiT:2.6,maxKami:3,drone:7,slow:3.0,shields:true},
   {kamiT:3.0,maxKami:2,drone:8,open:3.2,closed:2.2,shots:3}]};
 let HG=null;
 function hiveGeo(){
   if(HG)return HG;
   HG={hull:new THREE.CylinderGeometry(3.0,2.2,1.0,6),dome:new THREE.SphereGeometry(1.5,16,8,0,Math.PI*2,0,Math.PI/2),
-    wing:new THREE.BoxGeometry(10.4,0.32,1.5),pod:new THREE.CylinderGeometry(0.62,0.72,1.8,12),intake:new THREE.CylinderGeometry(0.46,0.46,0.12,16),
+    wing:new THREE.BoxGeometry(10.4,0.32,1.5),pod:new THREE.CylinderGeometry(0.62,0.72,1.8,12),intake:new THREE.CylinderGeometry(0.5,0.5,0.12,16),critDot:new THREE.CylinderGeometry(0.19,0.19,0.16,14),
+    eShield:new THREE.SphereGeometry(1.05,18,12),
     flame:new THREE.ConeGeometry(0.42,1.2,10),core:new THREE.SphereGeometry(0.75,18,14),shut:new THREE.BoxGeometry(1.0,1.7,0.22),
     bay:new THREE.BoxGeometry(1.6,0.5,1.2),bayLight:new THREE.BoxGeometry(1.2,0.08,0.06)};
+  HG.shieldMat=new THREE.MeshStandardMaterial({color:0x35e0ff,emissive:0x0a6a7a,transparent:true,opacity:0.28,depthWrite:false});
   HG.hullEdges=new THREE.EdgesGeometry(HG.hull);HG.wingEdges=new THREE.EdgesGeometry(HG.wing);
   return HG;
 }
@@ -1288,10 +1291,12 @@ function buildHive(){
   const wing=new THREE.Mesh(H.wing,M.bossBody);wing.position.set(0,-0.1,0.2);wing.add(new THREE.LineSegments(H.wingEdges,M.armorEdge));
   const engines=[-4.6,-2.6,2.6,4.6].map(x=>{
     const pod=new THREE.Mesh(H.pod,M.dark);pod.rotation.x=Math.PI/2;pod.position.set(x,-0.55,0.2);
-    const intake=new THREE.Mesh(H.intake,new THREE.MeshBasicMaterial({color:0xff8a20}));intake.rotation.x=Math.PI/2;intake.position.set(x,-0.55,1.12);
+    const intakeMat=new THREE.MeshBasicMaterial({color:0xff8a20}),intake=new THREE.Mesh(H.intake,intakeMat);intake.rotation.x=Math.PI/2;intake.position.set(x,-0.55,1.12);
+    const dot=new THREE.Mesh(H.critDot,M.weak);dot.rotation.x=Math.PI/2;dot.position.set(x,-0.55,1.16);   // kleine Krit-Zone, Ring = Körper
+    const shield=new THREE.Mesh(H.eShield,H.shieldMat);shield.scale.set(1,1,1.25);shield.position.set(x,-0.55,0.25);shield.visible=false;
     const flame=new THREE.Mesh(H.flame,new THREE.MeshBasicMaterial({color:0x35e0ff,transparent:true,opacity:0.7,blending:THREE.AdditiveBlending,depthWrite:false}));
     flame.rotation.x=-Math.PI/2;flame.position.set(x,-0.55,-1.3);
-    g.add(pod,intake,flame);return{pod,intake,flame,hp:HIVE.engineHp,alive:true,x}});
+    g.add(pod,intake,dot,flame,shield);return{pod,intake,intakeMat,dot,flame,shield,hp:HIVE.engineHp,alive:true,x,shielded:false}});
   const core=new THREE.Mesh(H.core,M.weak);core.position.set(0,-0.95,0.55);
   const shutL=new THREE.Mesh(H.shut,M.bShield),shutR=new THREE.Mesh(H.shut,M.bShield);shutL.position.set(-0.5,-0.95,1.35);shutR.position.set(0.5,-0.95,1.35);
   const bay=new THREE.Mesh(H.bay,M.dark);bay.position.set(0,-0.75,-1.0);
@@ -1302,28 +1307,39 @@ function buildHive(){
 function hiveZones(e){
   unflash(e);
   const eng=e.engines;
-  e.hitMeshes=[e.hull,e.dome,e.wing,e.shutL,e.shutR,e.core,...eng.flatMap(x=>[x.pod,x.intake])];e.crit=e.core;
+  e.hitMeshes=[e.hull,e.dome,e.wing,e.shutL,e.shutR,e.core,...eng.flatMap(x=>x.alive&&x.shielded?[x.shield,x.pod,x.intake,x.dot]:[x.pod,x.intake,x.dot])];e.crit=e.core;
   for(const m of e.hitMeshes){
-    const en=eng.find(x=>x.pod===m||x.intake===m);
-    m.userData={e,part:en?(en.alive?(m===en.intake?'crit':'body'):'hull'):m===e.core?'crit':(m===e.shutL||m===e.shutR)?'shield':'hull'};
+    const en=eng.find(x=>x.pod===m||x.intake===m||x.dot===m||x.shield===m);
+    m.userData={e,part:en?(m===en.shield?'shield':en.alive?(m===en.dot?'crit':'body'):'hull'):m===e.core?'crit':(m===e.shutL||m===e.shutR)?'shield':'hull'};
   }
 }
 const hiveEnginesLeft=e=>e.engines.filter(x=>x.alive).length;
+function hiveShields(e,on){                          // Phase 2: alle lebenden Triebwerke geschützt bis auf ein zufälliges anderes
+  const live=e.engines.filter(x=>x.alive),prev=live.find(x=>!x.shielded&&e.shieldsOn);
+  let free=null;
+  if(on&&live.length){const pool=live.length>1&&prev?live.filter(x=>x!==prev):live;free=pool[Math.floor(Math.random()*pool.length)]}
+  e.shieldsOn=on;e.freeHits=0;
+  for(const x of e.engines){x.shielded=on&&x.alive&&x!==free;x.shield.visible=x.shielded}
+  hiveZones(e);
+  if(on){sfx.clang();if(free){const q=free.pod.getWorldPosition(V());shockwave(q,0x35e0ff,1.2)}}
+}
 function hiveDamage(e,point,dmg,crit){
   const live=e.engines.filter(x=>x.alive);
   if(live.length){                                   // Triebwerk am nächsten zum Trefferpunkt
-    const en=live.map(x=>({x,d:x.pod.getWorldPosition(V()).distanceTo(point)})).sort((a,b)=>a.d-b.d)[0].x;
+    const open=live.filter(x=>!x.shielded),pool=open.length?open:live;
+    const en=pool.map(x=>({x,d:x.pod.getWorldPosition(V()).distanceTo(point)})).sort((a,b)=>a.d-b.d)[0].x;
     en.hp-=dmg;e.hp-=dmg;dmgNum(point,dmg,crit);
+    const shuffle=e.shieldsOn&&en.hp>0&&(crit||++e.freeHits>=2);       // freies Triebwerk: 2 Treffer oder 1 Krit → Schilde wechseln
     if(en.hp<=0){
-      e.hp+=-en.hp;en.alive=false;unflash(e);en.intake.material=M.dark;en.flame.visible=false;
+      e.hp+=-en.hp;en.alive=false;unflash(e);en.intake.material=M.dark;en.dot.visible=false;en.flame.visible=false;
       const pos=en.pod.getWorldPosition(V());explode(pos,0xff8a3a,40,1.4);shockwave(pos,0xff8a3a,2.2);smoke(pos);sfx.boom();shake=Math.max(shake,0.35);stopFor(0.08);
       addScore(300,pos,'ENGINE DOWN','g');
       const left=hiveEnginesLeft(e);
       if(left===0){e.phase=3;e.cyc='closed';e.cycT=1.2;callout('CORE EXPOSED','special');announcer.say('coreexposed');sfx.sting(8)}
       else if(left<=2&&e.phase<2){e.phase=2;callout('PHASE 2','special');announcer.say('phase2');sfx.sting(5)}
       else announcer.say('enginedown');
-      hiveZones(e);
-    }else{unflash(e);flashEnemy(e)}
+      hiveShields(e,e.phase===2&&left>0);
+    }else{unflash(e);flashEnemy(e);if(shuffle)setTimeout(()=>{if(e.alive&&e.bstate==='fight')hiveShields(e,true)},120)}
   }else{e.hp-=dmg;dmgNum(point,dmg,crit);unflash(e);flashEnemy(e)}
   updBossBar(e);
   if(e.hp<=0&&e.bstate==='fight'){
@@ -1354,8 +1370,24 @@ function updHive(e,dt){
   }
   // schwebt langsam hin und her, kippt mit zerstörten Triebwerken
   const lost=e.engines.filter(x=>!x.alive),tilt=lost.reduce((s,x)=>s+(x.x<0?1:-1),0)*0.05;
-  p.x=Math.sin(e.t*0.32)*3.2;p.y=6+Math.sin(e.t*1.1)*0.25-(4-hiveEnginesLeft(e))*0.2;
+  if(e.phase===2){                                   // unregelmäßige Ausfallschritte
+    e.dashT=(e.dashT??0)-dt;if(e.dashT<=0){e.dashT=rand(1.4,2.6);e.tx=clamp(p.x+(Math.random()<0.5?-1:1)*rand(2.5,5),-4.8,4.8)}
+    p.x+=clamp((e.tx??0)-p.x,-4.2*dt,4.2*dt);
+  }else p.x=Math.sin(e.t*(e.phase===1?0.5:0.32))*(e.phase===1?4.4:3.2);
+  p.y=6+Math.sin(e.t*1.3)*0.45-(4-hiveEnginesLeft(e))*0.2;
   e.g.rotation.z+=(tilt-e.g.rotation.z)*Math.min(1,dt*2);e.g.rotation.y=Math.sin(e.t*0.32)*0.08;
+  // langsame Kugel aus einem freien Triebwerk (Phase 1–2), vorher blinkt es weiß
+  if(ph.slow){
+    e.slowT=(e.slowT??2.5)-dt;
+    if(!e.slowEn&&e.slowT<=0.6){const c=e.engines.filter(x=>x.alive&&!x.shielded);e.slowEn=c[Math.floor(Math.random()*c.length)]||null}
+    if(e.slowEn&&!e.slowEn.alive)e.slowEn=null;
+    if(e.slowEn)e.slowEn.intakeMat.color.setHex(Math.sin(e.t*40)>0?0xffffff:0xff8a20);
+    if(e.slowT<=0&&canFire()){
+      const en=e.slowEn;e.slowEn=null;e.slowT=ph.slow*rand(0.85,1.2);
+      if(en&&en.alive){en.intakeMat.color.setHex(0xff8a20);lastEnemyFireT=gameTime;sfx.efire();
+        fireBullet(en.dot.getWorldPosition(V()),e,{time:HIVE.slowShot,size:2.2})}
+    }
+  }
   // Beschwörung
   e.kamiT-=dt;
   if(e.kamiT<=0){e.kamiT=ph.kamiT;if(enemies.filter(x=>x.alive&&x.type==='kamikaze').length<ph.maxKami)hiveLaunch(e)}
@@ -1542,15 +1574,16 @@ function floatText(pos,text,cls){
   fx.push({k:'x',d,p:pos.clone(),life:0.9,max:0.9});
 }
 // Gegnerprojektil: sichtbar, fliegt bulletT Sekunden; Treffer wird erst beim Ankommen entschieden
-function fireBullet(from,shooter){
-  // Ziel = aktueller Laserpunkt des Schützen (stehende Kopfhöhe), nicht deine aktuelle Position
-  const to=shooter&&shooter.aim?shooter.aim.clone():playerAimPoint();
+function fireBullet(from,shooter,o={}){
+  // Ziel = aktueller Laserpunkt des Schützen (stehende Kopfhöhe), nicht deine aktuelle Position; o.time/o.size: langsame, große Kugel
+  const to=shooter&&shooter.aim&&!o.time?shooter.aim.clone():playerAimPoint();
   to.x+=rand(-0.15,0.15);
   const dir=to.clone().sub(from),dist=dir.length();dir.normalize();
   const m=new THREE.Mesh(G.bullet,M.bullet),trail=new THREE.Mesh(G.trail,M.trail);
   const halo=new THREE.Mesh(G.bullet,M.halo);halo.scale.setScalar(2.3);m.add(halo);
+  if(o.size)m.scale.setScalar(o.size);
   m.position.copy(from);scene.add(m,trail);
-  fx.push({k:'b',m,trail,from:from.clone(),dir,dist,speed:dist/D.bulletT(),d:0,resolved:false,life:99,max:99,aimX:to.x,shooter,dmg:(shooter&&shooter.dmg)||1});
+  fx.push({k:'b',m,trail,from:from.clone(),dir,dist,speed:dist/(o.time||D.bulletT()),d:0,resolved:false,life:99,max:99,aimX:to.x,shooter,dmg:(shooter&&shooter.dmg)||1});
 }
 function updBullet(f,dt){
   f.d+=f.speed*dt;
@@ -3284,7 +3317,7 @@ if(/[?&]test\b/.test(location.search))window.__ra={
   boss:()=>{if(!boss)return null;const scr=m=>{const v=m.getWorldPosition(V()).project(camera);return{x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight}};
     return{kind:boss.kind,hp:boss.hp,maxHp:boss.maxHp,phase:boss.phase,state:boss.bstate,plates:boss.plates?boss.plates.length:0,
       engines:boss.engines?boss.engines.filter(x=>x.alive).length:0,open:boss.openK||0,
-      aims:boss.engines?(boss.engines.some(x=>x.alive)?boss.engines.filter(x=>x.alive).map(x=>scr(x.intake)):(boss.openK>0.8?[scr(boss.core)]:[])):[]}},
+      aims:boss.engines?(boss.engines.some(x=>x.alive)?boss.engines.filter(x=>x.alive&&!x.shielded).map(x=>scr(x.intake)):(boss.openK>0.8?[scr(boss.core)]:[])):[]}},
   info:()=>({state,mode,wave,lives,score,ammo,rtLeft,stats,critStreak,reloading,waveState,maxAmmo,maxLives,shield,chipsRun,slowT,hitStop,fov:camera.fov,parts:partActive,fx:fx.length,version:VERSION}),
   bestiary:()=>JSON.parse(JSON.stringify(meta.bestiary)),
   ups:()=>({ups:{...ups},order:upOrder.slice(),rerolls,hand:hand.map(c=>c&&c.id),pickReady,setActive,meta:JSON.parse(JSON.stringify(meta))}),
