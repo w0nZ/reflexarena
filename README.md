@@ -86,6 +86,10 @@ Nach jeder Welle fährt die Kamera zum nächsten, zufällig erzeugten Abschnitt 
 - **Mehrfach-Kills** innerhalb von 0,9 s: DOUBLE, TRIPLE, QUAD KILL, RAMPAGE
 - **Combo-Meilensteine** 10–100 (SHARP … PERFECTION) und Reaktions-Boni LIGHTNING, REFLEX MASTER, JUST IN TIME
 
+## Sound
+Effekte aus CC0-Samples (OpenGameArt: rubberduck, Kenney) plus Synthese, Gegnerangriffe mit eigenem Klang je Art
+und aus der richtigen Richtung. Quellen und Neu-Bauen: `audio/sfx/README.md`.
+
 ## Ansager
 Englischer Arena-Ansager für Meilensteine (Combo, Krit-Serien, Multikills, Reaktion), Wellenablauf und Warnungen.
 Wichtiges hat Vorrang, verpasste Ansagen verfallen, alles erscheint zusätzlich als Text. Einstellbar unter

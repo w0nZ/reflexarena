@@ -118,6 +118,7 @@ button.sec{background:transparent;color:var(--cy);border:2px solid var(--cy);box
 .sens{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 18px;color:#9fb3d9;font-size:14px;flex-wrap:wrap}
 .sens input{width:200px;accent-color:var(--cy)}
 .sens span{min-width:64px;text-align:left}
+.devsnd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-top:8px;width:100%}.devsnd button{font-size:12px;padding:4px 9px}
 .selx{font:inherit;font-size:14px;padding:6px 10px;border-radius:8px;border:1px solid var(--cy);background:#0b1224;color:#fff}
 #sectorSel{font:inherit;font-size:14px;padding:6px 10px;border-radius:8px;border:1px solid var(--cy);background:#0b1224;color:#fff;max-width:280px}
 .sens label{min-width:150px;text-align:right}
@@ -369,6 +370,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
       <label>Startwelle <input id="devWave" type="number" min="1" max="50" value="1"></label>
       <label><input type="checkbox" id="devGod"> Unverwundbar</label>
       <span class="hint">Werkstatt: ∞ Chips · Im Spiel: K = Welle überspringen · Pause: Karten geben, Gegner spawnen</span>
+      <div id="devSounds" class="devsnd"><b>Sound-Test</b></div>
     </div>
     <div id="sectorRow" class="sens hidden"><label for="sectorSel">Start ab</label><select id="sectorSel"></select><span></span></div>
     <div class="modes">
@@ -497,11 +499,12 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
 <div id="upd" class="hidden" role="status"><span id="updT"></span><button id="updB">Jetzt neu laden</button></div>
 <script src="vendor/three.min.js"></script>
 <script src="audio/ann/manifest.js"></script>
+<script src="audio/sfx/bank.js"></script>
 <script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
 <script>
 {
 // Version: bei jeder Änderung am Spiel erhöhen (einzige Quelle, auch für den Update-Check)
-const VERSION='0.21.1',VERSION_DATE='13.12.2026';
+const VERSION='0.22.0',VERSION_DATE='13.12.2026';
 // Testmodus (index.html?dev): unendlich Chips, alles frei, Startwelle wählbar, eigener Spielstand, nichts wird gewertet
 const DEV=/[?&]dev\b/.test(location.search);
 const META_KEY=DEV?'reflexArenaMetaDev':'reflexArenaMeta';
@@ -641,18 +644,71 @@ function drawGunDisplay(text,color){
 }
 
 // ---------- Audio ----------
-// Signalweg: Effekte → sfxBus → master; Musik → eigener Bus (siehe Abschnitt Musik) → master
-let AC=null,master=null,sfxBus=null,noiseBuf=null,muted=false;
+// Signalweg: Effekte → sfxBus (Lautstärke) → Kompressor → master; Hall-Send → Faltungshall → Kompressor;
+// Musik → eigener Bus (siehe Abschnitt Musik) → master.
+// Sound 2.0 (v0.22): CC0-Samples aus audio/sfx/bank.js (base64, per <script> geladen → klappt auch unter file://),
+// geschichtet mit Synthese (Knall/Sub). Fehlt die Bank, spielt die reine Synthese wie bisher.
+let AC=null,master=null,sfxBus=null,sfxComp=null,revSend=null,noiseBuf=null,muted=false;
+const bank={},smpCount={};let bankLoaded=false;
 const MASTER_VOL=0.45;
 function initAudio(){
   if(AC){if(AC.state==='suspended'&&!document.hidden)AC.resume();return}
   try{
     AC=new(window.AudioContext||window.webkitAudioContext)();
     master=AC.createGain();master.gain.value=muted?0:MASTER_VOL;master.connect(AC.destination);
-    sfxBus=AC.createGain();sfxBus.gain.value=typeof sfxVol==='number'?sfxVol:1;sfxBus.connect(master);
+    sfxComp=AC.createDynamicsCompressor();sfxComp.threshold.value=-14;sfxComp.knee.value=8;sfxComp.ratio.value=4;sfxComp.attack.value=0.003;sfxComp.release.value=0.18;
+    sfxComp.connect(master);
+    sfxBus=AC.createGain();sfxBus.gain.value=typeof sfxVol==='number'?sfxVol:1;sfxBus.connect(sfxComp);
+    // kurzer Hall (erzeugte Impulsantwort, 1,3 s) für Explosionen und große Schüsse
+    const ir=AC.createBuffer(2,Math.floor(AC.sampleRate*1.3),AC.sampleRate);
+    for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3.2)}
+    const conv=AC.createConvolver();conv.buffer=ir;revSend=AC.createGain();revSend.gain.value=0.5;revSend.connect(conv);conv.connect(sfxBus);
+    loadBank();
     noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);
     const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   }catch(e){AC=null}
+}
+// Samples dekodieren (Varianten: name_1, name_2 … → bank[name] = [Buffer, …])
+function loadBank(){
+  if(!AC||bankLoaded||!window.SFX_BANK)return;bankLoaded=true;
+  for(const[k,b64]of Object.entries(window.SFX_BANK)){
+    try{const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+      AC.decodeAudioData(u.buffer,ab=>{const n=k.replace(/_\d+$/,'');(bank[n]||(bank[n]=[])).push(ab)},()=>{})}catch(e){}
+  }
+}
+// Sample abspielen: zufällige Variante, leichte Tonhöhen-Streuung (jit), Stereo-Pan, Hall-Anteil (rev). false = nicht geladen
+function smp(name,{vol=1,rate=1,pan=0,jit=0.05,rev=0,delay=0}={}){
+  const l=bank[name];if(!AC||muted||!l||!l.length)return false;
+  try{
+    const t=AC.currentTime+delay,s=AC.createBufferSource(),g=AC.createGain();
+    smpCount[name]=(smpCount[name]||0)+1;
+    s.buffer=l[Math.floor(Math.random()*l.length)];s.playbackRate.value=rate*(1+(Math.random()*2-1)*jit);
+    g.gain.value=vol;s.connect(g);let out=g;
+    if(pan&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);out=p}
+    out.connect(sfxBus);
+    if(rev>0&&revSend){const r=AC.createGain();r.gain.value=rev;out.connect(r);r.connect(revSend)}
+    s.start(t);s.onended=()=>{try{out.disconnect()}catch(e){}};
+    return true;
+  }catch(e){return false}
+}
+// Knistern (Blitz): kurze Rauschimpulse in Hochpass
+function crackle(n,vol,pan=0){
+  if(!AC||muted)return;
+  for(let i=0;i<n;i++){const t=AC.currentTime+i*0.028+Math.random()*0.02,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
+    s.buffer=noiseBuf;f.type='highpass';f.frequency.value=2500+Math.random()*3000;g.gain.setValueAtTime(vol*(0.5+Math.random()*0.5),t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.025);
+    s.connect(f);f.connect(g);let out=g;if(pan&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);out=p}
+    out.connect(sfxBus);s.start(t,Math.random()*0.5);s.stop(t+0.03)}
+}
+// Flammenwerfer (für spätere Gegner): fauchendes Rauschen mit Flackern; liefert {stop()}
+function flameLoop(pan=0,vol=0.35){
+  if(!AC||muted)return{stop(){}};
+  const t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();
+  s.buffer=noiseBuf;s.loop=true;f.type='bandpass';f.frequency.value=700;f.Q.value=0.6;
+  lfo.frequency.value=9;lg.gain.value=vol*0.35;lfo.connect(lg);lg.connect(g.gain);
+  g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vol,t+0.12);
+  s.connect(f);f.connect(g);let out=g;if(pan&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);out=p}
+  out.connect(sfxBus);s.start(t);lfo.start(t);
+  return{stop(){try{const n=AC.currentTime;g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(g.gain.value,n);g.gain.linearRampToValueAtTime(0.0001,n+0.25);s.stop(n+0.3);lfo.stop(n+0.3)}catch(e){}}};
 }
 function tone(f0,f1,dur,vol,type){
   if(!AC||muted)return;const t=AC.currentTime;
@@ -676,17 +732,28 @@ function sweep(dur,f0,f1,vol){
   s.connect(f);f.connect(g);g.connect(sfxBus);s.start(t,Math.random()*0.4);s.stop(t+dur+0.02);
 }
 const seq=(fs,d,v,type)=>fs.forEach((f,i)=>setTimeout(()=>tone(f,f,d,v,type),i*70));
+// Angriffsart eines Schützen → eigener Klang (Laser, Kugelfeuer, Plasma …), damit man Angriffe am Ton erkennt
+const atkKind=e=>!e?'laser':e.type==='drone'?'laserhi':e.type==='boss'?(e.kind==='hive'?'laserheavy':'bullet'):'laser';
 const sfx={
-  shot(){noise(0.12,2800,0.55);tone(240,60,0.08,0.22)},
-  hit(){tone(900,1500,0.06,0.14)},
+  // Spielerwaffe: Sample (Knall) + Sub-Punch + kurzer Klick für den Anschlag
+  shot(){if(smp('gun',{vol:0.75,jit:0.06,rev:0.08})){tone(150,45,0.11,0.32,'sine');noise(0.03,6000,0.2)}else{noise(0.12,2800,0.55);tone(240,60,0.08,0.22)}},
+  hit(){smp('hit',{vol:0.2,rate:1.15,jit:0.1});tone(900,1500,0.06,0.1)},
   head(){tone(1300,2200,0.09,0.18,'triangle')},
-  boom(){noise(0.5,900,0.6);tone(130,40,0.35,0.28,'sawtooth')},
-  clang(){tone(1900,1800,0.14,0.14,'triangle');tone(2700,2600,0.1,0.07,'sine')},
-  empty(){tone(1200,1100,0.03,0.12)},
-  reload(){tone(500,700,0.05,0.14);setTimeout(()=>tone(800,1050,0.05,0.14),90)},
-  reloadStart(){tone(420,300,0.06,0.12,'square');noise(0.08,2500,0.18)},
-  efire(){tone(1700,180,0.18,0.16,'sawtooth')},
-  hurt(){tone(190,55,0.4,0.4,'sawtooth');noise(0.3,500,0.45)},
+  boom(pan=0){if(smp('boom',{vol:0.8,pan,jit:0.08,rev:0.2}))tone(110,35,0.3,0.35,'sine');else{noise(0.5,900,0.6);tone(130,40,0.35,0.28,'sawtooth')}},
+  bigBoom(pan=0){if(smp('explosion',{vol:1,pan,jit:0.06,rev:0.4})){tone(80,25,0.6,0.5,'sine');noise(0.4,600,0.35)}else{noise(0.8,700,0.7);tone(100,30,0.6,0.35,'sawtooth')}},
+  clang(){smp('clang',{vol:0.32,jit:0.08})||(tone(1900,1800,0.14,0.14,'triangle'),tone(2700,2600,0.1,0.07,'sine'))},
+  empty(){smp('click',{vol:0.6,jit:0.03})||tone(1200,1100,0.03,0.12)},
+  reload(){if(smp('magin',{vol:0.7,jit:0.04}))tone(700,950,0.04,0.06);else{tone(500,700,0.05,0.14);setTimeout(()=>tone(800,1050,0.05,0.14),90)}},
+  reloadStart(){smp('magout',{vol:0.6,jit:0.04})||(tone(420,300,0.06,0.12,'square'),noise(0.08,2500,0.18))},
+  // Gegnerschuss je Angriffsart (kind) und Richtung (pan)
+  efire(kind='laser',pan=0){
+    const o={laser:{v:0.5},laserhi:{v:0.4},laserheavy:{v:0.42,rev:0.25},bullet:{v:0.55,rev:0.15},plasma:{v:0.3,rate:0.75,rev:0.3}}[kind]||{v:0.5};
+    if(smp(kind,{vol:o.v,pan,rate:o.rate||1,jit:0.07,rev:o.rev||0.05})){if(kind==='bullet'||kind==='plasma')tone(kind==='plasma'?120:180,40,0.15,kind==='plasma'?0.1:0.2,'sine')}
+    else tone(1700,180,0.18,0.16,'sawtooth');
+  },
+  zap(pan=0){smp('zap',{vol:0.18,pan,rate:1.3,jit:0.1});crackle(6,0.14,pan)},
+  flame:flameLoop,
+  hurt(){smp('hurt',{vol:0.8,jit:0.05});tone(190,55,0.4,0.35,'sawtooth');noise(0.3,500,0.4)},
   gold(){seq([880,1175,1568],0.09,0.15,'triangle')},
   wave(){seq([523,659,784,1047],0.1,0.13,'triangle')},
   bad(){tone(320,140,0.35,0.3)},
@@ -704,7 +771,7 @@ const sfx={
   beep(p){const f=900+p*1100;tone(f,f,0.05,0.07+0.05*p,'square')},
   bossRise(){tone(55,130,1.5,0.3,'sawtooth');noise(1.3,420,0.3)},
   killConfirm(crit){tone(crit?1500:1100,crit?2400:1700,0.06,0.13,'square');tone(70,38,0.22,0.4,'sine')},
-  glass(){noise(0.35,7000,0.3);seq([2200,1700,1300,900],0.08,0.06,'triangle')},
+  glass(){smp('glass',{vol:0.5,jit:0.05})||(noise(0.35,7000,0.3),seq([2200,1700,1300,900],0.08,0.06,'triangle'))},
   whoosh(){sweep(0.28,600,4200,0.3)},
   crack(){noise(0.14,1400,0.35);tone(95,48,0.22,0.25,'sawtooth')},
   multi(n){seq(n>=5?[440,554,660,880,1109]:n>=4?[440,554,660,880]:n>=3?[440,554,660]:[440,660],0.09,0.17,'square')},
@@ -1194,7 +1261,7 @@ function updKamikaze(e,dt){
   e.lightMat.color.setHex(Math.sin(e.t*(10+40*e.charge))>0?0xff3344:0xffffff);
   if((e.beepT-=dt)<=0){sfx.beep(e.charge);e.beepT=0.08+0.45*(1-e.charge)}
   if(dist<0.6){                                   // Detonation an der Barriere
-    explode(p,0xff6a3a,30,1.3);shockwave(p,0xff6a3a,1.6);sfx.boom();shake=Math.max(shake,0.4);
+    explode(p,0xff6a3a,30,1.3);shockwave(p,0xff6a3a,1.6);sfx.bigBoom(panOf(p));shake=Math.max(shake,0.4);
     if(Math.abs(p.x-camera.position.x)<1.0&&duckT<0.55)playerHit(false,1);
     else{stats.dodged++;sfx.dodge();floatText(V(camX,BASE_Y-0.2,camZ-2.6),'AUSGEWICHEN!','c')}
     removeEnemy(e);
@@ -1332,7 +1399,7 @@ function hiveDamage(e,point,dmg,crit){
     const shuffle=e.shieldsOn&&en.hp>0&&(crit||++e.freeHits>=2);       // freies Triebwerk: 2 Treffer oder 1 Krit → Schilde wechseln
     if(en.hp<=0){
       e.hp+=-en.hp;en.alive=false;unflash(e);en.intake.material=M.dark;en.dot.visible=false;en.flame.visible=false;
-      const pos=en.pod.getWorldPosition(V());explode(pos,0xff8a3a,40,1.4);shockwave(pos,0xff8a3a,2.2);smoke(pos);sfx.boom();shake=Math.max(shake,0.35);stopFor(0.08);
+      const pos=en.pod.getWorldPosition(V());explode(pos,0xff8a3a,40,1.4);shockwave(pos,0xff8a3a,2.2);smoke(pos);sfx.bigBoom(panOf(pos));shake=Math.max(shake,0.35);stopFor(0.08);
       addScore(300,pos,'ENGINE DOWN','g');
       const left=hiveEnginesLeft(e);
       if(left===0){e.phase=3;e.cyc='closed';e.cycT=1.2;callout('CORE EXPOSED','special');announcer.say('coreexposed');sfx.sting(8)}
@@ -1384,7 +1451,7 @@ function updHive(e,dt){
     if(e.slowEn)e.slowEn.intakeMat.color.setHex(Math.sin(e.t*40)>0?0xffffff:0xff8a20);
     if(e.slowT<=0&&canFire()){
       const en=e.slowEn;e.slowEn=null;e.slowT=ph.slow*rand(0.85,1.2);
-      if(en&&en.alive){en.intakeMat.color.setHex(0xff8a20);lastEnemyFireT=gameTime;sfx.efire();
+      if(en&&en.alive){en.intakeMat.color.setHex(0xff8a20);lastEnemyFireT=gameTime;sfx.efire('plasma',panOf(en.pod.getWorldPosition(V())));
         fireBullet(en.dot.getWorldPosition(V()),e,{time:HIVE.slowShot,size:2.2})}
     }
   }
@@ -1407,7 +1474,7 @@ function updHive(e,dt){
       if(e.chargeT>=1.1){e.charging=false;e.salvo=ph.shots;e.shotT=0}
     }else if(e.salvo>0){
       e.charge=0.99;updAim(e,dt,from);e.shotT-=dt;
-      if(e.shotT<=0&&canFire()){lastEnemyFireT=gameTime;sfx.efire();fireBullet(from,e);flash.position.copy(from);flash.color.setHex(0xff3344);flash.intensity=3;
+      if(e.shotT<=0&&canFire()){lastEnemyFireT=gameTime;sfx.efire(atkKind(e),panOf(from));fireBullet(from,e);flash.position.copy(from);flash.color.setHex(0xff3344);flash.intensity=3;
         e.salvo--;e.shotT=FIRE_GAP;if(e.salvo<=0){endAim(e);e.charge=0}}
     }
     if(e.cycT<=0&&!e.charging&&e.salvo<=0){e.cyc='closed';e.cycT=ph.closed;sfx.clang()}
@@ -1456,7 +1523,7 @@ function updBoss(e,dt){
     const m=muzzle(),from=m.getWorldPosition(V());e.charge=0.99;updAim(e,dt,from);m.scale.setScalar(0.9);
     e.shotT-=dt;
     if(e.shotT<=0&&canFire()){
-      lastEnemyFireT=gameTime;sfx.efire();fireBullet(from,e);flash.position.copy(from);flash.color.setHex(0xff3344);flash.intensity=3;
+      lastEnemyFireT=gameTime;sfx.efire(atkKind(e),panOf(from));fireBullet(from,e);flash.position.copy(from);flash.color.setHex(0xff3344);flash.intensity=3;
       m.scale.setScalar(0.01);e.salvo--;e.cannonI++;e.shotT=FIRE_GAP;
       if(e.salvo<=0){endAim(e);e.charge=0;e.atkT=ph.cool}
     }
@@ -1484,7 +1551,7 @@ function bossDamaged(e){
 function bossFinish(e){
   const pos=e.core.getWorldPosition(V());
   unflash(e);debris(e);explode(pos,0xffc93a,60,1.8);explode(pos,0xff8a3a,40,1.4);shockwave(pos,0xffc93a,3.5);smoke(pos);
-  stopFor(0.15);fovPunch(2.5);shake=0.6;sfx.boom();sfx.killConfirm(true);
+  stopFor(0.15);fovPunch(2.5);shake=0.6;sfx.bigBoom();sfx.killConfirm(true);
   stats.kills++;stats.tkills++;stats.bosses=(stats.bosses||0)+1;killed(e.kind);
   const hive=e.kind==='hive';addScore(hive?3000:2500,pos,'BOSS','g');addChips(hive?40:30);onKill();
   if(hive)for(const x of enemies.slice())if(x.alive&&(x.type==='kamikaze'||x.type==='drone')){explode(x.g.position.clone(),0xff6a3a,16,0.8);removeEnemy(x)}   // Schwarm fällt mit
@@ -1897,7 +1964,7 @@ function nearest(pos,n,r,exclude){
     .filter(o=>o.d<r).sort((a,b)=>a.d-b.d).slice(0,n).map(o=>o.e);
 }
 function blast(pos,r,mul=1){
-  explode(pos,0xffd36a,30,1.3);shake=Math.max(shake,0.2);sfx.boom();
+  explode(pos,0xffd36a,30,1.3);shake=Math.max(shake,0.2);sfx.bigBoom(panOf(pos));
   for(const e of enemies.slice())if(hittable(e)&&centerOf(e).distanceTo(pos)<r)bonusHit(e,null,mul);
 }
 function lightning(a,b){
@@ -1906,7 +1973,7 @@ function lightning(a,b){
   scene.add(m);fx.push({k:'l',m,life:0.25,max:0.25});
 }
 function onCritKill(pos,killed){
-  if(L('chain')){const ts=nearest(pos,1+L('chain'),15,[killed]);for(const e of ts){lightning(pos,centerOf(e));bonusHit(e)}if(ts.length)sfx.multi(2)}
+  if(L('chain')){const ts=nearest(pos,1+L('chain'),15,[killed]);for(const e of ts){lightning(pos,centerOf(e));bonusHit(e)}if(ts.length){sfx.multi(2);sfx.zap(panOf(pos))}}
   if(L('ricochet')){
     let from=pos,hit=[killed];
     for(let i=0;i<L('ricochet');i++){const e=nearest(from,1,25,hit)[0];if(!e)break;const to=centerOf(e);tracer(from,to,0xffc93a);bonusHit(e,to);hit.push(e);from=to}
@@ -2209,7 +2276,7 @@ function hitEnemy(e,part,point,o={}){
           if(L('focus')&&rt<300)slowMo(1+0.5*L('focus'),0.5);
           showRT(rt);
         }
-        sfx.boom();shake=Math.max(shake,0.12);
+        sfx.boom(panOf(e.g.position));shake=Math.max(shake,0.12);
         const hp=(e.crit||e.head).getWorldPosition(V());explode(hp,0xff8a3a,24,1);unflash(e);killFx(e,hp,crit);if(!bonus&&!e.passive)justInTime(e,hp);removeEnemy(e);
         addScore(base,hp,label,crit?'g':'',crit);onKill();addChips(crit?2:1);
         killed(e.passive?'popup':e.shielded?'shieldbot':e.wasArmored?'armored':e.top<0?'peeker':'robot');
@@ -2219,7 +2286,7 @@ function hitEnemy(e,part,point,o={}){
       const dmg=dmgFor(crit,o);e.hp-=dmg;dmgNum(point,dmg,crit);
       if(e.hp>0){sfx.clang();explode(point,0x9fd8ff,6,0.5);e.vel.add(V(rand(-4,4),rand(1,3),0));updPips(e);unflash(e);if(e.armorParts){e.armorParts.forEach(x=>e.g.remove(x));e.armorParts=null}flashEnemy(e)}
       else{
-        stats.kills++;stats.tkills++;if(!e.fired)stats.preempt++;sfx.boom();shake=Math.max(shake,0.12);
+        stats.kills++;stats.tkills++;if(!e.fired)stats.preempt++;sfx.boom(panOf(e.g.position));shake=Math.max(shake,0.12);
         if(crit)stats.heads++;
         const pos=e.g.position.clone();explode(pos,0x35e0ff,26,1.1);unflash(e);killFx(e,pos,crit);if(!bonus)justInTime(e,pos);removeEnemy(e);
         addScore(crit?220:150,pos,crit?'CRIT':'',crit?'g':'c',crit);onKill();addChips(crit?2:1);killed(e.wasArmored?'armoredDrone':'drone');
@@ -2227,7 +2294,7 @@ function hitEnemy(e,part,point,o={}){
       }
     }else if(e.type==='kamikaze'){                  // in der Luft abgeschossen → Explosion reißt Gegner mit
       stats.kills++;if(crit)stats.heads++;
-      const pos=e.g.position.clone();sfx.boom();explode(pos,0xff6a3a,30,1.3);killFx(e,pos,crit);if(!bonus)justInTime(e,pos);removeEnemy(e);
+      const pos=e.g.position.clone();sfx.bigBoom(panOf(pos));explode(pos,0xff6a3a,30,1.3);killFx(e,pos,crit);if(!bonus)justInTime(e,pos);removeEnemy(e);
       addScore(crit?180:120,pos,crit?'CRIT':'',crit?'g':'c',crit);onKill();addChips(crit?2:1);killed('kamikaze');
       blast(pos,2.6,2);
     }else if(e.type==='runner'){
@@ -2274,7 +2341,7 @@ function updAim(e,dt,from){
 function endAim(e){if(e.laser){scene.remove(e.laser,e.ldot);e.laser.material.dispose();e.ldot.material.dispose();e.laser=e.ldot=null}}
 function enemyFire(from,shooter){
   lastEnemyFireT=gameTime;
-  sfx.efire();fireBullet(from,shooter);endAim(shooter);
+  sfx.efire(atkKind(shooter),panOf(from));fireBullet(from,shooter);endAim(shooter);
   flash.position.copy(from);flash.color.setHex(0xff3344);flash.intensity=3;
 }
 const panOf=pos=>pos.clone().project(camera).x;
@@ -2908,6 +2975,16 @@ function syncAnnUI(){$('annMode').value=announcer.mode;$('annRT').checked=announ
 $('annMode').addEventListener('change',e=>{announcer.setMode(e.target.value);syncAnnUI()});
 $('annRT').addEventListener('change',e=>{announcer.setRtOnly(e.target.checked);syncAnnUI()});
 $('annVol').addEventListener('input',e=>{announcer.setVol(parseFloat(e.target.value));syncAnnUI()});
+// Testmodus: Sound-Test – jeder Knopf spielt einen Effekt (links/rechts abwechselnd bei Gegnerschüssen)
+if(DEV){
+  const SND=[['Schuss',()=>sfx.shot()],['Leer',()=>sfx.empty()],['Nachladen',()=>{sfx.reloadStart();setTimeout(()=>sfx.reload(),450)}],
+    ['Treffer',()=>sfx.hit()],['Krit',()=>sfx.crit(1)],['Panzer',()=>sfx.clang()],['Kill',()=>sfx.boom()],['Explosion',()=>sfx.bigBoom()],
+    ['Laser (Roboter)',()=>sfx.efire('laser',-0.6)],['Laser (Drohne)',()=>sfx.efire('laserhi',0.6)],['Laser schwer (Hive)',()=>sfx.efire('laserheavy')],
+    ['Kugelfeuer (Bulwark)',()=>{sfx.efire('bullet',-0.4);setTimeout(()=>sfx.efire('bullet',0.4),450);setTimeout(()=>sfx.efire('bullet',-0.4),900)}],
+    ['Plasma (langsam)',()=>sfx.efire('plasma')],['Blitz',()=>sfx.zap()],['Flamme (2 s)',()=>{const f=sfx.flame();setTimeout(()=>f.stop(),2000)}],
+    ['Getroffen',()=>sfx.hurt()],['Combo lost',()=>sfx.glass()]];
+  for(const[n,f]of SND){const b=document.createElement('button');b.className='sec';b.textContent=n;b.addEventListener('click',()=>{initAudio();f()});$('devSounds').appendChild(b)}
+}
 $('annTest').addEventListener('click',()=>{const k=['double','triple','quad','rampage','headhunter','justintime','lightning','perfectwave'][Math.floor(Math.random()*8)];window.__annMode='waves';announcer.say(k,{force:true})});
 syncAnnUI();
 function syncMusicUI(){$('mus').value=music.vol;$('musV').textContent=music.on?Math.round(music.vol*100)+' %':'aus ('+keyLabel(binds.music[0])+')'}
@@ -3328,6 +3405,7 @@ if(/[?&]test\b/.test(location.search))window.__ra={
   hitPlayer:()=>playerHit(false),
   station:()=>({SZ,idx:stationIdx,lane,camX,camZ,camY:camera.position.y,travel:!!travel,crates:crates.length,duck:duckT,objs:scene.children.length}),
   skipWave:()=>{for(const e of enemies)removeEnemy(e);enemies=[];toSpawn=0},
+  sfxBank:()=>({loaded:Object.fromEntries(Object.entries(bank).map(([k,v])=>[k,v.length])),played:{...smpCount}}),
   annSay:(k,o)=>announcer.say(k,o),annMode:m=>announcer.setMode(m),comboUp:()=>comboUp(),breakCombo:()=>breakCombo(),
   quiet:()=>{for(const e of enemies)removeEnemy(e);enemies=[];spawnT=fodderT=friendlyT=goldT=heartT=kamiT=1e9;clearBullets()},
   ammoUI:()=>{const r=$('ammoRing');return{segments:r.children.length,lit:r.querySelectorAll('path.on').length,low:r.classList.contains('low'),reloadHint:!$('reload').classList.contains('hidden'),text:$('ammoN').textContent,gun:gunDispKey}},
@@ -3339,7 +3417,7 @@ if(/[?&]test\b/.test(location.search))window.__ra={
   lasers:()=>enemies.filter(e=>e.laser).length,
   music:()=>music.info(),
   musicApi:music,
-  audio:()=>({sfx:sfxBus,music:music.out(),ctx:AC}),
+  audio:()=>({sfx:sfxBus,music:music.out(),ctx:AC,master,sfx2:sfx,bank}),
   targets:()=>enemies.filter(e=>e.alive&&e.state!=='rise').map(e=>{
     const v=(e.crit||e.head||e.g).getWorldPosition(V()).project(camera);
     if(!e.uid)e.uid=++window.__uid;

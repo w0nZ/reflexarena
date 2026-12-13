@@ -3,6 +3,18 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## 0.22.0 – 13.12.2026
+Sound 2.0:
+- **Echte Samples** (CC0, OpenGameArt: rubberduck, Kenney) statt reiner Synthese, geschichtet mit Synthese-Knall/Sub:
+  wuchtigerer Schuss, metallische Treffer, Explosionen mit Hall, Nachlade-Geräusche, Glasbruch bei „Combo lost“
+- **Gegnerangriffe klingen je Art anders** und kommen aus der richtigen Richtung (Stereo): Laser (Roboter),
+  heller Laser (Drohne), schwerer Laser (Hive-Kern), Kugelfeuer (Bulwark), Plasma (langsame Hive-Kugel), große
+  Explosion (Kamikaze, Triebwerke, Karten-Explosionen), Blitz (Chain Lightning)
+- Vorbereitet für kommende Gegner: Blitz-Knistern (Tesla) und Flammenwerfer-Fauchen
+- Kompressor auf den Effekten (mehr Wucht ohne Übersteuern) und kurzer Hall für große Sounds
+- Testmodus: „Sound-Test“ im Menü spielt jeden Effekt einzeln
+- Samples liegen als MP3 in `audio/sfx/` (auch für Godot nutzbar), gebündelt in `bank.js` (233 KB); `tools/sfx_build.py`
+
 ## 0.21.1 – 13.12.2026
 Hive schwerer (Feedback Fabian: Phase 1–2 zu einfach):
 - **Kleinere Krit-Zone:** Triebwerke haben einen großen orangen Ring (normaler Schaden) und einen kleinen roten Kern (Krit)
