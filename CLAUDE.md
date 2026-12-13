@@ -39,7 +39,8 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Boss Hive (v0.21): Welle 10, Triebwerke → Kern, Kamikaze-Beschwörung
 - Sound 2.0 (v0.22): CC0-Samples, eigener Klang pro Angriffsart, Kompressor + Hall
 - Waffen 1 (v0.23): Gewehr + Schrotflinte (Werkstatt), Q/Mausrad, Feuerrate, Bloom, Rückstoß, Reichweite
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.23.1**, Details in `CHANGELOG.md`)
+- Energiewaffen (v0.24): Loadout 2 Slots, Impulsgewehr (Salve), Plasma-Sturmgewehr (Hitze)
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.24.0**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -86,6 +87,22 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 Renderer/Szene → Audio (`sfx`) → Musik (`music`) → Zustand + Schwierigkeit (`D`) → Gegner (spawn/build) →
 Effekte (Partikel, Tracer, schwebender Text) → HUD → Schießen/Treffer → Gegner-Update →
 Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm) → Eingaben
+
+### Energiewaffen & Loadout (v0.24)
+- `WEAPONS` jetzt: pistol (Ion-Pistole), pulse (Impulsgewehr), auto (Plasma-Sturmgewehr), rifle (Präzisionsgewehr), shotgun
+  (Streu-Blaster); IDs unverändert (Spielstände). Neue Felder: `col` (Farbe für Akzente, Leuchtspur, Mündung, Leuchtstreifen),
+  `burst`/`burstGap` (Salve), `auto` (halten), `heat`/`cool`/`coolDelay` (Hitze statt Magazin).
+- Loadout: `meta.loadout` (max. 2), `carried()` = Loadout aus gekauften Waffen, füllt Slot 2 automatisch; Reaktionstest → nur
+  Pistole. Menü `#loadoutRow` (`renderLoadout`, aufgerufen aus `renderSectorSel` und `closeShop`). Wechsel/Waffenleiste/Karten
+  (`needs`) nutzen `carried()`, die Werkstatt `owned()`.
+- `shoot()` = Abzug (Feuerrate, Start der Salve) → `fireShot(inBurst)` = ein Schuss. `updBurst` feuert Folgekugeln, `updHeat`
+  kühlt ab und feuert bei gehaltener Maus (`mouseHeld`) automatisch. `missed()` = Fehlschuss-Folgen; Salve nur, wenn keine Kugel trifft.
+  Statistik: Salve = 1 Schuss / max. 1 Treffer.
+- Hitze: `heat` 0…1, `+w.heat·heatMul()` pro Schuss, Abkühlen nach `coolDelay` mit `cool·coolMul()`/s, `overheated` sperrt bis 0
+  (Rate ×1,2). Anzeige `updHeatUI()` (Ring 20 Segmente = Kühlreserve, Plasmakammer `wModels.auto.userData.chamber`).
+- Sounds: `sfx.shot(w)` = Sweep-Synthese je Waffe (Tabelle `E`) + Sample für die Wucht; `sfx.overheat()`, `sfx.vent()`.
+- Gemessen (Bot, 60 s ab Level 6): Pistole 73 Kills, Impulsgewehr 49–54, Sturmgewehr 49 (Taste gehalten), Präzisionsgewehr 49,
+  Streu-Blaster 38. Der perfekt zielende Bot bevorzugt die Pistole; Kaufwaffen sind Spezialisten (Panzer, Tracking, Distanz, Nähe).
 
 ### Waffen (v0.23, Abschnitt nach `SHOP`)
 - `WEAPONS` (pistol, rifle, shotgun): `mag, reload, rof` (Mindestabstand s), `dmg`, `spread/bloom/maxBloom/cone` (Grad),
@@ -497,7 +514,7 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     | v0.21 | (erledigt, v0.21.0) Boss **Hive** (Welle 10), Angriffsart Beschwörung |
     | v0.22 | (erledigt, v0.22.0) **Sound 2.0** auf Sample-Basis (Dateien sind Godot-tauglich): Klang pro Gegner-Angriffsart (Laser, Kugelfeuer, Explosion, Blitz, Flamme), bessere Treffer/Explosionen, Grundlage für Waffensounds |
     | v0.23 | (erledigt, v0.23.0) **Waffen 1:** Waffenwechsel (Mausrad/Q), Gewehr + Schrotflinte (eigene Sounds), Scatter-Shot-Karte umbauen |
-    | v0.24 | **Waffen 2 – Energiewaffen:** Energie-Umbau (Ion-Pistole, Präzisionsgewehr, Streu-Blaster), **Loadout 2 Slots**, **Impulsgewehr** (3er-Salve), **Plasma-Sturmgewehr** (vollautomatisch, Überhitzung) |
+    | v0.24 | (erledigt, v0.24.0) **Waffen 2 – Energiewaffen:** Energie-Umbau (Ion-Pistole, Präzisionsgewehr, Streu-Blaster), **Loadout 2 Slots**, **Impulsgewehr** (3er-Salve), **Plasma-Sturmgewehr** (vollautomatisch, Überhitzung) |
     | v0.25 | **Waffen 3:** **Schwerer Blaster** (Krit ×3), **Railgun** (aufladen, durchschlägt alles), **Granaten** auf der rechten Maustaste: EMP (Reboot 1,5 s), Explosion, Mörser (trifft hinter Deckung) |
     | v0.26 | **Flammenwerfer-Bot + Tesla-Bot** (Angriffsarten Flamme = Dauerstrahl, nur Positionswechsel; Blitz = springt über, Ducken) – nutzen das Robotermodell |
     | v0.27 | **Sektoren mit eigenem Spielgefühl** (Mechanik statt Grafik): Gegner-Schwerpunkt, Modifikator/Gefahr und Musik-Variante pro Sektor, günstige Optik (Licht, Nebel, Partikel) |
