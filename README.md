@@ -93,6 +93,7 @@ Einstellungen → Audio (Alles / Nur Ablauf & Warnungen / Aus).
 
 **Eigene Aufnahmen:** Dateien nach `audio/ann/` legen (Namen siehe `audio/ann/README.md`, Varianten `_2`, `_3` …),
 dann `python3 tools/ann_manifest.py` ausführen. Fehlende Ansagen spricht weiter die Browser-Stimme.
+Die aktuellen Aufnahmen sind mit Kokoro TTS generiert (`tools/ann_voice.py`, Kokoro-82M von hexgrad, Apache 2.0).
 
 ## Gegner
 

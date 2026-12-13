@@ -20,6 +20,8 @@ for f in sorted(DIR.iterdir()):
         continue
     m = re.match(r'^(.+?)(?:_(\d+))?$', f.stem)
     key, idx = m.group(1), int(m.group(2) or 1)
+    if f.stem in known or idx < 2:          # Keys wie countdown_3 sind selbst Keys, keine Varianten
+        key, idx = f.stem, 1
     files.setdefault(key, []).append((idx, f'audio/ann/{f.name}'))
 
 manifest = {k: [p for _, p in sorted(v)] for k, v in sorted(files.items())}
