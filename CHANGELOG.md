@@ -3,6 +3,19 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## 0.21.0 – 13.12.2026
+Boss Hive (Welle 10, Finale von Sektor 2):
+- **Mutterschiff** mit 4 Triebwerken (je 10 HP, glühender Einlass = Krit) und Kern unter dem Rumpf (30 HP).
+  Schwebt hin und her und kippt, wenn Triebwerke ausfallen. Rumpf und Flügel sind gepanzert (kein Schaden)
+- **Beschwörung:** Kamikaze-Drohnen starten aus dem Hangar. Ab 2 zerstörten Triebwerken (Phase 2) schneller
+  und mit Drohnen-Verstärkung
+- **Phase 3 – Kern frei:** Die Klappe öffnet sich zum Angriff, der Kern feuert Salven (½ Herz pro Schuss) und ist nur
+  dann verwundbar
+- Stirbt Hive, stürzt der ganze Schwarm mit ab. 3000 Punkte, +40 Chips
+- Neue Ansagen „Engine down“ / „Engine destroyed“ und „Core exposed“ (Kokoro-Stimme)
+- Lebensbalken zeigt die Phasen-Marken passend zum jeweiligen Boss; Enzyklopädie-Eintrag mit 3D-Vorschau,
+  Testmodus: „Boss: Hive“ spawnen
+
 ## 0.20.1 – 13.12.2026
 - **Ansager mit echter Stimme:** alle 100 Ansagen als Aufnahmen (Kokoro TTS, Stimme Bella mit Arena-Effekt) statt
   Browser-Sprachausgabe; Generator `tools/ann_voice.py`

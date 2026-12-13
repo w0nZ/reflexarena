@@ -9,6 +9,9 @@ window.ANN_FILES={
  "combo_lost": [
   "audio/ann/combo_lost.mp3"
  ],
+ "coreexposed": [
+  "audio/ann/coreexposed.mp3"
+ ],
  "countdown_1": [
   "audio/ann/countdown_1.mp3"
  ],
@@ -35,6 +38,10 @@ window.ANN_FILES={
  ],
  "engage": [
   "audio/ann/engage.mp3"
+ ],
+ "enginedown": [
+  "audio/ann/enginedown.mp3",
+  "audio/ann/enginedown_2.mp3"
  ],
  "flawless": [
   "audio/ann/flawless.mp3"

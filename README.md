@@ -101,6 +101,14 @@ Die aktuellen Aufnahmen sind mit Kokoro TTS generiert (`tools/ann_voice.py`, Kok
 - **Drohnen** fliegen frei herum → Tracking
 - **Grüne Drohnen** nicht treffen → Impulskontrolle
 - **Goldene Kristalle** → Bonus und Extraleben
+- **Schild-Roboter** (ab Welle 6) und **Kamikaze-Drohnen** (ab Welle 11)
+
+## Bosse
+
+Jedes Sektor-Finale (alle 5 Wellen) ist ein Bosskampf mit Lebensbalken und Phasen:
+- **Welle 5 – Bulwark:** Schild-Mech mit rotierenden Schildplatten, Kern in der Brust, Salven aus zwei Kanonen
+- **Welle 10 – Hive:** Mutterschiff, schickt Kamikaze-Drohnen los. Erst die 4 Triebwerke zerstören, dann öffnet
+  sich der Kern zum Angriff
 
 ## Tests
 
