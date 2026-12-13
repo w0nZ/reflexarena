@@ -37,7 +37,8 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Ausweichen (v0.12): 5 Positionen (A/D), Zielerfassung mit Laser + Reaktionszeit, Feuerabstand, Auto-Nachladen
 - Ansager & Feedback 2.0 (v0.20): Prioritäten, Combo-/Reaktions-Meilensteine, Countdown, Ordner für eigene Aufnahmen
 - Boss Hive (v0.21): Welle 10, Triebwerke → Kern, Kamikaze-Beschwörung
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.21.1**, Details in `CHANGELOG.md`)
+- Sound 2.0 (v0.22): CC0-Samples, eigener Klang pro Angriffsart, Kompressor + Hall
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.22.0**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -51,6 +52,7 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - `vendor/three.min.js` – Three.js r128 (lokale Kopie)
 - `README.md` – Kurzbeschreibung, Steuerung, Teststart
 - `CHANGELOG.md` – Versionen
+- `audio/sfx/` – CC0-Sound-Samples + `bank.js` (gebaut von `tools/sfx_build.py`), Quellen/Lizenz in `audio/sfx/README.md`
 - `tests/update_test.py` – Update-Check über lokalen HTTP-Server (neue Version simuliert)
 - `audio/ann/` – eigene Ansager-Aufnahmen (`README.md` = Liste, `manifest.js` erzeugt von `tools/ann_manifest.py`)
 - `tests/smoke_test.py` – Menü, Wellen, Pause, Reaktionstest per Auto-Aim; CDN geblockt; Screenshots in `tests/shots/`
@@ -59,7 +61,7 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 ## Technik
 - **Three.js r128** aus `vendor/`, Fallback CDN (`cdnjs.cloudflare.com`), kein Build-Schritt
 - Schriften: Russo One + Inter (Google Fonts)
-- Sound: komplett per WebAudio synthetisiert (keine Audiodateien)
+- Sound: CC0-Samples (`audio/sfx/`, gebündelt in `bank.js`) + WebAudio-Synthese; Ansager als MP3 (`audio/ann/`)
 - Maus: Pointer Lock, standardmäßig mit `unadjustedMovement` (rohe Mausdaten, Option `raw`);
   Fallback auf normalen Cursor, falls Pointer Lock verweigert wird
 - Zielen im Lightgun-Stil: virtueller Cursor bewegt sich über den Bildschirm, **die Kamera folgt
@@ -83,6 +85,22 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 Renderer/Szene → Audio (`sfx`) → Musik (`music`) → Zustand + Schwierigkeit (`D`) → Gegner (spawn/build) →
 Effekte (Partikel, Tracer, schwebender Text) → HUD → Schießen/Treffer → Gegner-Update →
 Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm) → Eingaben
+
+### Sound 2.0 (v0.22, Abschnitt „Audio“)
+- Signalweg: Effekte → `sfxBus` (Regler `sfxVol`) → `sfxComp` (DynamicsCompressor −14 dB, 4:1) → `master`; Hall: `revSend` →
+  Faltungshall (erzeugte Impulsantwort 1,3 s) → `sfxBus`.
+- Samples: `audio/sfx/<name>_<n>.mp3` (CC0, Quellen in `audio/sfx/README.md`), `tools/sfx_build.py` baut `bank.js`
+  (`window.SFX_BANK`, base64; per `<script>` → klappt unter `file://`). `loadBank()` dekodiert beim ersten `initAudio`
+  nach `bank[name]=[Buffer…]` (Varianten über Suffix `_n`).
+- `smp(name,{vol,rate,pan,jit,rev,delay})` spielt eine zufällige Variante, `false` wenn nicht geladen → jede `sfx`-Funktion
+  hat einen Synthese-Rückfall. Effekte schichten Sample + Synthese (z. B. Schuss = `gun` + Sub-Sinus + Klick).
+- Angriffsarten: `atkKind(e)` → `laser` (Roboter), `laserhi` (Drohne), `laserheavy` (Hive), `bullet` (Bulwark); `plasma` (Hive-Kugel).
+  `sfx.efire(kind, pan)` mit `panOf(pos)`. Große Explosionen `sfx.bigBoom(pan)`, Kills `sfx.boom(pan)`, Blitz `sfx.zap(pan)`
+  (+ `crackle`), Flammenwerfer `sfx.flame(pan)` → `{stop()}` (Dauerschleife, für den Flammenwerfer-Bot).
+- Pegel gemessen (Spitze/RMS über 0,9 s, Musik aus): Schuss −11/−34 dB, Gegnerlaser −11…−13, Explosion −8/−30, Treffer −16/−42.
+  Neue Effekte immer gegen den Schuss einpegeln (Messskript: Analyser am `master`, `__ra.audio()` liefert `master`, `sfx2`, `bank`).
+- Testmodus: `#devSounds` (Sound-Test-Knöpfe). Test-Hook `__ra.sfxBank()` = `{loaded, played}` (Zähler pro Sample).
+- Neue Waffen (v0.23/24): je Waffe eigenen Sample-Namen in `SOURCES` (`tools/sfx_build.py`) ergänzen, Schichtung wie `sfx.shot`.
 
 ### Musik (`music`, Abschnitt nach `sfx`)
 - Komplett WebAudio, keine Dateien. API: `start()`, `stop()`, `setMood('menu'|'game'|'pause'|'over')`,
@@ -457,7 +475,7 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     | v0.19 | (erledigt, v0.19.0) **Schild-Roboter + Kamikaze-Drohne** + halbe Herzen |
     | v0.20 | (erledigt, v0.20.0) **Ansager & Feedback 2.0**: Combo-/Krit-/Multikill-/Reaktions-Meilensteine, Wellenablauf, Warnungen, Prioritäten, Musik-Absenkung, Varianten, Ordner für eigene Aufnahmen |
     | v0.21 | (erledigt, v0.21.0) Boss **Hive** (Welle 10), Angriffsart Beschwörung |
-    | v0.22 | **Sound 2.0** auf Sample-Basis (Dateien sind Godot-tauglich): Klang pro Gegner-Angriffsart (Laser, Kugelfeuer, Explosion, Blitz, Flamme), bessere Treffer/Explosionen, Grundlage für Waffensounds |
+    | v0.22 | (erledigt, v0.22.0) **Sound 2.0** auf Sample-Basis (Dateien sind Godot-tauglich): Klang pro Gegner-Angriffsart (Laser, Kugelfeuer, Explosion, Blitz, Flamme), bessere Treffer/Explosionen, Grundlage für Waffensounds |
     | v0.23 | **Waffen 1:** Waffenwechsel (Mausrad/Q), Gewehr + Schrotflinte (eigene Sounds), Scatter-Shot-Karte umbauen |
     | v0.24 | **Waffen 2:** MP + Granatwerfer (eigene Sounds), Spezialangriff (rechte Maustaste) |
     | v0.25 | **Flammenwerfer-Bot + Tesla-Bot** (Angriffsarten Flamme = Dauerstrahl, nur Positionswechsel; Blitz = springt über, Ducken) – nutzen das Robotermodell |
