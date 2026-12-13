@@ -3,6 +3,11 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## 0.20.1 – 13.12.2026
+- **Ansager mit echter Stimme:** alle 100 Ansagen als Aufnahmen (Kokoro TTS, Stimme Bella mit Arena-Effekt) statt
+  Browser-Sprachausgabe; Generator `tools/ann_voice.py`
+- Fix: Manifest erkannte `countdown_1…3` fälschlich als Varianten von `countdown`
+
 ## 0.20.0 – 13.12.2026
 Ansager & Feedback 2.0:
 - **Ansage-Steuerung:** Prioritäten (Warnung > Ablauf/Boss > Multikill > Reaktion > Combo > Krit), mind. 1,5 s Abstand,

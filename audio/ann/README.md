@@ -11,6 +11,29 @@ du kannst also nach und nach aufnehmen.
    → schreibt `audio/ann/manifest.js` (Liste der vorhandenen Dateien) und warnt bei unbekannten Namen.
 4. Committen/pushen – fertig. (Oder einfach Claude Bescheid sagen.)
 
+## Aktuelle Aufnahmen: Kokoro TTS (generiert)
+
+Alle Dateien hier sind mit **Kokoro TTS** erzeugt (`tools/ann_voice.py`). Eigene Aufnahmen ersetzen sie einfach:
+Datei gleichen Namens überschreiben und `python3 tools/ann_manifest.py` ausführen.
+
+- **Aktiv:** Stimme `af_bella`, Tempo 1.0, Effekt-Preset `arena` – für beide Rollen (`hype` und `system`).
+  Rollen, Stimmen, Tempo und Presets stehen als Konstanten oben in `tools/ann_voice.py`
+  (`ROLES`, `PRESETS`; `system`-Rolle = Kategorie `warn`, `systemsonline` und `newenemy*`).
+- **arena:** −1,5 Halbtöne, Hochpass 100 Hz, Präsenz +4 dB bei 4 kHz, Kompressor 6:1, leichter Chorus, kurzer Hall.
+  **system** (Reserve): −1 Halbton, Funk-EQ 280 Hz–4,2 kHz, Flanger + Chorus, wenig Hall.
+  Danach Stille abschneiden und Lautheit auf −14 LUFS / −1,5 dBTP.
+- **Neu erzeugen** (Setup einmalig: `brew install python@3.12 ffmpeg espeak-ng`,
+  `python3.12 -m venv .venv-voice && .venv-voice/bin/pip install kokoro soundfile`):
+  ```
+  .venv-voice/bin/python tools/ann_voice.py                         # nur fehlende Dateien
+  .venv-voice/bin/python tools/ann_voice.py --force                 # alles neu
+  .venv-voice/bin/python tools/ann_voice.py --only double,engage --force
+  .venv-voice/bin/python tools/ann_voice.py --role system --force
+  ```
+  Die Texte kommen aus `EV` in `index.html`; neue Ansagen dort eintragen und das Skript erneut ausführen.
+- **Lizenz:** Kokoro-82M von hexgrad (https://huggingface.co/hexgrad/Kokoro-82M), Apache-2.0-Lizenz –
+  die erzeugten Audiodateien dürfen frei (auch kommerziell) genutzt werden.
+
 **Format:** MP3 (oder OGG/WAV/M4A), mono, 44,1 kHz, Stille am Anfang/Ende abschneiden, Lautstärke normalisieren,
 möglichst kurz (Hype-Ansagen < 1 s, Ablauf/Warnungen < 1,5 s). Englisch, Stil: Arena-Ansager, Warnungen eher
 sachliche Systemstimme.

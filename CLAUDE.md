@@ -36,7 +36,7 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Upgrades & Meta (v0.11): Kartenwahl 1 aus 3, Kiste alle 5 Wellen, 23 Karten, Chips, Werkstatt, Start mit 3 Herzen
 - Ausweichen (v0.12): 5 Positionen (A/D), Zielerfassung mit Laser + Reaktionszeit, Feuerabstand, Auto-Nachladen
 - Ansager & Feedback 2.0 (v0.20): Prioritäten, Combo-/Reaktions-Meilensteine, Countdown, Ordner für eigene Aufnahmen
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.20.0**, Details in `CHANGELOG.md`)
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.20.1**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -144,6 +144,10 @@ Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm
   Sektorstart (`n % 5 === 1`), auch Reaktionstest; `startWave(n, afterCd)`. „Last one“ (`lastOneSaid`), wenn `toSpawn===0` und `hostiles()===1`.
 - Neue Gegner: `encounter(id)` in den Spawn-Funktionen; Ansage einmal pro Run (`runSeen`, nur `INTRO_VOICE`), Info-Karte `#infoCard`
   beim allerersten Sichten (Enzyklopädie-Eintrag ohne `s`/`k`). Textzeile `showLine(text, 'warn'|'good'|'lost'|'info')` → `#annLine`.
+- Stimme (v0.20.1): Aufnahmen generiert mit Kokoro TTS (`tools/ann_voice.py`, venv `.venv-voice/`, nicht committet; braucht
+  Python 3.10–3.12, ffmpeg, espeak-ng). Aktiv: `af_bella`, Speed 1.0, Preset `arena` für alle Rollen. Details/Neu-Erzeugen in
+  `audio/ann/README.md`. Kokoro-82M: hexgrad, Apache 2.0. Neue `EV`-Keys → Skript erneut ausführen (erzeugt nur Fehlendes).
+  Keys auf `_<Zahl>` (z. B. `countdown_3`) sind eigene Keys; Varianten sind `_2`, `_3` … eines anderen Keys.
 - Test-Hook: `__ra.annSay`, `annMode`, `comboUp`, `breakCombo`; `stats.killTimes` (für Messungen). Tests müssen den Start-Countdown abwarten.
 
 ### Neue Gegner & halbe Herzen (v0.19)
