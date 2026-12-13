@@ -3,7 +3,7 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
-## Unveröffentlicht (Branch `feature/v0.17`)
+## 0.17.0 – 13.12.2026
 Treffer-Feedback (Feedback Raphael) & Ansager:
 - **Jeder Treffer:** Gegner blitzt weiß auf und zuckt zurück, Funken am Trefferpunkt, **Schadenszahlen**
   (Krit groß/gold), Impact-Sound
