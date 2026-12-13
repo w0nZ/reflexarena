@@ -3,7 +3,7 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
-## Unveröffentlicht (Branch `feature/v0.18`)
+## 0.18.0 – 13.12.2026
 Boss-System + erster Boss:
 - **Boss-System:** Boss-Wellen als Sektor-Finale, Lebensbalken oben mit Name und Phasen-Markierungen,
   Phasenwechsel mit Schockwelle, Auftauch-Intro, mehrstufige Todes-Explosion, Musik schneller mit Zusatz-Ebene,

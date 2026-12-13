@@ -35,7 +35,7 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Stationen & Ausweichen (v0.10): A/W/D-Positionen, S Deckung, R Nachladen, Kamerafahrt zu zufälligen Stationen
 - Upgrades & Meta (v0.11): Kartenwahl 1 aus 3, Kiste alle 5 Wellen, 23 Karten, Chips, Werkstatt, Start mit 3 Herzen
 - Ausweichen (v0.12): 5 Positionen (A/D), Zielerfassung mit Laser + Reaktionszeit, Feuerabstand, Auto-Nachladen
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.17.0**, Details in `CHANGELOG.md`)
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.18.0**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -398,7 +398,7 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     | v0.15 | (erledigt, v0.15.0) **Neuer Startbildschirm + Einstellungen**: Reiter Steuerung (frei belegbare Tasten inkl. Maustasten/Mausrad, Konflikterkennung, Standard), Maus, Grafik, Audio (neu: Effekt-Lautstärke), Anleitung; aus Menü und Pause erreichbar |
     | v0.16 | (erledigt, v0.16.0) **Gegner-Enzyklopädie** (Karten mit 3D-Vorschau, Leben, Schwachstellen, Tipps; erst nach Abschuss bzw. Sichtung sichtbar, Rest „?“; Abschuss-Zähler) + **Kiste als Sektor-Belohnung** (zusätzlich Chip-Paket, später Fragmente) |
     | v0.17 | (erledigt, v0.17.0) **Treffer-Feedback/Krit-Combo** (Feedback Raphael) + **Ansager** (Browser-Sprachausgabe) |
-    | v0.18 | (umgesetzt, Branch `feature/v0.18`) **Boss-System** (Lebensbalken, Phasen, Salven-Angriff) + Boss **Bulwark** (Welle 5) |
+    | v0.18 | (erledigt, v0.18.0) **Boss-System** (Lebensbalken, Phasen, Salven-Angriff) + Boss **Bulwark** (Welle 5) |
     | v0.19 | **Schild-Roboter + Kamikaze-Drohne** |
     | v0.20 | Boss **Hive** (Welle 10), Angriffsart Beschwörung |
     | v0.21 | **Waffen 1:** Waffenwechsel (Mausrad/Q), Gewehr + Schrotflinte, Scatter-Shot-Karte umbauen |
