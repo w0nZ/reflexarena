@@ -39,7 +39,7 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Boss Hive (v0.21): Welle 10, Triebwerke → Kern, Kamikaze-Beschwörung
 - Sound 2.0 (v0.22): CC0-Samples, eigener Klang pro Angriffsart, Kompressor + Hall
 - Waffen 1 (v0.23): Gewehr + Schrotflinte (Werkstatt), Q/Mausrad, Feuerrate, Bloom, Rückstoß, Reichweite
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.23.0**, Details in `CHANGELOG.md`)
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.23.1**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -270,6 +270,8 @@ Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm
 - Achtung Tests: bei offenen Einstellungen ist das HUD ausgeblendet (`body.stats-open`) → `inner_text` leer.
 
 ### Sektoren & Herzen (v0.14)
+- **Zählung (v0.23.1):** intern `wave` = **Level** 1–50; angezeigt wird „Sektor s · Welle k“ mit `waveIn(n)` (1–5) und „Lvl n“.
+  Ansage „Wave k“ nutzt `n1…n5`. Texte für Spieler: Level statt globaler Wellennummer.
 - `SECTORS` (10, je `name, edge, side, l1, l2, bg, floor`), `sectorOf(wave)` (0-basiert), `WAVES_PER_SECTOR` 5,
   `MAX_WAVE` 50. Station idx = Welle − 1 → Thema `SECTORS[sectorOf(idx+1)]`; `applyTheme()` setzt Lichter,
   Himmel/Nebel, Boden (bei Fahrtbeginn und `useStation`).
@@ -596,6 +598,13 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     kostenlos). Hinweise: Ergebnisse kommen vom Browser → fälschbar (Plausibilitätsprüfungen), Hardware
     (Maus, Hz, Latenz) verzerrt Reaktionszeit-Vergleiche, Upgrades/Werkstatt verzerren Punkte → evtl. getrennte
     Wertung oder Saison-Resets.
+- **Idee: Bereich „Aim Trainer“ (Fabian, 13.12.2026):** eigener Menü-Bereich neben den Waves mit
+  - **echtem Reaktionstest** (reine Reaktionsmessung, z. B. Farbwechsel/Signal → Klick, viele Durchgänge, Ø/Median/Streuung,
+    unabhängig von der Spielszene) und
+  - **Aimtest** (Treffsicherheit/Zielgeschwindigkeit: z. B. Flicks auf erscheinende Ziele, Tracking bewegter Ziele,
+    Ziele/min, Genauigkeit, Zeit pro Ziel).
+  Der heutige 60-s-Reaktionstest wandert dorthin. Eignet sich vor der Godot-Entscheidung (Spielregeln + Messlogik übertragbar),
+  Menü-Optik danach. Statistik-Bildschirm um die neuen Modi erweitern.
 - **Idee: Jahreszeiten & Events** (Fabian, 12.12.2026): wechselnde Layouts/Optik je Jahreszeit (Winter,
   Frühling, Sommer, Herbst) automatisch nach Datum, plus Sonder-Events (z. B. Halloween, Weihnachten, Silvester,
   Ostern). Umsetzung als Theme-Konfiguration (Farbpalette, Nebel/Himmel, Partikel wie Schnee/Blätter/Blüten,

@@ -38,7 +38,7 @@ Datei gleichen Namens überschreiben und `python3 tools/ann_manifest.py` ausfüh
 möglichst kurz (Hype-Ansagen < 1 s, Ablauf/Warnungen < 1,5 s). Englisch, Stil: Arena-Ansager, Warnungen eher
 sachliche Systemstimme.
 
-**Zahlen für „Wave 7“:** `wave.mp3` („Wave“) plus `n1.mp3` … `n50.mp3` (nur die Zahl). Das Spiel setzt
+**Zahlen für „Wave 3“:** `wave.mp3` („Wave“) plus `n1.mp3` … `n5.mp3` (Welle im Sektor; `n6`–`n50` sind Reserve). Das Spiel setzt
 „Wave“ + Zahl + „Engage“ zusammen.
 
 **Priorität** (bei gleichzeitigen Ereignissen gewinnt die höhere, mind. 1,5 s Abstand): Warnung 6 > Ablauf 5 >
@@ -72,9 +72,9 @@ Multikill 4 > Reaktion 3 > Combo 2 > Krit 1.
 | `engage` | Engage | Ablauf (5) | nach Countdown / Wellenstart |  |
 | `wave` | Wave | Ablauf (5) | „Wave“ + Zahl (n7) |  |
 | `lastone` | Last one | Ablauf (3) | letzter Gegner der Welle | 2–3 |
-| `waveclear` | Wave clear, Area secured, Sector clean | Ablauf (5) | Welle geschafft | 2–3 |
+| `waveclear` | Wave survived | Ablauf (5) | Welle geschafft (mit Treffer) | |
 | `perfectwave` | Perfect wave | Ablauf (5) | Welle ohne Treffer |  |
-| `sectorclear` | Sector cleared | Ablauf (5) | Sektor geschafft |  |
+| `sectorclear` | Sector cleared, Sector clean | Ablauf (5) | Sektor geschafft (nach Welle 5 jedes Sektors) | 2 |
 | `newsector` | New sector | Ablauf (5) | (Reserve) |  |
 | `boss_warning` | Warning. Boss incoming | Ablauf (5) | Boss erscheint (Alarm läuft parallel) |  |
 | `enginedown` | Engine down, Engine destroyed | Ablauf (3) | Hive: Triebwerk zerstört | 2 |

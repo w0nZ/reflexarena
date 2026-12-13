@@ -3,6 +3,13 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## 0.23.1 – 13.12.2026
+Korrekturen (Feedback Fabian):
+- Ansager: nach jeder Welle „Wave survived“ bzw. „Perfect wave“; „Sector cleared“ / „Sector clean“ nur noch nach einem
+  abgeschlossenen Sektor (vorher konnte „Sector clean“ als Variante nach normalen Wellen kommen)
+- Zählung: Wellen laufen pro Sektor von 1 bis 5 („Sektor 4 · Welle 1“), die Gesamtzahl heißt **Level** (Sektor 4 Welle 1 =
+  Level 16). HUD „SEKTOR 4 · WELLE 1 · LVL 16“, Ansage „Wave 1“, Auswertung/Statistik/Enzyklopädie/Testmodus mit Level
+
 ## 0.23.0 – 13.12.2026
 Waffen 1:
 - **Gewehr** (150 Chips) und **Schrotflinte** (250 Chips) in der Werkstatt kaufbar, Wechsel mit **Q / Mausrad**
