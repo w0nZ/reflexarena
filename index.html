@@ -97,7 +97,7 @@ h1,.big{font-family:'Russo One',Inter,sans-serif;font-weight:400}
   <div id="critN"></div>
   <div id="bossBar" class="hidden"><div id="bossName"></div><div class="bt"><i id="bossFill"></i><s style="left:66%"></s><s style="left:33%"></s></div></div>
   <div id="armory" class="hidden"><h2>WAFFENKAMMER</h2><p class="sub">Sektor geschafft – stell dein Loadout für den nächsten Sektor zusammen. Alle Waffen werden aufgefüllt.</p>
-    <div class="arRow"><label>Einhandwaffe<select id="arW1" class="selx"></select></label><label>Gewehr<select id="arW2" class="selx"></select></label><label>Granate<select id="arG" class="selx"></select></label></div>
+    <div id="arPick" class="loadout"></div>
     <button id="arGo">WEITER</button></div>
   <div id="annLine"></div>
   <div id="infoCard"><b></b><span></span></div>
@@ -219,8 +219,31 @@ button.alt{background:var(--pk);box-shadow:0 0 26px rgba(255,58,138,.6)}button.a
 @keyframes hmRing{0%{opacity:1;scale:.5}100%{opacity:0;scale:1.8}}
 button.sec.small{margin:0;padding:5px 14px;font-size:14px;min-height:32px}
 
+/* ---- Übersicht (v0.26): Tabs, Waffenkarten, Loadout ---- */
+.wtabs,.htabs{flex-wrap:wrap;justify-content:center}
+.wtab,.htab{font:600 15px Inter;background:transparent;color:#9fb3d9;box-shadow:none;padding:8px 16px;min-height:40px;border-radius:9px}
+.wtab:hover,.htab:hover{background:rgba(53,224,255,.12)}.wtab.on,.htab.on{background:var(--cy);color:#05070d}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));grid-auto-rows:1fr;gap:12px;margin-bottom:16px;text-align:left}
+.gcard{--wc:#35e0ff;border:2px solid color-mix(in srgb,var(--wc) 55%,transparent);border-radius:14px;background:linear-gradient(180deg,#121b33,#090e1d);padding:10px;display:flex;flex-direction:column;gap:5px}
+.gcard.has{box-shadow:0 0 16px color-mix(in srgb,var(--wc) 30%,transparent)}
+.gpic{height:100px;border-radius:10px;background:radial-gradient(circle at 50% 60%,#1b2a50,#0a0f1e);display:grid;place-items:center;overflow:hidden}.gpic img{max-width:100%;max-height:100%}
+.gcard b{font:400 16px 'Russo One';color:#fff}.gtag{font:700 11px Inter;letter-spacing:.5px;text-transform:uppercase;color:var(--wc)}
+.gcard p{margin:0;font-size:12px;line-height:1.4;color:#c8d6f0}.gcard .gpro{color:#7dffb0}.gcard .gcon{color:#ff8a96}.gcard .gtrain{color:#9fe8ff}
+.gstats{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;align-items:center;font-size:11px;color:#7f93b8;margin:2px 0}
+.gstats i{display:flex;gap:3px}.gstats em{width:16px;height:6px;border-radius:3px;background:#2a3142}.gstats em.on{background:var(--wc);box-shadow:0 0 5px var(--wc)}
+.gstate{margin-top:auto;padding-top:6px;font:700 12px Inter;color:#7dffb0;text-align:center}.gstate .buy{width:100%}
+.rhead{--rc:#35e0ff;grid-column:1/-1;margin:8px 0 0;font:400 15px 'Russo One';color:var(--rc);text-align:left;border-bottom:1px solid color-mix(in srgb,var(--rc) 40%,transparent);padding-bottom:3px}
+.rules .rh{margin:12px 0 4px;font:400 15px 'Russo One';color:var(--cy);letter-spacing:1px}
+.loadout{margin:0 auto 12px;max-width:640px}.lhead{font:400 13px 'Russo One';letter-spacing:2px;color:#9fb3d9;margin-bottom:6px}.lhead span{font:500 11px Inter;letter-spacing:0;opacity:.7;margin-left:8px}
+.lrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-bottom:6px}
+.llab{font:600 11px Inter;color:#7f93b8;min-width:98px;text-align:right;text-transform:uppercase;letter-spacing:.5px}
+.lcard{--wc:#35e0ff;display:flex;align-items:center;gap:6px;font:600 13px Inter;padding:6px 11px;min-height:36px;border-radius:9px;background:rgba(20,30,55,.7);color:#9fb3d9;border:1px solid rgba(127,141,176,.3);box-shadow:none}
+.lcard i{font-style:normal}.lcard:hover{border-color:var(--wc);color:#fff}
+.lcard.on{background:color-mix(in srgb,var(--wc) 22%,#0b1224);border-color:var(--wc);color:#fff;box-shadow:0 0 12px color-mix(in srgb,var(--wc) 40%,transparent)}
+#armory .loadout{max-width:760px}
+
 /* ---- Enzyklopädie (v0.16) ---- */
-.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));gap:12px;margin-bottom:16px;text-align:left;align-items:start}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));grid-auto-rows:1fr;gap:12px;margin-bottom:16px;text-align:left}   /* alle Karten gleich groß */
 .bcard{border:2px solid rgba(53,224,255,.45);border-radius:14px;background:linear-gradient(180deg,#121b33,#090e1d);padding:10px;display:flex;flex-direction:column;gap:5px;box-shadow:0 0 16px rgba(53,224,255,.15)}
 .bcard.locked{border-style:dashed;border-color:#3a4766;box-shadow:none}
 .bpic{position:relative;height:110px;border-radius:10px;background:radial-gradient(circle at 50% 60%,#1b2a50,#0a0f1e);display:grid;place-items:center;overflow:hidden}
@@ -234,7 +257,7 @@ button.sec.small{margin:0;padding:5px 14px;font-size:14px;min-height:32px}
 .bcard dt{color:#7f93b8}.bcard dd{margin:0;color:#dbe6ff}
 .bcard p{margin:2px 0 0;font-size:12px;line-height:1.4;color:#c8d6f0}
 .bcard .btip{color:#9fe8ff}
-.bcard .bhint{color:#56657f;text-align:center}
+.bcard .bhint{color:#56657f;text-align:center;margin:auto 0}
 .chestLoot{font:400 24px 'Russo One';color:var(--gd);text-shadow:0 0 14px rgba(255,201,58,.7);min-height:30px}
 
 /* ---- Menü & Einstellungen (v0.15) ---- */
@@ -386,7 +409,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
       <span class="hint">Werkstatt: ∞ Chips · Im Spiel: K = Welle überspringen · Pause: Karten geben, Gegner spawnen</span>
       <div id="devSounds" class="devsnd"><b>Sound-Test</b></div>
     </div>
-    <div id="loadoutRow" class="sens hidden"><label>Loadout</label><select id="lo1" class="selx" title="Slot 1 – Einhandwaffe"></select><select id="lo2" class="selx" title="Slot 2 – Gewehr"></select><select id="lo3" class="selx" title="Granate"></select><span>Q / Mausrad wechselt</span></div>
+    <div id="loadoutRow" class="loadout hidden"><div class="lhead">LOADOUT <span>Q / Mausrad wechselt · Rechtsklick wirft</span></div><div id="lpick"></div></div>
     <div id="sectorRow" class="sens hidden"><label for="sectorSel">Start ab</label><select id="sectorSel"></select><span></span></div>
     <div class="modes">
       <div><button id="start">WELLEN</button><p>Arcade-Modus mit Deckung, Gegenfeuer und steigendem Tempo</p></div>
@@ -394,11 +417,11 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
     </div>
     <div class="nav">
       <button class="sec" id="openShop">Werkstatt</button>
-      <button class="sec" id="openBest">Enzyklopädie</button>
+      <button class="sec" id="openBest">Handbuch</button>
       <button class="sec" id="openStats">Statistik</button>
       <button class="sec" id="openSettings">Einstellungen</button>
     </div>
-    <p class="newHint" id="newHint">Neu hier? Steuerung und Regeln findest du unter <b>Einstellungen › Anleitung</b>.</p>
+    <p class="newHint" id="newHint">Neu hier? Steuerung, Regeln, Gegner und Waffen findest du im <b>Handbuch</b>.</p>
     <div class="best" id="best"></div>
     <div class="ver" id="ver"></div>
   </div>
@@ -409,7 +432,6 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
     <div class="tabs stabs" role="tablist">
       <button class="stab on" data-t="keys">Steuerung</button><button class="stab" data-t="mouse">Maus</button>
       <button class="stab" data-t="gfx">Grafik</button><button class="stab" data-t="audio">Audio</button>
-      <button class="stab" data-t="help">Anleitung</button>
     </div>
     <div class="spane" data-p="keys">
       <p class="sub small">Feld anklicken, dann Taste, Maustaste oder Mausrad drücken. <b>Esc</b> bricht ab, <b>Entf</b> leert das Feld.
@@ -438,14 +460,15 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
       <div class="sens"><label for="annVol">Ansager</label><input id="annVol" type="range" min="0" max="1" step="0.05" value="0.8"><span id="annV">80 %</span></div>
       <p class="sub small" id="annNote">Der Ansager nutzt die Sprachausgabe deines Browsers – Stimme und Klang hängen vom Betriebssystem ab.</p>
     </div>
-    <div class="spane hidden" data-p="help"><div class="rules" id="helpRules"></div></div>
     <button class="sec" id="settingsBack">Zurück</button>
   </div>
 </div>
 <div id="bestiary" class="screen hidden">
   <div class="panel wide">
-    <h1 class="h2">ENZYKLOPÄDIE</h1>
+    <h1 class="h2">HANDBUCH</h1>
+    <div class="tabs htabs"><button class="htab on" data-h="help">Anleitung</button><button class="htab" data-h="enemy">Gegner</button><button class="htab" data-h="boss">Bosse</button><button class="htab" data-h="special">Besondere Ziele</button><button class="htab" data-h="weapons">Waffen</button><button class="htab" data-h="gren">Granaten</button></div>
     <p class="sub" id="bestProg"></p>
+    <div id="helpPane"><div class="rules" id="helpRules"></div></div>
     <div id="bestList"></div>
     <button class="sec" id="bestBack">Zurück</button>
   </div>
@@ -455,9 +478,11 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
     <h1 class="h2">WERKSTATT</h1>
     <p class="sub">Chips sammelst du im Wellenmodus (Kills, Krits, geschaffte Wellen). Hier tauschst du sie gegen dauerhafte Verbesserungen und neue Karten.</p>
     <div id="shopChips" class="chips"></div>
-    <div id="shopGrid" class="shopGrid"></div>
-    <h3 class="sh3">Kartensammlung</h3>
-    <div id="cardGrid" class="cardGrid"></div>
+    <div class="tabs wtabs"><button class="wtab on" data-w="weapons">Waffen</button><button class="wtab" data-w="gren">Granaten</button><button class="wtab" data-w="ups">Upgrades</button><button class="wtab" data-w="cards">Karten</button></div>
+    <div class="wpane" data-w="weapons"><p class="sub small">Gekaufte Waffen wählst du vor dem Start im Loadout: Slot 1 Einhandwaffe, Slot 2 Gewehr. Nach jedem Sektor kannst du in der Waffenkammer tauschen.</p><div id="shopWeapons" class="ggrid"></div></div>
+    <div class="wpane hidden" data-w="gren"><p class="sub small">Granaten wirfst du mit der rechten Maustaste: 2 Ladungen pro Welle (max. 3), +1 alle 10 Kills.</p><div id="shopGren" class="ggrid"></div></div>
+    <div class="wpane hidden" data-w="ups"><p class="sub small">Dauerhafte Verbesserungen für jeden Run.</p><div id="shopGrid" class="shopGrid"></div></div>
+    <div class="wpane hidden" data-w="cards"><p class="sub small">Freigeschaltete Karten können nach jeder Welle gezogen werden.</p><div id="cardGrid" class="cardGrid"></div></div>
     <button class="sec" id="shopBack">Zurück</button>
   </div>
 </div>
@@ -519,7 +544,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
 <script>
 {
 // Version: bei jeder Änderung am Spiel erhöhen (einzige Quelle, auch für den Update-Check)
-const VERSION='0.25.1',VERSION_DATE='13.12.2026';
+const VERSION='0.26.0',VERSION_DATE='13.12.2026';
 // Testmodus (index.html?dev): unendlich Chips, alles frei, Startwelle wählbar, eigener Spielstand, nichts wird gewertet
 const DEV=/[?&]dev\b/.test(location.search);
 const META_KEY=DEV?'reflexArenaMetaDev':'reflexArenaMeta';
@@ -2003,19 +2028,19 @@ const BASE_HEARTS=3,BASE_MAG=8,BASE_RELOAD=0.85;
 // Schaden voll bis near (m), linear bis minF bei far. pellets: Schrotkugeln im Kegel cone, pierce: durchschlägt Ziele.
 // Bloom wächst pro Schuss und erholt sich in Pausen → Dauerfeuer streut; Rückstoß wächst mit dem Bloom.
 const WEAPONS={
-  pistol:{slot:1,name:'Ion-Pistole',ic:'🔹',col:0x35e0ff,mag:8,reload:0.85,rof:0.16,dmg:1,spread:0.1,bloom:0.5,maxBloom:2.2,recover:1.6,kick:8,near:30,far:45,minF:0.6,cost:0,
+  pistol:{slot:1,r:{dmg:2,rate:4,range:3,acc:4,mag:3},pro:'Schnell, bei Einzelschüssen genau, kurzes Nachladen',con:'Wenig Schaden – ohne Krit reicht ein Treffer oft nicht',train:'Flicks & Reaktion',name:'Ion-Pistole',ic:'🔹',col:0x35e0ff,mag:8,reload:0.85,rof:0.16,dmg:0.8,spread:0.1,bloom:0.5,maxBloom:2.2,recover:1.6,kick:8,near:30,far:45,minF:0.6,cost:0,
     d:'Allrounder für mittlere Distanz. Gezielte Einzelschüsse treffen, Dauerfeuer streut.'},
-  pulse:{slot:2,name:'Impulsgewehr',ic:'⚡',col:0x5dff9a,mag:24,reload:1.0,rof:0.45,burst:3,burstGap:0.065,dmg:0.8,spread:0.06,bloom:0.45,maxBloom:2.2,recover:1.8,kick:5,near:35,far:55,minF:0.7,cost:200,
+  pulse:{slot:2,r:{dmg:3,rate:3,range:4,acc:4,mag:5},pro:'Volle Salve knackt Panzer, großes Magazin',con:'Salve muss am Ziel bleiben, Pause zwischen den Salven',train:'Ziel ruhig halten',name:'Impulsgewehr',ic:'⚡',col:0x5dff9a,mag:24,reload:1.0,rof:0.45,burst:3,burstGap:0.065,dmg:0.8,spread:0.06,bloom:0.45,maxBloom:2.2,recover:1.8,kick:5,near:35,far:55,minF:0.7,cost:200,
     d:'3er-Salve pro Klick. Präzise, solange du das Ziel während der Salve ruhig hältst.'},
-  auto:{slot:2,name:'Plasma-Sturmgewehr',ic:'🔥',col:0xff7a3a,mag:1,auto:true,heat:0.045,cool:0.55,coolDelay:0.25,rof:0.09,reload:1,dmg:0.45,spread:0.15,bloom:0.22,maxBloom:3,recover:1.2,kick:3.2,near:22,far:40,minF:0.5,cost:200,
+  auto:{slot:2,r:{dmg:2,rate:5,range:2,acc:2,mag:4},pro:'Dauerfeuer ohne Nachladen, stark gegen Drohnen',con:'Überhitzt, streut stark, wenig Schaden pro Treffer',train:'Tracking & Rückstoßkontrolle',name:'Plasma-Sturmgewehr',ic:'🔥',col:0xff7a3a,mag:1,auto:true,heat:0.045,cool:0.55,coolDelay:0.25,rof:0.09,reload:1,dmg:0.45,spread:0.15,bloom:0.22,maxBloom:3,recover:1.2,kick:3.2,near:22,far:40,minF:0.5,cost:200,
     d:'Vollautomatisch (Taste halten). Kein Magazin, sondern Hitze – überhitzt sie, musst du warten.'},
-  hand:{slot:1,name:'Schwerer Blaster',ic:'💠',col:0xffc93a,mag:6,reload:1.2,rof:0.55,dmg:1.5,critX:3,spread:0.05,bloom:1.4,maxBloom:3.5,recover:2,kick:30,near:25,far:45,minF:0.6,cost:250,
+  hand:{slot:1,r:{dmg:4,rate:2,range:3,acc:4,mag:2},pro:'Krits ×3 – ein Krit erledigt fast alles',con:'Langsam, starker Rückstoß, kleines Magazin',train:'Schwachstellen treffen',name:'Schwerer Blaster',ic:'💠',col:0xffc93a,mag:6,reload:1.2,rof:0.55,dmg:1.5,critX:3,spread:0.05,bloom:1.4,maxBloom:3.5,recover:2,kick:30,near:25,far:45,minF:0.6,cost:250,
     d:'Langsam, aber Krits machen dreifachen Schaden. Belohnt präzise Treffer auf Schwachstellen.'},
-  rail:{slot:2,name:'Railgun',ic:'🔆',col:0xff4fd8,mag:4,reload:1.5,rof:0.3,charge:0.8,dmg:5,pierce:99,pierceCover:true,spread:0,bloom:0,maxBloom:1,recover:5,kick:42,near:99,far:120,minF:1,cost:300,
+  rail:{slot:2,r:{dmg:5,rate:1,range:5,acc:5,mag:1},pro:'Enormer Schaden, durchschlägt Gegner, Schilde und Deckung',con:'Aufladen kostet Zeit, nur 4 Schuss',train:'Timing & Präzision',name:'Railgun',ic:'🔆',col:0xff4fd8,mag:4,reload:1.5,rof:0.3,charge:0.8,dmg:5,pierce:99,pierceCover:true,spread:0,bloom:0,maxBloom:1,recover:5,kick:42,near:99,far:120,minF:1,cost:300,
     d:'Halten zum Aufladen, Loslassen feuert. Voll geladen: enormer Schaden, durchschlägt alles – auch Deckung.'},
-  rifle:{slot:2,name:'Präzisionsgewehr',ic:'🎯',col:0x9fd8ff,mag:5,reload:1.1,rof:0.45,dmg:2,pierce:1,spread:0.03,bloom:1.6,maxBloom:4,recover:2.5,kick:26,near:60,far:80,minF:0.9,cost:150,
+  rifle:{slot:2,r:{dmg:4,rate:2,range:5,acc:5,mag:2},pro:'Durchschlag, genau auf jede Distanz',con:'Langsam, nur 5 Schuss',train:'Präzision auf Distanz',name:'Präzisionsgewehr',ic:'🎯',col:0x9fd8ff,mag:5,reload:1.1,rof:0.45,dmg:2,pierce:1,spread:0.03,bloom:1.6,maxBloom:4,recover:2.5,kick:26,near:60,far:80,minF:0.9,cost:150,
     d:'Doppelter Schaden, durchschlägt das erste Ziel, auf jede Distanz genau. Langsam, starker Rückstoß.'},
-  shotgun:{slot:2,name:'Streu-Blaster',ic:'✴️',col:0xd36bff,mag:5,reload:1.3,rof:0.6,dmg:0.9,pellets:6,cone:2.5,spread:0.3,bloom:0.8,maxBloom:2.5,recover:1.2,kick:34,near:12,far:28,minF:0.2,cost:250,
+  shotgun:{slot:2,r:{dmg:5,rate:2,range:1,acc:1,mag:2},pro:'Verheerend aus der Nähe, verzeiht Zielfehler',con:'Auf Distanz fast wirkungslos',train:'Schnelle Reaktion auf nahe Ziele',name:'Streu-Blaster',ic:'✴️',col:0xd36bff,mag:5,reload:1.3,rof:0.6,dmg:0.9,pellets:6,cone:2.5,spread:0.3,bloom:0.8,maxBloom:2.5,recover:1.2,kick:34,near:12,far:28,minF:0.2,cost:250,
     d:'6 Schrotkugeln im Kegel. Verheerend auf kurze Distanz, auf weite Distanz kaum Schaden.'}
 };
 const W_ORDER=['pistol','pulse','auto','hand','rifle','shotgun','rail'];
@@ -2299,27 +2324,28 @@ function renderUpbar(){
 // ---- Werkstatt (Menü)
 function openShop(){$('menu').classList.add('hidden');$('shop').classList.remove('hidden');document.body.classList.add('stats-open');renderShop()}
 function closeShop(){$('shop').classList.add('hidden');$('menu').classList.remove('hidden');document.body.classList.remove('stats-open');renderLoadout();applyUpdate()}
+// Waffen-/Granatenkarte (Werkstatt + Handbuch): Vorschau, Werte-Balken, Stärken/Schwächen, Kauf
+const STAT_N={dmg:'Schaden',rate:'Feuerrate',range:'Reichweite',acc:'Genauigkeit',mag:'Munition'};
+function gearCard(kind,id,buy){
+  const isW=kind==='w',x=isW?WEAPONS[id]:GRENADES[id],has=isW?owned().includes(id):ownedG().includes(id);
+  const d=document.createElement('div');d.className='gcard'+(has?' has':'');d.style.setProperty('--wc','#'+x.col.toString(16).padStart(6,'0'));
+  const src=previewImg(kind+':'+id);
+  d.innerHTML=`<div class="gpic">${src?`<img src="${src}" alt="">`:''}</div><b>${x.ic} ${x.name}</b>
+    <div class="gtag">${isW?(x.slot===1?'Slot 1 · Einhandwaffe':'Slot 2 · Gewehr'):'Granate · rechte Maustaste'}</div>
+    <p>${x.d}</p>`+(isW?`<div class="gstats">${Object.entries(STAT_N).map(([k,n])=>`<span>${n}</span><i>${'<em class="on"></em>'.repeat(x.r[k])}${'<em></em>'.repeat(5-x.r[k])}</i>`).join('')}</div>
+    <p class="gpro">＋ ${x.pro}</p><p class="gcon">－ ${x.con}</p><p class="gtrain">Trainiert: ${x.train}</p>`:'');
+  const st=document.createElement('div');st.className='gstate';
+  if(has)st.textContent=x.cost?'✓ Gekauft':'✓ Startausrüstung';
+  else if(buy){const btn=document.createElement('button');btn.className='buy';btn.textContent=x.cost+' ◆';btn.disabled=!canPay(x.cost);
+    btn.onclick=()=>{if(!canPay(x.cost))return;pay(x.cost);if(isW){meta.weapons.push(id);meta.loadout[x.slot-1]=id}else{meta.grenades.push(id);meta.grenade=id}saveMeta();sfx.legend();renderShop()};st.append(btn)}
+  else st.textContent='In der Werkstatt: '+x.cost+' ◆';
+  d.append(st);return d;
+}
 function renderShop(){
   $('shopChips').textContent=DEV?'◆ ∞ Chips (Testmodus)':'◆ '+meta.chips+' Chips';
   const g=$('shopGrid');g.innerHTML='';
-  for(const id of W_ORDER.slice(1)){                       // Waffen kaufen (Pistole hat jeder)
-    const w=WEAPONS[id],has=owned().includes(id),d=document.createElement('div');d.className='shopItem weapon';
-    const h=document.createElement('b');h.textContent=w.ic+' '+w.name;
-    const p=document.createElement('span');p.textContent=w.d;
-    const st=document.createElement('span');st.className='wst';st.textContent=`${w.slot===1?'Einhandwaffe':'Gewehr'} · ${w.heat?'Hitze statt Magazin':'Magazin '+w.mag} · Schaden ${w.pellets?w.pellets+'×'+w.dmg:w.burst?w.burst+'×'+w.dmg:w.dmg} · Reichweite ${w.near>=50?'weit':w.near>=25?'mittel':'kurz'}`;
-    const btn=document.createElement('button');btn.className='buy';
-    if(has){btn.textContent='Gekauft';btn.disabled=true}
-    else{btn.textContent=w.cost+' ◆';btn.disabled=!canPay(w.cost);btn.onclick=()=>{if(!canPay(w.cost))return;pay(w.cost);meta.weapons.push(id);meta.loadout[WEAPONS[id].slot-1]=id;saveMeta();sfx.legend();renderShop()}}
-    d.append(h,p,st,btn);g.append(d);
-  }
-  for(const id of G_ORDER.slice(1)){                      // Granaten kaufen (Explosionsgranate hat jeder)
-    const gr=GRENADES[id],has=ownedG().includes(id),d=document.createElement('div');d.className='shopItem weapon';
-    const h=document.createElement('b');h.textContent=gr.ic+' '+gr.name;const p2=document.createElement('span');p2.textContent=gr.d;
-    const btn=document.createElement('button');btn.className='buy';
-    if(has){btn.textContent='Gekauft';btn.disabled=true}
-    else{btn.textContent=gr.cost+' ◆';btn.disabled=!canPay(gr.cost);btn.onclick=()=>{if(!canPay(gr.cost))return;pay(gr.cost);meta.grenades.push(id);meta.grenade=id;saveMeta();sfx.legend();renderShop()}}
-    d.append(h,p2,btn);g.append(d);
-  }
+  const wg=$('shopWeapons');wg.innerHTML='';for(const id of W_ORDER)wg.append(gearCard('w',id,true));
+  const gg=$('shopGren');gg.innerHTML='';for(const id of G_ORDER)gg.append(gearCard('g',id,true));
   for(const s of SHOP){
     const lv=meta.up[s.id]||0,max=s.costs.length,cost=s.costs[lv];
     const d=document.createElement('div');d.className='shopItem';
@@ -2333,7 +2359,10 @@ function renderShop(){
   }
   const cg=$('cardGrid');cg.innerHTML='';
   const order=c=>c.cursed?4:c.r;   // gewöhnlich → selten → episch → legendär → verflucht
+  let lastO=-1;
   for(const c of CARDS.slice().sort((a,b)=>order(a)-order(b))){
+    if(order(c)!==lastO){lastO=order(c);const h=document.createElement('h4');h.className='rhead';h.style.setProperty('--rc',lastO===4?'#ff3344':RARITY[lastO].c);
+      const all=CARDS.filter(x=>order(x)===lastO),un=all.filter(x=>meta.unlocked.includes(x.id)).length;h.textContent=(lastO===4?'Verflucht':RARITY[lastO].n)+` · ${un}/${all.length}`;cg.append(h)}
     const un=meta.unlocked.includes(c.id),d=document.createElement('div');
     d.className='mini'+(un?'':' locked');d.style.setProperty('--rc',c.cursed?'#ff3344':RARITY[c.r].c);
     const ic=document.createElement('div');ic.className='ic';ic.textContent=un?c.ic:'🔒';
@@ -2780,14 +2809,12 @@ function waveCleared(){
 // Waffenkammer: nach jedem Sektor Loadout (2 Waffen + Granate) neu wählen; alle Waffen werden aufgefüllt
 function openArmory(){
   waveState='armory';mouseHeld=false;railCancel();try{document.exitPointerLock()}catch(e){}
-  const o=owned(),cur=carried(),el=$('armory');
-  const opt=(list,data,v)=>list.map(x=>`<option value="${x}"${x===v?' selected':''}>${data[x].ic} ${data[x].name}</option>`).join('');
-  $('arW1').innerHTML=opt(slotW(1),WEAPONS,cur[0]);$('arW2').innerHTML=opt(slotW(2),WEAPONS,cur[1]);$('arW2').parentElement.style.display=slotW(2).length?'':'none';$('arG').innerHTML=opt(ownedG(),GRENADES,gType());
+  const el=$('armory');renderPicker($('arPick'));
   el.classList.remove('hidden');sfx.chest();
 }
 function closeArmory(){
   if(!armoryOpen())return;
-  meta.loadout=[$('arW1').value,$('arW2').value||null];meta.grenade=$('arG').value;saveMeta();
+  saveMeta();
   for(const w of W_ORDER)wAmmo[w]=magFor(w);heat=0;overheated=false;
   curW=carried()[0];recalcRun();ammo=maxAmmo;showWeapon();hudGren();hudAll();
   $('armory').classList.add('hidden');sfx.choose();lock();startTravel();
@@ -3255,6 +3282,7 @@ function toMenu(){awardChips();saveMeta();setTimeout(renderSectorSel,0);closePic
 $('quit').addEventListener('click',toMenu);
 $('toMenu').addEventListener('click',toMenu);
 $('openStats').addEventListener('click',openStats);
+document.querySelectorAll('.wtab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.wtab').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.wpane').forEach(x=>x.classList.toggle('hidden',x.dataset.w!==b.dataset.w))}));
 $('openShop').addEventListener('click',openShop);
 $('shopBack').addEventListener('click',closeShop);
 $('stBack').addEventListener('click',closeStats);
@@ -3391,19 +3419,30 @@ function refreshKeyTexts(){
   const k=id=>keyLabel(binds[id][0]);
   $('pauseKeys').textContent=`${k('left')}/${k('right')} Position · ${k('cover')} Deckung · ${k('reload')} Nachladen · Esc/${k('pause')} Pause · ${k('mute')} Ton · ${k('music')} Musik`;
   const rows=[
-    ['','Maus',` zielen · <b>Linksklick</b> schießen`],
+    ['h','Steuerung',''],
+    ['','Maus',` zielen · <b>Linksklick</b> schießen (Sturmgewehr: halten · Railgun: halten = aufladen, loslassen = feuern)`],
     ['',k('left')+' / '+k('right'),' = Position wechseln (5 Positionen) – ausweichen, wenn ein Gegner-Laser auf dich zeigt'],
     ['',k('cover')+' halten',' = Deckung · <b>'+k('reload')+'</b> = Nachladen (leer: automatisch)'],
+    ['',k('weapon')+' / Mausrad',' = Waffe wechseln · <b>'+k('grenade')+'</b> = Granate werfen'],
+    ['h','Kampf',''],
     ['d','Rotes Aufladen',' = gleich wird geschossen: schneller sein, ausweichen oder abtauchen'],
-    ['','Rote Schwachstellen',' = kritischer Treffer (doppelter Schaden), Serien geben Bonus'],
+    ['','Rote Schwachstellen',' = kritischer Treffer (doppelter Schaden, Schwerer Blaster dreifach), Serien geben Bonus'],
+    ['','Streuung',' = der gestrichelte Kreis am Fadenkreuz: wächst bei Dauerfeuer, Pausen machen dich wieder genau. Rückstoß drückt das Fadenkreuz nach oben'],
+    ['','Reichweite',' = jede Waffe verliert auf Distanz Schaden (Streu-Blaster stark, Präzisionsgewehr kaum)'],
     ['x','Grüne Drohnen',' nicht abschießen (kostet ein Leben)'],
     ['w','Goldene Kristalle',' = Punkte + Chips · <b style="color:#ff5fa2">pinke Herz-Drohnen</b> = +1 Herz'],
     ['','Cyan Augen & Läufer',' schießen nicht: schnelle Punkte, aber schnell weg'],
     ['d','Entkommene Gegner',' brechen deine Combo'],
-    ['','Nach jeder Welle',' 1 aus 3 Upgrade-Karten · nach jedem Sektor: Herz, Kiste, Speicherpunkt'],
+    ['h','Ausrüstung',''],
+    ['','Loadout',' = 2 Waffen pro Run: Slot 1 Einhandwaffe, Slot 2 Gewehr, dazu eine Granatenart – vor dem Start im Menü wählen'],
+    ['','Granaten',' = 2 Ladungen pro Welle (max. 3), +1 alle 10 Kills: Explosion, EMP (Roboter starten neu), Mörser (trifft hinter Deckung)'],
+    ['','Werkstatt',' = Chips gegen Waffen, Granaten, Upgrades und neue Karten tauschen'],
+    ['h','Ablauf',''],
+    ['','Nach jeder Welle',' 1 aus 3 Upgrade-Karten · nach jedem Sektor: Herz, Kiste, Speicherpunkt und die Waffenkammer (Loadout neu wählen)'],
+    ['','Sektoren',' = 10 Sektoren à 5 Wellen, jeder 5. Welle ein Boss · erreichte Sektoren sind Speicherpunkte'],
   ];
   const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
-  $('helpRules').innerHTML=rows.map(([c,b,r])=>`<div class="${c}"><b>${esc(b)}</b>${r}</div>`).join('');
+  $('helpRules').innerHTML=rows.map(([c,b,r])=>c==='h'?`<h4 class="rh">${esc(b)}</h4>`:`<div class="${c}"><b>${esc(b)}</b>${r}</div>`).join('');
   syncMusicUI();if(state==='play')updAmmoUI();
 }
 // ---- Einstellungs-Bildschirm (aus Menü oder Pause)
@@ -3412,7 +3451,6 @@ function openSettings(from){
   settingsFrom=from;$(from==='pause'?'pause':'menu').classList.add('hidden');
   $('settings').classList.remove('hidden');document.body.classList.add('stats-open');
   capture=null;renderKeys();refreshKeyTexts();$('keyMsg').textContent='';
-  try{localStorage.setItem('reflexArenaSeenHelp','1')}catch(e){}$('newHint').classList.add('hidden');
 }
 function closeSettings(){
   capture=null;$('settings').classList.add('hidden');document.body.classList.remove('stats-open');
@@ -3584,6 +3622,11 @@ function robotModel(kind){
   return g;
 }
 function buildPreview(model){
+  if(model.startsWith('w:')){const g=wModels[model.slice(2)].clone();g.visible=true;g.rotation.set(0.15,-1.2,0);return g}
+  if(model.startsWith('g:')){const gr=GRENADES[model.slice(2)],g=new THREE.Group();
+    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.3,20,14),new THREE.MeshStandardMaterial({color:0x2a3142,metalness:0.6,roughness:0.4})));
+    const band=new THREE.Mesh(new THREE.TorusGeometry(0.31,0.05,8,24),new THREE.MeshBasicMaterial({color:gr.col}));band.rotation.x=Math.PI/2;g.add(band);
+    const pin=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,0.16,8),new THREE.MeshBasicMaterial({color:gr.col}));pin.position.y=0.34;g.add(pin);g.rotation.x=0.35;return g}
   if(model==='robot'||model==='armored'||model==='popup')return robotModel(model);
   if(model==='shieldbot'){const g=robotModel('robot'),s=new THREE.Mesh(G.rShield,M.rShield);s.position.set(0,1.5,0.66);s.add(new THREE.LineSegments(G.rShieldEdges,M.bShieldEdge));g.add(s);g.rotation.y=-0.5;return g}
   if(model==='kamikaze'){const d=buildDrone('kami');d.g.rotation.x=0.45;return d.g}
@@ -3616,14 +3659,17 @@ function previewImg(model){
   }catch(e){pvCache[model]=''}
   return pvCache[model];
 }
+let hbTab='help';
 function renderBestiary(){
-  const list=$('bestList');list.innerHTML='';
+  document.querySelectorAll('.htab').forEach(b=>b.classList.toggle('on',b.dataset.h===hbTab));
+  const list=$('bestList');list.innerHTML='';$('helpPane').classList.toggle('hidden',hbTab!=='help');
   const real=BESTIARY.filter(b=>!b.future),known=real.filter(bKnown).length;
-  $('bestProg').textContent=`${known} von ${BESTIARY.length} entdeckt`+(DEV?' (Testmodus: alles sichtbar)':'');
-  for(const[cat,title]of BCATS){
-    const h=document.createElement('h3');h.className='sh3';h.textContent=title;list.append(h);
-    const grid=document.createElement('div');grid.className='bgrid';list.append(grid);
-    for(const b of BESTIARY.filter(x=>x.cat===cat)){
+  $('bestProg').textContent=hbTab==='help'?'':hbTab==='weapons'||hbTab==='gren'?'Kaufen in der Werkstatt, auswählen im Loadout vor dem Start bzw. in der Waffenkammer.':`${known} von ${BESTIARY.length} Einträgen entdeckt`+(DEV?' (Testmodus: alles sichtbar)':'');
+  if(hbTab==='help')return;
+  const grid=document.createElement('div');grid.className=hbTab==='weapons'||hbTab==='gren'?'ggrid':'bgrid';list.append(grid);
+  if(hbTab==='weapons'){for(const id of W_ORDER)grid.append(gearCard('w',id,false));return}
+  if(hbTab==='gren'){for(const id of G_ORDER)grid.append(gearCard('g',id,false));return}
+  for(const b of BESTIARY.filter(x=>x.cat===hbTab)){
       const ok=bKnown(b),d=document.createElement('div');d.className='bcard'+(ok?'':' locked');
       const pic=document.createElement('div');pic.className='bpic';
       const src=b.model?previewImg(b.model):'';
@@ -3641,10 +3687,11 @@ function renderBestiary(){
         d.append(cnt,dl,info,tip);
       }else{const hint=document.createElement('p');hint.className='bhint';hint.textContent=b.hint||(b.future?'Noch nicht entdeckt':'Noch nicht besiegt');d.append(hint)}
       grid.append(d);
-    }
   }
 }
-function openBestiary(){$('menu').classList.add('hidden');$('bestiary').classList.remove('hidden');document.body.classList.add('stats-open');renderBestiary()}
+document.querySelectorAll('.htab').forEach(b=>b.addEventListener('click',()=>{hbTab=b.dataset.h;renderBestiary()}));
+function openBestiary(){$('menu').classList.add('hidden');$('bestiary').classList.remove('hidden');document.body.classList.add('stats-open');refreshKeyTexts();renderBestiary();
+  try{localStorage.setItem('reflexArenaSeenHelp','1')}catch(e){}$('newHint').classList.add('hidden')}
 function closeBestiary(){$('bestiary').classList.add('hidden');$('menu').classList.remove('hidden');document.body.classList.remove('stats-open')}
 $('openBest').addEventListener('click',openBestiary);
 $('bestBack').addEventListener('click',closeBestiary);
@@ -3660,17 +3707,24 @@ function renderSectorSel(){
   if(typeof renderLoadout==='function')renderLoadout();
 }
 $('sectorSel').addEventListener('change',renderSectorSel);
-// Loadout: 2 aus den gekauften Waffen (gleiche Waffe in beiden Slots → die andere rückt nach)
-function renderLoadout(){
-  const o=owned(),row=$('loadoutRow'),og=ownedG();row.classList.toggle('hidden',o.length<2&&og.length<2);
-  const g3=$('lo3');g3.innerHTML='';for(const g of og){const op=document.createElement('option');op.value=g;op.textContent=GRENADES[g].ic+' '+GRENADES[g].name;g3.append(op)}g3.value=gType();g3.style.display=og.length<2?'none':'';
-  const s1=slotW(1),s2=slotW(2),cur=carried();
-  const fill=(sel,list,v)=>{sel.innerHTML='';for(const w of list){const op=document.createElement('option');op.value=w;op.textContent=WEAPONS[w].ic+' '+WEAPONS[w].name;sel.append(op)}sel.value=v;sel.style.display=list.length?'':'none'};
-  fill($('lo1'),s1,cur[0]);fill($('lo2'),s2,cur[1]);
+// Loadout-Auswahl als Karten (Menü + Waffenkammer): Slot 1 Einhandwaffe, Slot 2 Gewehr, Granate
+function renderPicker(box){
+  const cur=carried(),rows=[['Slot 1 · Einhand',slotW(1),cur[0],w=>{meta.loadout[0]=w}],['Slot 2 · Gewehr',slotW(2),cur[1],w=>{meta.loadout[1]=w}]];
+  box.innerHTML='';
+  const mk=(label,list,sel,data,set)=>{
+    if(!list.length)return;const r=document.createElement('div');r.className='lrow';r.innerHTML=`<span class="llab">${label}</span>`;
+    for(const id of list){const x=data[id],b=document.createElement('button');b.className='lcard'+(id===sel?' on':'');b.style.setProperty('--wc','#'+x.col.toString(16).padStart(6,'0'));
+      b.innerHTML=`<i>${x.ic}</i><span>${x.name}</span>`;b.title=x.d;
+      b.addEventListener('click',()=>{set(id);saveMeta();sfx.swap();renderPicker(box)});r.append(b)}
+    box.append(r);
+  };
+  for(const[l,list,sel,set]of rows)mk(l,list,sel,WEAPONS,set);
+  mk('Granate',ownedG(),gType(),GRENADES,g=>{meta.grenade=g});
 }
 $('arGo').addEventListener('click',closeArmory);
-$('lo3').addEventListener('change',e=>{meta.grenade=e.target.value;saveMeta();sfx.swap()});
-for(const id of['lo1','lo2'])$(id).addEventListener('change',()=>{meta.loadout=[$('lo1').value,$('lo2').value||null];saveMeta();renderLoadout();sfx.swap()});
+function renderLoadout(){
+  const show=owned().length>1||ownedG().length>1;$('loadoutRow').classList.toggle('hidden',!show);if(show)renderPicker($('lpick'));
+}
 renderSectorSel();
 
 // ---------- Testmodus ----------
@@ -3743,6 +3797,7 @@ if(/[?&]test\b/.test(location.search))window.__ra={
   sfxBank:()=>({loaded:Object.fromEntries(Object.entries(bank).map(([k,v])=>[k,v.length])),played:{...smpCount}}),
   weapon:()=>({cur:curW,owned:owned(),carried:carried(),bloom,kickY,ammo,wAmmo:{...wAmmo},max:maxAmmo}),switchWeapon:d=>switchWeapon(d),
   heat:()=>({heat,overheated}),
+  setLoadout:(a,b,g)=>{meta.loadout=[a,b];if(g)meta.grenade=g;saveMeta();renderLoadout()},
   gren:()=>({charges:gCharges,type:gType(),owned:ownedG()}),throwG:()=>throwGrenade(),armory:()=>armoryOpen(),closeArmory:()=>closeArmory(),
   stunned:()=>enemies.filter(e=>e.alive&&e.stun>0).length,
   annSay:(k,o)=>announcer.say(k,o),annMode:m=>announcer.setMode(m),comboUp:()=>comboUp(),breakCombo:()=>breakCombo(),

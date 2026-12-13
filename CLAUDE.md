@@ -41,7 +41,8 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Waffen 1 (v0.23): Gewehr + Schrotflinte (Werkstatt), Q/Mausrad, Feuerrate, Bloom, Rückstoß, Reichweite
 - Energiewaffen (v0.24): Loadout 2 Slots, Impulsgewehr (Salve), Plasma-Sturmgewehr (Hitze)
 - Waffen 3 (v0.25): Schwerer Blaster, Railgun, Granaten (rechte Maustaste), Waffenkammer nach jedem Sektor
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.25.1**, Details in `CHANGELOG.md`)
+- Übersicht (v0.26): Werkstatt-Tabs, Loadout-Karten, Handbuch (Anleitung + Enzyklopädie + Waffen), Pistole 0,8 Schaden
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.26.0**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -88,6 +89,17 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 Renderer/Szene → Audio (`sfx`) → Musik (`music`) → Zustand + Schwierigkeit (`D`) → Gegner (spawn/build) →
 Effekte (Partikel, Tracer, schwebender Text) → HUD → Schießen/Treffer → Gegner-Update →
 Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm) → Eingaben
+
+### Übersicht (v0.26)
+- `WEAPONS[w]` zusätzlich `r` (Werte 1–5: dmg, rate, range, acc, mag), `pro`, `con`, `train`. `gearCard(kind,id,buy)` baut die
+  Waffen-/Granatenkarte (Werkstatt mit Kauf, Handbuch ohne); Vorschau über `previewImg('w:'+id)` (Klon aus `wModels`) bzw. `'g:'+id`.
+- Werkstatt: Reiter `.wtab`/`.wpane` (weapons, gren, ups, cards), Grids `#shopWeapons`, `#shopGren`, `#shopGrid`, `#cardGrid`
+  (Karten mit Seltenheits-Überschriften `.rhead`).
+- Loadout: `renderPicker(box)` (Karten `.lcard`, schreibt direkt `meta.loadout`/`meta.grenade`) in `#lpick` (Menü,
+  `renderLoadout`) und `#arPick` (Waffenkammer). Keine `<select>` mehr. Test-Hook `__ra.setLoadout(a,b,g)`.
+- Handbuch = `#bestiary` mit Reitern `.htab` (`hbTab`: help, enemy, boss, special, weapons, gren); Anleitung `#helpRules`
+  (Zeilen in `refreshKeyTexts`, Typ `'h'` = Zwischenüberschrift). Einstellungen ohne Anleitung. `.bgrid`/`.ggrid` mit
+  `grid-auto-rows:1fr` → alle Karten gleich hoch.
 
 ### Railgun, Granaten, Waffenkammer (v0.25)
 - `WEAPONS.hand` (`critX:3` → `dmgFor` nutzt `o.critX`), `WEAPONS.rail` (`charge` = Ladezeit, `pierce:99`, `pierceCover`:
@@ -283,6 +295,7 @@ Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm
   Echte Aufnahmen später: Dateien ablegen und in `announcer.FILES` eintragen.
 
 ### Enzyklopädie (v0.16)
+- Seit v0.26 Teil des **Handbuchs** (Menü-Knopf „Handbuch“).
 - `BESTIARY` (id, cat `enemy|boss|special`, name, model, hp, weak, from, pts, info, tip; `future:true` = geplant, `seen:true`
   = schon beim Sichten frei). Zähler `meta.bestiary[id] = {k, s}` über `killed(id)` / `seen(id)`; gespeichert bei
   Spielende und Rückkehr ins Menü. Roboter-IDs: `popup` (passiv), `armored` (`e.wasArmored`), `peeker` (`e.top<0`),
@@ -536,10 +549,11 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     | v0.23 | (erledigt, v0.23.0) **Waffen 1:** Waffenwechsel (Mausrad/Q), Gewehr + Schrotflinte (eigene Sounds), Scatter-Shot-Karte umbauen |
     | v0.24 | (erledigt, v0.24.0) **Waffen 2 – Energiewaffen:** Energie-Umbau (Ion-Pistole, Präzisionsgewehr, Streu-Blaster), **Loadout 2 Slots**, **Impulsgewehr** (3er-Salve), **Plasma-Sturmgewehr** (vollautomatisch, Überhitzung) |
     | v0.25 | (erledigt, v0.25.0) **Waffen 3:** **Schwerer Blaster** (Krit ×3), **Railgun** (aufladen, durchschlägt alles), **Granaten** auf der rechten Maustaste: EMP (Reboot 1,5 s), Explosion, Mörser (trifft hinter Deckung), **Waffenkammer** nach jedem Sektor (Loadout neu wählen) |
-    | v0.26 | **Karten 2.0:** Waffen-Mods (Karte einer der 2 Waffen zuordnen, bleiben für den Run an der Waffe, max. 3, am Modell sichtbar) + Spieler-Karten (global), waffenspezifische Karten, mehr Set-Boni |
-    | v0.27 | **Flammenwerfer-Bot + Tesla-Bot** (Angriffsarten Flamme = Dauerstrahl, nur Positionswechsel; Blitz = springt über, Ducken) – nutzen das Robotermodell |
-    | v0.28 | **Sektoren mit eigenem Spielgefühl** (Mechanik statt Grafik): Gegner-Schwerpunkt, Modifikator/Gefahr und Musik-Variante pro Sektor, günstige Optik (Licht, Nebel, Partikel) |
-    | v0.29 | **Elemente** (Feuer/Eis/Blitz-Munition als Karten) + **Grind** (aufwertbare Karten, Fragmente) |
+    | v0.26 | (erledigt, v0.26.0) **Übersicht:** Pistolen-Nerf, Werkstatt-Tabs, Loadout-Karten, Waffenbeschreibungen, Handbuch mit Anleitung/Waffen, gleich große Karten |
+    | v0.27 | **Karten 2.0:** Waffen-Mods (Karte einer der 2 Waffen zuordnen, bleiben für den Run an der Waffe, max. 3, am Modell sichtbar) + Spieler-Karten (global), waffenspezifische Karten, mehr Set-Boni |
+    | v0.28 | **Flammenwerfer-Bot + Tesla-Bot** (Angriffsarten Flamme = Dauerstrahl, nur Positionswechsel; Blitz = springt über, Ducken) – nutzen das Robotermodell |
+    | v0.29 | **Sektoren mit eigenem Spielgefühl** (Mechanik statt Grafik): Gegner-Schwerpunkt, Modifikator/Gefahr und Musik-Variante pro Sektor, günstige Optik (Licht, Nebel, Partikel) |
+    | v0.30 | **Elemente** (Feuer/Eis/Blitz-Munition als Karten) + **Grind** (aufwertbare Karten, Fragmente) |
     | → | **Godot-Entscheidung** (spätestens hier; vorher optional ein kleiner Godot-Prototyp zum Vergleich) |
     | danach | Je nach Entscheidung in Godot oder weiter im Web: Bosse Twin Sentinels, Juggernaut, Phantom, Mk II, **Overmind** (W50); Gegner Roboterhund, Frösche, Granaten-Bot, Self-Repair-Bot, Scharfschütze, Mörser, Tarn; echte 3D-Modelle; Sektor-Optik komplett; Karten mit sichtbarer Wirkung; Jahreszeiten/Events; Spielernamen + Rangliste (Steam); neues Menü-Design |
   - **Feedback Raphael (12.12.2026, 20:44), für später einplanen:**
