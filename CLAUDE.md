@@ -35,7 +35,8 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Stationen & Ausweichen (v0.10): A/W/D-Positionen, S Deckung, R Nachladen, Kamerafahrt zu zufälligen Stationen
 - Upgrades & Meta (v0.11): Kartenwahl 1 aus 3, Kiste alle 5 Wellen, 23 Karten, Chips, Werkstatt, Start mit 3 Herzen
 - Ausweichen (v0.12): 5 Positionen (A/D), Zielerfassung mit Laser + Reaktionszeit, Feuerabstand, Auto-Nachladen
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.19.0**, Details in `CHANGELOG.md`)
+- Ansager & Feedback 2.0 (v0.20): Prioritäten, Combo-/Reaktions-Meilensteine, Countdown, Ordner für eigene Aufnahmen
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.20.0**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -50,6 +51,7 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - `README.md` – Kurzbeschreibung, Steuerung, Teststart
 - `CHANGELOG.md` – Versionen
 - `tests/update_test.py` – Update-Check über lokalen HTTP-Server (neue Version simuliert)
+- `audio/ann/` – eigene Ansager-Aufnahmen (`README.md` = Liste, `manifest.js` erzeugt von `tools/ann_manifest.py`)
 - `tests/smoke_test.py` – Menü, Wellen, Pause, Reaktionstest per Auto-Aim; CDN geblockt; Screenshots in `tests/shots/`
 - `.gitignore` – ignoriert `node_modules/`, `tests/shots/`, `.DS_Store`
 
@@ -123,6 +125,26 @@ Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm
   Start-Pool `START_UNLOCKED` (alle gewöhnlichen + barrier, recycler, pierce), Freischalten 40/90/200 Chips,
   Werkstatt-Stufen `SHOP`. Chips: Kill 1, Krit-Kill 2, Welle 3+wave, ×Bounty; Gutschrift bei Game Over oder Beenden (`awardChips`).
 - Gemessen (Bot, 3 Herzen, nimmt immer Karte 1): Welle 2–3, 40–66 Chips pro Run. Alles freischalten/kaufen ≈ 2.500 Chips.
+
+### Ansager & Feedback 2.0 (v0.20)
+- `EV` (vor `announcer`): Key → `[Priorität, Kategorie, Text|[Varianten]]`, Kategorien `warn 6 > flow 5 > multi 4 > react 3 > combo 2 > crit 1`
+  (`lastone` = flow mit Prio 3). Zahlen `n1…n50` für „Wave X“. `announcer.say(keys, {level, force})`: `keys` auch als Folge
+  (`['wave','n7','engage']`). Regeln: mind. 1,5 s Abstand, sonst verfällt; unterbrechen bei höherer Prio oder gleicher Kategorie
+  mit höherem `level`; `force` für Countdown/Spielende. `music.voiceDuck(b)` senkt die Musik um 40 %.
+- Modi `announcer.mode` = `all|essential|off`, `rtOnly` (Reaktionstest nur `react`/`flow`, über `window.__annMode`).
+  `localStorage.reflexArenaAnn` = `{mode, vol, rt}`.
+- Eigene Aufnahmen: `audio/ann/<key>.mp3`, Varianten `<key>_2.mp3`; `tools/ann_manifest.py` schreibt `audio/ann/manifest.js`
+  (`window.ANN_FILES`, per `<script>` geladen → klappt auch unter `file://`). Liste aller Keys: `audio/ann/README.md`
+  (bei neuen `EV`-Keys Tabelle ergänzen, sonst meldet das Skript „unbekannt“). Folgen nutzen Dateien nur, wenn alle Teile existieren.
+- Combo: `comboUp()`/`breakCombo()` statt `combo++`/`combo=0`; `COMBO_MS` 10/20/30/50/75/100 (+25 × Combo), „Combo lost“ ab 20.
+  Krit: `CRIT_MILESTONES` 3/5/8 HEADHUNTER/SNIPER/DEAD EYE (`CRIT_ANN`). Multikill `MULTI_WINDOW` 0,9 s, `MULTI_NAMES` … QUAD KILL, RAMPAGE.
+- Reaktion: LIGHTNING < 300 ms (+150, `stats.lightning`), FAST < 400 ms, REFLEX MASTER (`fastStreak` 3 × < 400 ms, +300, `stats.reflex`),
+  `justInTime(e,pos)` bei `e.charge ≥ 0,85` (+200, `stats.jit`). Verlauf: `jit, lt, rm, mm, mc`.
+- Ablauf: `startCountdown(after, delay)` / `updCountdown` (`waveState='countdown'`, 4 × 0,75 s) bei Run-Start (`runStartWave`) und
+  Sektorstart (`n % 5 === 1`), auch Reaktionstest; `startWave(n, afterCd)`. „Last one“ (`lastOneSaid`), wenn `toSpawn===0` und `hostiles()===1`.
+- Neue Gegner: `encounter(id)` in den Spawn-Funktionen; Ansage einmal pro Run (`runSeen`, nur `INTRO_VOICE`), Info-Karte `#infoCard`
+  beim allerersten Sichten (Enzyklopädie-Eintrag ohne `s`/`k`). Textzeile `showLine(text, 'warn'|'good'|'lost'|'info')` → `#annLine`.
+- Test-Hook: `__ra.annSay`, `annMode`, `comboUp`, `breakCombo`; `stats.killTimes` (für Messungen). Tests müssen den Start-Countdown abwarten.
 
 ### Neue Gegner & halbe Herzen (v0.19)
 - `lives` ist eine Kommazahl (Schritte ½), `playerHit(force, dmg=1)`; Projektile tragen `dmg` vom Schützen (`e.dmg`:
@@ -410,7 +432,7 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     | v0.17 | (erledigt, v0.17.0) **Treffer-Feedback/Krit-Combo** (Feedback Raphael) + **Ansager** (Browser-Sprachausgabe) |
     | v0.18 | (erledigt, v0.18.0) **Boss-System** (Lebensbalken, Phasen, Salven-Angriff) + Boss **Bulwark** (Welle 5) |
     | v0.19 | (erledigt, v0.19.0) **Schild-Roboter + Kamikaze-Drohne** + halbe Herzen |
-    | v0.20 | **Ansager & Feedback 2.0**: Combo-/Krit-/Multikill-/Reaktions-Meilensteine, Wellenablauf, Warnungen, Prioritäten, Musik-Absenkung, Varianten, Ordner für eigene Aufnahmen |
+    | v0.20 | (erledigt, v0.20.0) **Ansager & Feedback 2.0**: Combo-/Krit-/Multikill-/Reaktions-Meilensteine, Wellenablauf, Warnungen, Prioritäten, Musik-Absenkung, Varianten, Ordner für eigene Aufnahmen |
     | v0.21 | Boss **Hive** (Welle 10), Angriffsart Beschwörung |
     | v0.22 | **Waffen 1:** Waffenwechsel (Mausrad/Q), Gewehr + Schrotflinte, Scatter-Shot-Karte umbauen |
     | v0.23 | **Waffen 2:** MP + Granatwerfer, Spezialangriff (rechte Maustaste) |
