@@ -124,6 +124,16 @@ Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm
   Werkstatt-Stufen `SHOP`. Chips: Kill 1, Krit-Kill 2, Welle 3+wave, ×Bounty; Gutschrift bei Game Over oder Beenden (`awardChips`).
 - Gemessen (Bot, 3 Herzen, nimmt immer Karte 1): Welle 2–3, 40–66 Chips pro Run. Alles freischalten/kaufen ≈ 2.500 Chips.
 
+### Neue Gegner & halbe Herzen (v0.19)
+- `lives` ist eine Kommazahl (Schritte ½), `playerHit(force, dmg=1)`; Projektile tragen `dmg` vom Schützen (`e.dmg`:
+  Roboter 1, Späher ½, Drohne ½, Boss ½). Herzanzeige `hf/hh/he` bis `maxLives`.
+- Schild-Roboter: `spawnRobot({shield:true})`, `e.shielded`, Schild `e.shieldM` (Trefferzone `shield`), senkt sich nur in
+  `state==='charge'` (`e.shieldUp`). `D.shieldChance()` ab W6. Enzyklopädie-ID `shieldbot`.
+- Kamikaze-Drohne: `spawnKamikaze`/`updKamikaze` (Typ `kamikaze`, nicht in `hostiles()`), Ziel-x `e.tx` folgt `camX`
+  nach 0,3 s mit 2,4 m/s, `e.charge` = Annäherung (Warnrand), Piepen `sfx.beep`. Detonation bei < 0,6 m: Treffer,
+  wenn |x − camX| < 1 und nicht geduckt. Abschuss → `blast(pos, 2.6, 2)`. Timer `kamiT`, `D.kamiSpeed/kamiInterval/maxKami`.
+- Test-Hook `__ra.quiet()` leert die Szene und pausiert Spawns, ohne die Welle zu beenden (für gezielte Tests).
+
 ### Bosse (v0.18)
 - `BOSSES` (Welle → Art, bisher `{5:'bulwark'}`), `bossFor(w)`; in `startWave` bei Boss-Welle `toSpawn=0` + `spawnBoss`.
   Normales Kanonenfutter pausiert (`!boss`), der Boss schickt eigene Verstärkung. `hostiles()` zählt Bosse mit.
@@ -399,7 +409,7 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     | v0.16 | (erledigt, v0.16.0) **Gegner-Enzyklopädie** (Karten mit 3D-Vorschau, Leben, Schwachstellen, Tipps; erst nach Abschuss bzw. Sichtung sichtbar, Rest „?“; Abschuss-Zähler) + **Kiste als Sektor-Belohnung** (zusätzlich Chip-Paket, später Fragmente) |
     | v0.17 | (erledigt, v0.17.0) **Treffer-Feedback/Krit-Combo** (Feedback Raphael) + **Ansager** (Browser-Sprachausgabe) |
     | v0.18 | (erledigt, v0.18.0) **Boss-System** (Lebensbalken, Phasen, Salven-Angriff) + Boss **Bulwark** (Welle 5) |
-    | v0.19 | **Schild-Roboter + Kamikaze-Drohne** |
+    | v0.19 | (umgesetzt, Branch `feature/v0.19`) **Schild-Roboter + Kamikaze-Drohne** + halbe Herzen |
     | v0.20 | Boss **Hive** (Welle 10), Angriffsart Beschwörung |
     | v0.21 | **Waffen 1:** Waffenwechsel (Mausrad/Q), Gewehr + Schrotflinte, Scatter-Shot-Karte umbauen |
     | v0.22 | **Waffen 2:** MP + Granatwerfer, Spezialangriff (rechte Maustaste) |

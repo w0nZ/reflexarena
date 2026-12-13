@@ -241,6 +241,8 @@ button.sec.small{margin:0;padding:5px 14px;font-size:14px;min-height:32px}
 
 /* ---- Upgrades: Kartenwahl ---- */
 #chipsHud{font:400 15px 'Russo One';color:var(--gd);margin-top:4px;text-shadow:0 0 10px rgba(255,201,58,.6)}
+#lives .he{opacity:.22;text-shadow:none}
+#lives .hh{background:linear-gradient(90deg,var(--pk) 50%,rgba(255,58,138,.22) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
 #lives .sc{color:#ff9ac8;text-shadow:0 0 10px #ff5fa2;margin-left:6px;font-size:22px}
 #lives .sh{color:var(--cy);text-shadow:0 0 10px var(--cy);margin-left:6px}
 #slow{position:absolute;inset:0;box-shadow:inset 0 0 180px 40px rgba(80,140,255,.55);opacity:0;transition:opacity .25s;pointer-events:none}
@@ -457,7 +459,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
       <select id="devSpawn">
         <option value="robot">Roboter</option><option value="armored">Gepanzerter Roboter</option>
         <option value="popup">Pop-up-Ziel</option><option value="runner">Läufer</option>
-        <option value="drone">Drohne</option><option value="heart">Herz-Drohne</option><option value="gold">Goldener Kristall</option><option value="friendly">Grüne Drohne</option><option value="boss">Boss: Bulwark</option>
+        <option value="drone">Drohne</option><option value="heart">Herz-Drohne</option><option value="gold">Goldener Kristall</option><option value="friendly">Grüne Drohne</option><option value="shieldbot">Schild-Roboter</option><option value="kamikaze">Kamikaze-Drohne</option><option value="boss">Boss: Bulwark</option>
       </select><button class="sec" id="devSpawnB">Spawnen</button>
       <button class="sec" id="devSkip">Welle überspringen</button>
       <label><input type="checkbox" id="devGod2"> Unverwundbar</label>
@@ -682,6 +684,7 @@ const sfx={
   },
   sting(lvl){seq(lvl>=8?[880,1109,1319,1760]:lvl>=5?[880,1109,1319]:[880,1319],0.13,0.12,'triangle')},
   impact(){noise(0.05,3200,0.16)},
+  beep(p){const f=900+p*1100;tone(f,f,0.05,0.07+0.05*p,'square')},
   bossRise(){tone(55,130,1.5,0.3,'sawtooth');noise(1.3,420,0.3)},
   killConfirm(crit){tone(crit?1500:1100,crit?2400:1700,0.06,0.13,'square');tone(70,38,0.22,0.4,'sine')},
   glass(){noise(0.35,7000,0.3);seq([2200,1700,1300,900],0.08,0.06,'triangle')},
@@ -902,7 +905,7 @@ let state='menu',wave=1,score=0,lives=maxLives,ammo=maxAmmo,combo=0,maxCombo=0;
 let lane=MID_LANE,camX=0,camZ=CAM_Z,travel=null,reloading=0;
 let reloadDur=0.85;   // Dauer des laufenden Nachladens (Speed Loader verkürzt)
 let duckHeld=false,duckT=0,invuln=0,shake=0,recoil=0,gunKick=0,gameTime=0,clock=0;
-let heartT=20,startPicks=0,startPickTotal=0,startWaveN=1,runChipMul=1,secondChance=0;
+let kamiT=5,heartT=20,startPicks=0,startPickTotal=0,startWaveN=1,runChipMul=1,secondChance=0;
 let waveState='active',toSpawn=0,spawnT=0,fodderT=0,breakT=0,friendlyT=8,goldT=12,waveDamage=0;
 let cx=innerWidth/2,cy=innerHeight/2,sens=1;
 let enemies=[];const fx=[];
@@ -930,7 +933,11 @@ const D={
   count:()=>Math.min(40,8+Math.round(wave*1.2)),          // Wellenlänge bleibt auch spät überschaubar
   droneChance:()=>Math.min(0.45,0.15+wave*0.012),
   droneSpeed:()=>Math.min(8,2.6+wave*0.12),
-  armorChance:()=>wave>=6?Math.min(0.45,(wave-5)*0.02):0
+  armorChance:()=>wave>=6?Math.min(0.45,(wave-5)*0.02):0,
+  shieldChance:()=>wave>=6?Math.min(0.3,0.08+(wave-6)*0.012):0,         // Schild-Roboter ab Sektor 2
+  kamiSpeed:()=>7.5+Math.min(wave,40)*0.05,                              // Kamikaze-Drohnen ab Sektor 3
+  kamiInterval:()=>rand(6,10)*Math.max(0.55,1-(wave-11)*0.015),
+  maxKami:()=>wave>=26?2:1
 };
 
 // ---------- Gegner ----------
@@ -950,6 +957,7 @@ const G={
   bLeg:new THREE.BoxGeometry(0.32,1.1,0.42),bTorso:new THREE.BoxGeometry(1.6,1.15,1.0),bHead:new THREE.BoxGeometry(0.75,0.5,0.62),
   bVisor:new THREE.BoxGeometry(0.55,0.12,0.04),bCannon:new THREE.BoxGeometry(0.36,0.36,0.95),bCore:new THREE.SphereGeometry(0.28,16,12),
   bCoreHit:new THREE.SphereGeometry(0.42,10,8),bPlate:new THREE.BoxGeometry(1.5,1.7,0.14),
+  rShield:new THREE.BoxGeometry(1.35,1.6,0.08),
   laser:new THREE.CylinderGeometry(0.012,0.012,1,6),ring2:new THREE.RingGeometry(0.2,0.32,40),puff:new THREE.SphereGeometry(0.35,10,8),ldot:new THREE.SphereGeometry(0.045,12,8),
   plate:new THREE.BoxGeometry(0.3,0.08,0.75),ring:new THREE.TorusGeometry(0.58,0.04,8,28),pip:new THREE.BoxGeometry(0.28,0.1,0.03),
   bullet:new THREE.SphereGeometry(0.13,12,10),trail:new THREE.CylinderGeometry(0.02,0.07,1,8)
@@ -965,6 +973,8 @@ const M={
   cyan:new THREE.MeshBasicMaterial({color:0x35e0ff}),
   weak:new THREE.MeshBasicMaterial({color:0xff2a3a}),
   flash:new THREE.MeshBasicMaterial({color:0xffffff}),
+  rShield:new THREE.MeshStandardMaterial({color:0x35e0ff,emissive:0x0a5a6a,transparent:true,opacity:0.5,depthWrite:false}),
+  kami:new THREE.MeshStandardMaterial({color:0x9a1a28,metalness:0.5,roughness:0.35,emissive:0x400008}),
   bossBody:new THREE.MeshStandardMaterial({color:0x4a5468,metalness:0.6,roughness:0.4,emissive:0x0a0d14}),
   bShield:new THREE.MeshStandardMaterial({color:0x35e0ff,emissive:0x0a5a6a,transparent:true,opacity:0.55,depthWrite:false}),
   bShieldEdge:new THREE.LineBasicMaterial({color:0x9fe8ff}),          // Schwachstelle (kritischer Treffer)
@@ -977,7 +987,7 @@ const M={
   halo:new THREE.MeshBasicMaterial({color:0xff2a3a,transparent:true,opacity:0.45,depthWrite:false,blending:THREE.AdditiveBlending}),
   trail:new THREE.MeshBasicMaterial({color:0xff2a3a,transparent:true,opacity:0.55,depthWrite:false})
 };
-G.bTorsoEdges=new THREE.EdgesGeometry(G.bTorso);G.bPlateEdges=new THREE.EdgesGeometry(G.bPlate);
+G.rShieldEdges=new THREE.EdgesGeometry(G.rShield);G.bTorsoEdges=new THREE.EdgesGeometry(G.bTorso);G.bPlateEdges=new THREE.EdgesGeometry(G.bPlate);
 G.bodyEdges=new THREE.EdgesGeometry(G.body);G.headEdges=new THREE.EdgesGeometry(G.head);
 // Lebenspunkt-Balken über Gegnern mit mehr als 1 HP (nehmen bei Treffern ab)
 function addPips(e,y){
@@ -1003,11 +1013,12 @@ function spawnRobot(opt={}){
   const c=free[Math.floor(Math.random()*free.length)];c.busy=true;
   const passive=!!opt.passive,waves=mode==='waves';
   const armored=!passive&&(opt.armored||Math.random()<D.armorChance());
-  const peek=waves&&!passive&&Math.random()<D.peekChance();      // nur Kopf über der Kiste
+  const shieldOn=!!opt.shield&&!passive;                         // Schild-Roboter: Energieschild vorn
+  const peek=waves&&!passive&&!shieldOn&&Math.random()<D.peekChance();      // nur Kopf über der Kiste
   const strafe=waves&&Math.random()<D.strafeChance();           // gleitet seitlich
   // Schwachstelle variiert im Wellenmodus: Auge (Standard), Brustkern oder Energiezelle an der Schulter.
   // Reaktionstest und Pop-ups immer Auge (gleichbleibende Messung bzw. harmloses cyan Ziel).
-  const weak=(!waves||passive||peek)?'eye':Math.random()<0.5?'eye':Math.random()<0.5?'core':'cell';
+  const weak=(!waves||passive||peek||shieldOn)?'eye':Math.random()<0.5?'eye':Math.random()<0.5?'core':'cell';
   const eyeBase=passive?0x35e0ff:weak==='eye'?0xff2a3a:0xffa020;   // nicht-kritisches Auge: bernstein
   const g=new THREE.Group();
   const body=new THREE.Mesh(G.body,armored?M.armor:passive?M.popup:M.robot);body.position.y=1.05;
@@ -1025,6 +1036,8 @@ function spawnRobot(opt={}){
   const orb=new THREE.Mesh(G.orb,orbMat);orb.scale.setScalar(0.01);
   if(peek)orb.position.set(0,1.8,0.45);else orb.position.set(0.6,1.1,0.55);   // Späher feuern vom Kopf aus
   g.add(body,chest,head,eye,ant,armL,armR,orb);if(cell)g.add(cell);if(eyeHit)g.add(eyeHit);
+  let shieldM=null;
+  if(shieldOn){shieldM=new THREE.Mesh(G.rShield,M.rShield);shieldM.position.set(0,1.5,0.66);shieldM.add(new THREE.LineSegments(G.rShieldEdges,M.bShieldEdge));g.add(shieldM)}
   // Panzerung deutlich sichtbar: goldene Umrisse an Körper und Kopf + leuchtende Schulterplatten
   const armorParts=[];
   if(armored){
@@ -1038,11 +1051,12 @@ function spawnRobot(opt={}){
   g.scale.setScalar(RS);g.position.set(baseX,-HID,c.z-1.0);scene.add(g);
   // Reaktionstest: fast sofort sichtbar (ab ~30 ms über der Kiste), Messung ab da
   const quick=mode==='reaction';
-  const e={type:'robot',g,head,eyeMat,eyeBase,weak,orb,crate:c,armorParts,wasArmored:armored,state:'rise',t:0,riseT:quick?0.08:0.2,hp:passive?1:(armored?2:1)+D.hpBonus(),armored,shots:0,fired:false,alive:true,charge:0,reactStart:gameTime+(quick?0.03:0.08),wait:0,
+  const e={type:'robot',g,head,eyeMat,eyeBase,weak,orb,crate:c,armorParts,wasArmored:armored,dmg:peek?0.5:1,shielded:shieldOn,state:'rise',t:0,riseT:quick?0.08:0.2,hp:passive?1:(armored?2:1)+D.hpBonus(),armored,shots:0,fired:false,alive:true,charge:0,reactStart:gameTime+(quick?0.03:0.08),wait:0,
     passive,top:peek?-0.55:0,baseX,strafe:strafe?{amp:rand(0.6,1.0),sp:rand(1.2,2.2)*(Math.random()<0.5?-1:1),ph:rand(0,6)}:null,life:0};
   e.debris=[head,eye,ant,armL,armR];
   const crits=weak==='core'?[chest]:weak==='cell'?[cell]:[eye,eyeHit];
   tag(e,[body,chest,head,eye,armL,armR,...(cell?[cell]:[]),...(eyeHit?[eyeHit]:[])],crits);
+  if(shieldM){e.shieldM=shieldM;e.shieldUp=1;e.hitMeshes.push(shieldM);shieldM.userData={e,part:'shield'}}
   addPips(e,2.5);
   enemies.push(e);stats.robots++;stats.spawned++;
   return e;
@@ -1064,15 +1078,15 @@ function spawnRunner(){
 
 function buildDrone(friendly){
   const g=new THREE.Group();
-  const heart=friendly==='heart';
-  const body=new THREE.Mesh(G.dBody,heart?M.heartD:friendly?M.friend:M.drone);body.scale.y=0.55;
+  const heart=friendly==='heart',kami=friendly==='kami';
+  const body=new THREE.Mesh(G.dBody,heart?M.heartD:kami?M.kami:friendly?M.friend:M.drone);body.scale.y=0.55;
   const a1=new THREE.Mesh(G.dArm,M.dark);a1.rotation.y=Math.PI/4;
   const a2=new THREE.Mesh(G.dArm,M.dark);a2.rotation.y=-Math.PI/4;
   const rotors=[];
   for(const[x,z]of[[0.46,0.46],[-0.46,0.46],[0.46,-0.46],[-0.46,-0.46]]){
     const r=new THREE.Mesh(G.rotor,M.rotor);r.position.set(x,0.08,z);rotors.push(r);g.add(r);
   }
-  const lightMat=new THREE.MeshBasicMaterial({color:heart?0xffb0d8:friendly?0x3dff8a:0x35e0ff});
+  const lightMat=new THREE.MeshBasicMaterial({color:heart?0xffb0d8:kami?0xff3344:friendly?0x3dff8a:0x35e0ff});
   const light=new THREE.Mesh(G.dLight,lightMat);light.position.set(0,-0.05,0.4);
   g.add(body,a1,a2,light);
   return{g,body,light,lightMat,rotors,parts:[body,a1,a2,light]};
@@ -1081,7 +1095,7 @@ const droneWp=()=>V(rand(-7,7),rand(1.9,5),SZ+rand(-12,-1));
 function spawnDrone(){
   const d=buildDrone(false);const s=Math.random()<0.5?-1:1;
   d.g.scale.setScalar(1.3);d.g.position.set(s*rand(12,16),rand(4,6),SZ+rand(-20,-14));scene.add(d.g);
-  const e={type:'drone',...d,state:'patrol',t:0,hp:((wave>=6&&Math.random()<0.3)?2:1)+D.hpBonus(),shots:0,fired:false,alive:true,vel:V(),wp:droneWp(),cool:rand(1.4,2.8),charge:0};
+  const e={type:'drone',...d,dmg:0.5,state:'patrol',t:0,hp:((wave>=6&&Math.random()<0.3)?2:1)+D.hpBonus(),shots:0,fired:false,alive:true,vel:V(),wp:droneWp(),cool:rand(1.4,2.8),charge:0};
   e.wasArmored=e.hp>1;e.debris=d.parts.slice(1).concat(d.rotors);
   if(e.hp>1){const ring=new THREE.Mesh(G.ring,M.plate);ring.rotation.x=Math.PI/2;d.g.add(ring);e.armorParts=[ring]}   // gepanzerte Drohne
   addPips(e,0.62);
@@ -1092,6 +1106,32 @@ function spawnFriendly(){
   d.g.scale.setScalar(1.3);d.g.position.set(-dir*21,rand(2.5,4.5),SZ+rand(-10,-3));scene.add(d.g);
   const e={type:'friendly',...d,dir,speed:rand(4,6),alive:true,t:0,baseY:d.g.position.y};
   tag(e,d.parts,[]);enemies.push(e);seen('friendly');
+}
+// Kamikaze-Drohne: rast auf deine Position zu (folgt mit Verzögerung), explodiert an der Barriere.
+// Schutz: abschießen (Explosion trifft Gegner in der Nähe), rechtzeitig ausweichen oder in Deckung gehen.
+function spawnKamikaze(){
+  const d=buildDrone('kami');d.g.scale.setScalar(1.05);
+  d.g.position.set(rand(-9,9),rand(3.5,5.5),SZ-22);scene.add(d.g);
+  const e={type:'kamikaze',...d,hp:1,alive:true,t:0,tx:camX,noticeT:0,beepT:0.3,charge:0,debris:d.parts.slice(1).concat(d.rotors)};
+  e.dist0=d.g.position.distanceTo(V(camX,BASE_Y,camZ-1.4));
+  tag(e,d.parts,[d.light]);enemies.push(e);stats.spawned++;
+}
+function updKamikaze(e,dt){
+  e.t+=dt;const p=e.g.position;
+  for(const r of e.rotors)r.rotation.y+=dt*55;
+  // folgt deiner Position erst nach einer Reaktionszeit und begrenzt schnell
+  if(Math.abs(camX-e.tx)<0.05)e.noticeT=0;else if((e.noticeT+=dt)>=0.3)e.tx+=clamp(camX-e.tx,-2.4*dt,2.4*dt);
+  const T=V(e.tx,BASE_Y-0.1,camZ-1.4),to=T.clone().sub(p),dist=to.length();
+  p.addScaledVector(to.normalize(),Math.min(dist,D.kamiSpeed()*dt));
+  e.g.lookAt(T);e.charge=clamp(1-dist/e.dist0,0,1);
+  e.lightMat.color.setHex(Math.sin(e.t*(10+40*e.charge))>0?0xff3344:0xffffff);
+  if((e.beepT-=dt)<=0){sfx.beep(e.charge);e.beepT=0.08+0.45*(1-e.charge)}
+  if(dist<0.6){                                   // Detonation an der Barriere
+    explode(p,0xff6a3a,30,1.3);shockwave(p,0xff6a3a,1.6);sfx.boom();shake=Math.max(shake,0.4);
+    if(Math.abs(p.x-camera.position.x)<1.0&&duckT<0.55)playerHit(false,1);
+    else{stats.dodged++;sfx.dodge();floatText(V(camX,BASE_Y-0.2,camZ-2.6),'AUSGEWICHEN!','c')}
+    removeEnemy(e);
+  }
 }
 // Herz-Drohne: selten, schnell, pink – Abschuss heilt 1 Herz
 function spawnHeart(){
@@ -1146,7 +1186,7 @@ function spawnBoss(kind){
   if(boss)return;
   const b=buildBulwark();b.g.position.set(0,-9,SZ-16);scene.add(b.g);   // hinter dem Kistenfeld
   const e={type:'boss',kind,name:BULWARK.name,...b,alive:true,t:0,bstate:'intro',hp:BULWARK.hp,maxHp:BULWARK.hp,phase:1,
-    charge:0,atkT:2.2,salvo:0,shotT:0,cannonI:0,spinDir:1,flipT:2.5,addT:5,trackSp:3.2,noticeSp:0.25,debris:[b.head,b.visor,...b.cannons]};
+    charge:0,dmg:0.5,atkT:2.2,salvo:0,shotT:0,cannonI:0,spinDir:1,flipT:2.5,addT:5,trackSp:3.2,noticeSp:0.25,debris:[b.head,b.visor,...b.cannons]};
   setPlates(e,BULWARK.phases[0].plates);enemies.push(e);boss=e;stats.spawned++;
   showBossBar(e);banner(e.name,'Sektor-Boss');announcer.say('boss',4);music.setBoss(true);sfx.bossRise();
 }
@@ -1274,7 +1314,7 @@ function speedlines(){if(opts.calm)return;const s=$('speed');s.classList.remove(
 function dodgeFx(dir){if(opts.calm)return;const d=$('dodgeFx');d.className='';void d.offsetWidth;d.className=dir<0?'l':dir>0?'r':'u'}
 function heartBreak(){
   const h=document.createElement('span');h.className='hbreak';h.textContent='♥';
-  h.style.left=(20+Math.max(0,lives)*30)+'px';$('hud').append(h);setTimeout(()=>h.remove(),700);
+  h.style.left=(20+Math.floor(Math.max(0,lives))*31)+'px';$('hud').append(h);setTimeout(()=>h.remove(),700);
 }
 function tracer(a,b,color){
   const len=a.distanceTo(b);
@@ -1297,7 +1337,7 @@ function fireBullet(from,shooter){
   const m=new THREE.Mesh(G.bullet,M.bullet),trail=new THREE.Mesh(G.trail,M.trail);
   const halo=new THREE.Mesh(G.bullet,M.halo);halo.scale.setScalar(2.3);m.add(halo);
   m.position.copy(from);scene.add(m,trail);
-  fx.push({k:'b',m,trail,from:from.clone(),dir,dist,speed:dist/D.bulletT(),d:0,resolved:false,life:99,max:99,aimX:to.x,shooter});
+  fx.push({k:'b',m,trail,from:from.clone(),dir,dist,speed:dist/D.bulletT(),d:0,resolved:false,life:99,max:99,aimX:to.x,shooter,dmg:(shooter&&shooter.dmg)||1});
 }
 function updBullet(f,dt){
   f.d+=f.speed*dt;
@@ -1316,7 +1356,7 @@ function updBullet(f,dt){
       if(L('deflect')&&duckT>0.55&&gameTime-duckPressT<=[0,0.15,0.22,0.3][L('deflect')]&&f.shooter&&f.shooter.alive){
         const to=centerOf(f.shooter);tracer(f.m.position.clone(),to,0xffc93a);bonusHit(f.shooter,to,f.shooter.type==='boss'?3:99);callout('DEFLECTED','special');sfx.sting(5);announcer.say('deflected',3);
       }
-    }else{f.life=0;playerHit(false)}
+    }else{f.life=0;playerHit(false,f.dmg)}
   }
 }
 const bulletsInFlight=()=>fx.some(f=>f.k==='b'&&!f.resolved);
@@ -1367,7 +1407,9 @@ function hudAll(){
   $('wave').classList.toggle('low',rt&&rtLeft<10);
   $('lives').classList.toggle('hidden',rt);$('ammo').classList.toggle('hidden',rt);
   $('combo').textContent='';$('csmall').textContent=combo>=3?`COMBO ${combo} · x${mult().toFixed(1)}`:'';
-  $('lives').innerHTML='♥'.repeat(Math.max(0,lives))+'<span class="sh">'+'⛨'.repeat(Math.max(0,shield))+'</span>'+(secondChance?'<span class="sc" title="Zweite Chance">✚</span>':'');
+  // Herzen: voll / halb / leer bis zum Maximum
+  let hs='';for(let i=0;i<maxLives;i++)hs+=lives>=i+1?'<span class="hf">♥</span>':lives>=i+0.5?'<span class="hh">♥</span>':'<span class="he">♥</span>';
+  $('lives').innerHTML=hs+'<span class="sh">'+'⛨'.repeat(Math.max(0,shield))+'</span>'+(secondChance?'<span class="sc" title="Zweite Chance">✚</span>':'');
   $('chipsHud').classList.toggle('hidden',rt);
   updAmmoUI();
 }
@@ -1580,7 +1622,7 @@ function applyCard(id,silent){
 }
 
 // ---- Effekte
-const hittable=e=>e.alive&&(e.type==='robot'||e.type==='drone'||e.type==='runner'||(e.type==='boss'&&e.bstate==='fight'))&&!(e.type==='robot'&&e.g.position.y<e.top-1.2);
+const hittable=e=>e.alive&&(e.type==='robot'||e.type==='drone'||e.type==='runner'||e.type==='kamikaze'||(e.type==='boss'&&e.bstate==='fight'))&&!(e.type==='robot'&&e.g.position.y<e.top-1.2);
 const centerOf=e=>(e.crit||e.head||e.g).getWorldPosition(V());
 function bonusHit(e,pos,mul=1){if(hittable(e))hitEnemy(e,'body',pos||centerOf(e),{bonus:true,mul})}
 function nearest(pos,n,r,exclude){
@@ -1871,8 +1913,10 @@ function hitEnemy(e,part,point,o={}){
     sfx.impact();explode(point,crit?0xff4455:0xffaa44,crit?10:6,0.5);   // Funken am Trefferpunkt
     if(e.type==='boss'){
       if(e.bstate!=='fight')sfx.clang();
-      else if(part==='shield'&&!bonus){sfx.clang();explode(point,0x9fe8ff,8,0.5);floatText(point,'BLOCKED','c')}   // Schild blockt
+      else if(part==='shield'&&!bonus){sfx.clang();explode(point,0x9fe8ff,8,0.5);floatText(point,'BLOCKED','c');combo=Math.max(0,combo-1)}   // Schild blockt
       else{const dmg=dmgFor(crit,o);e.hp-=dmg;dmgNum(point,dmg,crit);unflash(e);flashEnemy(e);bossDamaged(e)}
+    }else if(e.type==='robot'&&part==='shield'&&!bonus){     // Schild blockt (Schild-Roboter)
+      sfx.clang();explode(point,0x9fe8ff,8,0.5);floatText(point,'BLOCKED','c');combo=Math.max(0,combo-1);
     }else if(e.type==='robot'){
       const dmg=dmgFor(crit,o);e.hp-=dmg;dmgNum(point,dmg,crit);
       if(e.hp>0){
@@ -1885,7 +1929,7 @@ function hitEnemy(e,part,point,o={}){
         if(!bonus)stats.reactions.push(rt);
         stats.kills++;
         if(!e.passive){stats.tkills++;if(!e.fired)stats.preempt++}
-        let base=100,label='';
+        let base=e.shielded?150:100,label='';
         if(crit){base+=50;stats.heads++;label='CRIT'}
         if(!bonus){
           if(rt<400){base+=100;label=label?label+' · BLITZ':'BLITZ'}else if(rt<700)base+=50;
@@ -1896,7 +1940,7 @@ function hitEnemy(e,part,point,o={}){
         sfx.boom();shake=Math.max(shake,0.12);
         const hp=(e.crit||e.head).getWorldPosition(V());explode(hp,0xff8a3a,24,1);unflash(e);killFx(e,hp,crit);removeEnemy(e);
         addScore(base,hp,label,crit?'g':'',crit);onKill();addChips(crit?2:1);
-        killed(e.passive?'popup':e.wasArmored?'armored':e.top<0?'peeker':'robot');
+        killed(e.passive?'popup':e.shielded?'shieldbot':e.wasArmored?'armored':e.top<0?'peeker':'robot');
         if(crit)onCritKill(hp,e);
       }
     }else if(e.type==='drone'){
@@ -1909,6 +1953,11 @@ function hitEnemy(e,part,point,o={}){
         addScore(crit?220:150,pos,crit?'CRIT':'',crit?'g':'c',crit);onKill();addChips(crit?2:1);killed(e.wasArmored?'armoredDrone':'drone');
         if(crit)onCritKill(pos,e);
       }
+    }else if(e.type==='kamikaze'){                  // in der Luft abgeschossen → Explosion reißt Gegner mit
+      stats.kills++;if(crit)stats.heads++;
+      const pos=e.g.position.clone();sfx.boom();explode(pos,0xff6a3a,30,1.3);killFx(e,pos,crit);removeEnemy(e);
+      addScore(crit?180:120,pos,crit?'CRIT':'',crit?'g':'c',crit);onKill();addChips(crit?2:1);killed('kamikaze');
+      blast(pos,2.6,2);
     }else if(e.type==='runner'){
       stats.kills++;if(crit)stats.heads++;
       sfx.boom();const pos=e.g.position.clone();pos.y+=0.5;dmgNum(point,dmgFor(crit,o),crit);
@@ -1957,12 +2006,12 @@ function enemyFire(from,shooter){
   flash.position.copy(from);flash.color.setHex(0xff3344);flash.intensity=3;
 }
 const panOf=pos=>pos.clone().project(camera).x;
-function playerHit(force){
+function playerHit(force,dmg=1){
   if(DEV&&devGod)return;                       // Testmodus: unverwundbar
   if(state!=='play')return;
   if(invuln>0&&!force)return;
   if(!force&&shield>0){shield--;invuln=0.5;sfx.clang();floatText(V(camX,BASE_Y,camZ-2.5),'BLOCKED','c');hudAll();return}
-  lives--;invuln=0.8;combo=0;shake=0.35;stats.damage++;waveDamage++;sfx.hurt();sfx.crack();
+  lives=Math.max(0,lives-dmg);invuln=0.8;combo=0;shake=0.35;stats.damage++;waveDamage++;sfx.hurt();sfx.crack();   // dmg 1 oder ½ Herz
   heartBreak();music.duck(0.5);fovPunch(1.2);
   if(!opts.calm){const c=$('crack');c.classList.remove('on');void c.offsetWidth;c.classList.add('on')}
   // Zweite Chance (Werkstatt): einmal pro Run einen tödlichen Treffer überleben
@@ -1978,6 +2027,8 @@ function updRobot(e,dt){
   if(e.strafe)p.x=e.baseX+Math.sin(e.life*e.strafe.sp+e.strafe.ph)*e.strafe.amp;
   e.g.lookAt(camera.position.x,p.y,camera.position.z);
   if(e.kick>0){e.g.rotateX(-0.22*e.kick);e.kick=Math.max(0,e.kick-dt*8)}   // Rückstoß nach Treffer
+  // Schild-Roboter: Schild nur beim Aufladen gesenkt → Auge frei
+  if(e.shieldM){const tgt=e.state==='charge'?0:1;e.shieldUp+=clamp(tgt-e.shieldUp,-dt*5,dt*5);e.shieldM.position.y=1.5-(1-e.shieldUp)*1.5;e.shieldM.rotation.x=(1-e.shieldUp)*0.5}
   if(e.state==='rise'){
     const k=Math.min(1,e.t/e.riseT);p.y=e.top-(HID+e.top)*(1-k)*(1-k);
     if(k>=1){p.y=e.top;e.state='aim';e.t=0;e.wait=mode==='reaction'?RT_LIFE:e.passive?D.popupWindow():D.aim()}
@@ -2054,7 +2105,7 @@ function updCross(e,dt){
 
 // ---------- Wellen ----------
 function startWave(n){
-  wave=n;toSpawn=D.count();spawnT=0.8;fodderT=0.5;waveState='active';waveDamage=0;shield=L('barrier');
+  wave=n;toSpawn=D.count();spawnT=0.8;fodderT=0.5;kamiT=rand(3,6);waveState='active';waveDamage=0;shield=L('barrier');
   music.setIntensity(n);music.setBreak(false);
   const s=sectorOf(n);
   if(n%WAVES_PER_SECTOR===1){banner('SEKTOR '+(s+1),SECTORS[s].name);if(n>1)announcer.say('newsector',2)}          // neuer Sektor
@@ -2138,7 +2189,7 @@ function update(rdt){
     if(toSpawn>0){
       spawnT-=dt;
       if(spawnT<=0&&hostiles()<D.maxActive()){
-        (Math.random()<D.droneChance()?spawnDrone:spawnRobot)();
+        (Math.random()<D.droneChance()?spawnDrone:Math.random()<D.shieldChance()?()=>spawnRobot({shield:true}):spawnRobot)();
         toSpawn--;spawnT=D.interval()*rand(0.7,1.3);
       }
     }else if(hostiles()===0)waveCleared();
@@ -2151,6 +2202,7 @@ function update(rdt){
     friendlyT-=dt;if(friendlyT<=0){if(wave>=2)spawnFriendly();friendlyT=rand(7,13)}
     goldT-=dt;if(goldT<=0){spawnGold();goldT=rand(10,18)/(1+L('goldrush'))}
     heartT-=dt;if(heartT<=0){spawnHeart();heartT=rand(20,30)/(1+0.5*L('medkit'))}
+    if(wave>=11&&!boss){kamiT-=dt;if(kamiT<=0){if(enemies.filter(x=>x.alive&&x.type==='kamikaze').length<D.maxKami())spawnKamikaze();kamiT=D.kamiInterval()}}
   }else if(waves&&waveState==='break'){breakT-=rdt;if(breakT<=0)openPick()}   // nach jeder Welle: Kartenwahl
   else if(waves&&waveState==='travel')updTravel(rdt);
   else if(waves&&waveState==='arrive'){breakT-=rdt;if(breakT<=0)startWave(wave+1)}
@@ -2161,6 +2213,7 @@ function update(rdt){
     else if(e.type==='drone')updDrone(e,dt);
     else if(e.type==='runner')updRunner(e,dt);
     else if(e.type==='boss')updBoss(e,dt);
+    else if(e.type==='kamikaze')updKamikaze(e,dt);
     else updCross(e,dt);
     if(e.charge)danger=Math.max(danger,e.charge);
   }
@@ -2774,31 +2827,35 @@ resetStats();hudAll();
 // Gegner/Bosse werden mit dem ersten Abschuss sichtbar, Sonderziele (grün, pink, gold) schon beim ersten Sichten.
 // Zähler: meta.bestiary[id] = {k: Abschüsse/Treffer, s: gesichtet}. Geplante Gegner/Bosse stehen als „???“ drin.
 const BESTIARY=[
-  {id:'robot',cat:'enemy',name:'Roboter',model:'robot',hp:'1 · +1 ab Welle 16, danach alle 10 Wellen +1',weak:'Auge, Brustkern oder Energiezelle an der Schulter (rot)',from:1,pts:'100 · Krit +50 · Tempo bis +100',
+  {id:'robot',cat:'enemy',name:'Roboter',model:'robot',dmg:'1 Herz',hp:'1 · +1 ab Welle 16, danach alle 10 Wellen +1',weak:'Auge, Brustkern oder Energiezelle an der Schulter (rot)',from:1,pts:'100 · Krit +50 · Tempo bis +100',
     info:'Taucht hinter Kisten auf, zielt mit Laser, lädt auf und feuert bis zu 2×. Manche gleiten seitlich.',tip:'Schwachstelle treffen, bevor er schießt – sonst kurz vor dem Schuss ausweichen.'},
-  {id:'armored',cat:'enemy',name:'Gepanzerter Roboter',model:'armored',hp:'2 · plus Extra-HP ab Welle 16',weak:'wie Roboter – ein Krit knackt den Panzer sofort',from:6,pts:'100 · Krit +50',
+  {id:'armored',cat:'enemy',name:'Gepanzerter Roboter',model:'armored',dmg:'1 Herz',hp:'2 · plus Extra-HP ab Welle 16',weak:'wie Roboter – ein Krit knackt den Panzer sofort',from:6,pts:'100 · Krit +50',
     info:'Goldene Kanten und Schulterplatten. Körpertreffer reißen nur die Panzerung ab.',tip:'Krits sparen einen Schuss – oder Armor Piercer nehmen.'},
-  {id:'peeker',cat:'enemy',name:'Späher',model:'robot',hp:'1 · plus Extra-HP ab Welle 16',weak:'Auge',from:4,pts:'100 · Krit +50',
+  {id:'peeker',cat:'enemy',name:'Späher',model:'robot',dmg:'½ Herz',hp:'1 · plus Extra-HP ab Welle 16',weak:'Auge',from:4,pts:'100 · Krit +50',
     info:'Zeigt nur den Kopf über der Kiste und feuert von dort.',tip:'Kleines Ziel: ruhig zielen statt hektisch klicken.'},
-  {id:'popup',cat:'enemy',name:'Pop-up-Ziel',model:'popup',hp:'1',weak:'cyan Auge',from:1,pts:'100 · Tempo-Bonus',
+  {id:'popup',cat:'enemy',name:'Pop-up-Ziel',model:'popup',dmg:'–',hp:'1',weak:'cyan Auge',from:1,pts:'100 · Tempo-Bonus',
     info:'Heller Roboter, schießt nicht und ist nur ca. 1 s sichtbar. Die Reaktionszeit wird gemessen.',tip:'Reiner Reflex – treffen, bevor er wieder abtaucht.'},
-  {id:'runner',cat:'enemy',name:'Läufer',model:'runner',hp:'1',weak:'cyan Visier',from:1,pts:'80 · Krit 120',
+  {id:'runner',cat:'enemy',name:'Läufer',model:'runner',dmg:'–',hp:'1',weak:'cyan Visier',from:1,pts:'80 · Krit 120',
     info:'Spinnenroboter, rennt quer durchs Bild und schießt nicht.',tip:'Leicht vorhalten – er ist in ca. 3 s weg.'},
-  {id:'drone',cat:'enemy',name:'Drohne',model:'drone',hp:'1 · plus Extra-HP ab Welle 16',weak:'Licht an der Front',from:1,pts:'150 · Krit 220',
+  {id:'drone',cat:'enemy',name:'Drohne',model:'drone',dmg:'½ Herz',hp:'1 · plus Extra-HP ab Welle 16',weak:'Licht an der Front',from:1,pts:'150 · Krit 220',
     info:'Fliegt Wegpunkte ab, lädt auf, feuert bis zu 3× und fliegt dann davon.',tip:'Beim Aufladen wird sie langsamer – dann das Licht treffen.'},
-  {id:'armoredDrone',cat:'enemy',name:'Gepanzerte Drohne',model:'armoredDrone',hp:'2 oder mehr',weak:'Licht an der Front',from:6,pts:'150 · Krit 220',
+  {id:'armoredDrone',cat:'enemy',name:'Gepanzerte Drohne',model:'armoredDrone',dmg:'½ Herz',hp:'2 oder mehr',weak:'Licht an der Front',from:6,pts:'150 · Krit 220',
     info:'Drohne mit goldenem Ring und mehr Lebenspunkten.',tip:'Krits halbieren die nötigen Treffer.'},
-  {id:'shield',cat:'enemy',future:true},{id:'kamikaze',cat:'enemy',future:true},{id:'sniper',cat:'enemy',future:true},
+  {id:'shieldbot',cat:'enemy',name:'Schild-Roboter',model:'shieldbot',hp:'1 · plus Extra-HP ab Welle 16',weak:'Auge – nur frei, während er den Schild zum Schießen senkt',from:6,pts:'150 · Krit +50',dmg:'1 Herz',
+    info:'Trägt einen Energieschild vor dem Körper, der Treffer blockt. Zum Aufladen senkt er ihn.',tip:'Geduld: in dem Moment schießen, in dem er auflädt – dann ausweichen.'},
+  {id:'kamikaze',cat:'enemy',name:'Kamikaze-Drohne',model:'kamikaze',hp:'1',weak:'Licht an der Front',from:11,pts:'120 · Krit 180',dmg:'1 Herz',
+    info:'Rast piepend auf deine Position zu, folgt dir mit kurzer Verzögerung und explodiert an der Barriere.',tip:'Abschießen (die Explosion reißt Gegner mit), spät ausweichen oder in Deckung gehen.'},
+  {id:'dog',cat:'enemy',future:true},{id:'hopper',cat:'enemy',future:true},{id:'grenade',cat:'enemy',future:true},{id:'repair',cat:'enemy',future:true},{id:'sniper',cat:'enemy',future:true},
   {id:'splitter',cat:'enemy',future:true},{id:'medic',cat:'enemy',future:true},{id:'mortar',cat:'enemy',future:true},{id:'cloak',cat:'enemy',future:true},
-  {id:'bulwark',cat:'boss',name:'Bulwark',model:'bulwark',hp:'50 · Phasen bei 66 % und 33 %',weak:'Kern in der Brust – nur zwischen den rotierenden Schildplatten erreichbar',from:5,pts:'2500 · +30 Chips',
+  {id:'bulwark',cat:'boss',name:'Bulwark',model:'bulwark',dmg:'½ Herz pro Schuss',hp:'50 · Phasen bei 66 % und 33 %',weak:'Kern in der Brust – nur zwischen den rotierenden Schildplatten erreichbar',from:5,pts:'2500 · +30 Chips',
     info:'Schild-Mech, Boss von Sektor 1. Feuert Salven aus zwei Schulterkanonen, deren Laser dir folgen. Ab Phase 2 mehr und schnellere Schilde plus Verstärkung, in Phase 3 wechseln die Schilde die Richtung.',
     tip:'Pro Schuss einer Salve einen Schritt ausweichen. Auf Lücken in den Schilden warten – Schildtreffer brechen die Krit-Serie.'},{id:'b10',cat:'boss',future:true,hint:'Boss · Welle 10'},{id:'b15',cat:'boss',future:true,hint:'Boss · Welle 15'},
   {id:'b20',cat:'boss',future:true,hint:'Boss · Welle 20'},{id:'b25',cat:'boss',future:true,hint:'Boss · Welle 25'},{id:'b50',cat:'boss',future:true,hint:'Final Boss · Welle 50'},
-  {id:'friendly',cat:'special',name:'Grüne Drohne',model:'friendly',seen:true,hp:'1',weak:'–',from:2,pts:'−250 bei Treffer',
+  {id:'friendly',cat:'special',name:'Grüne Drohne',model:'friendly',dmg:'1 Herz (wenn du sie triffst)',seen:true,hp:'1',weak:'–',from:2,pts:'−250 bei Treffer',
     info:'Verbündete Drohne. Ein Treffer kostet ein Leben und 250 Punkte.',tip:'Impulskontrolle: grün = Finger weg.'},
-  {id:'heart',cat:'special',name:'Herz-Drohne',model:'heart',seen:true,hp:'1',weak:'–',from:1,pts:'100 · +1 Herz',
+  {id:'heart',cat:'special',name:'Herz-Drohne',model:'heart',dmg:'–',seen:true,hp:'1',weak:'–',from:1,pts:'100 · +1 Herz',
     info:'Selten, schnell und pink. Ein Abschuss heilt ein Herz.',tip:'Immer ein Auge auf den Himmel – sie ist schnell weg.'},
-  {id:'gold',cat:'special',name:'Goldener Kristall',model:'gold',seen:true,hp:'1',weak:'–',from:1,pts:'300 · +5 Chips',
+  {id:'gold',cat:'special',name:'Goldener Kristall',model:'gold',dmg:'–',seen:true,hp:'1',weak:'–',from:1,pts:'300 · +5 Chips',
     info:'Fliegt sehr schnell quer durchs Bild.',tip:'Mitziehen und früh abdrücken.'}
 ];
 const BCATS=[['enemy','Gegner'],['boss','Bosse'],['special','Besondere Ziele']];
@@ -2823,6 +2880,8 @@ function robotModel(kind){
 }
 function buildPreview(model){
   if(model==='robot'||model==='armored'||model==='popup')return robotModel(model);
+  if(model==='shieldbot'){const g=robotModel('robot'),s=new THREE.Mesh(G.rShield,M.rShield);s.position.set(0,1.5,0.66);s.add(new THREE.LineSegments(G.rShieldEdges,M.bShieldEdge));g.add(s);g.rotation.y=-0.5;return g}
+  if(model==='kamikaze'){const d=buildDrone('kami');d.g.rotation.x=0.45;return d.g}
   if(model==='bulwark'){const b=buildBulwark();for(let i=0;i<3;i++){const a=i/3*Math.PI*2+0.5,pl=new THREE.Mesh(G.bPlate,M.bShield);pl.position.set(Math.sin(a)*1.45,0,Math.cos(a)*1.45);pl.rotation.y=a;b.ring.add(pl)}b.g.rotation.y=-0.4;return b.g}
   if(model==='runner'){const g=new THREE.Group(),b=new THREE.Mesh(G.rBody,M.robot);b.position.y=0.42;const v=new THREE.Mesh(G.rVisor,M.cyan);v.position.set(0,0.47,0.31);
     g.add(b,v);for(const[x,z]of[[0.4,0.22],[-0.4,0.22],[0.4,-0.22],[-0.4,-0.22]]){const l=new THREE.Mesh(G.rLeg,M.dark);l.position.set(x,0.2,z);g.add(l)}g.rotation.y=-0.6;return g}
@@ -2870,7 +2929,7 @@ function renderBestiary(){
         const e=bEntry(b.id),cnt=document.createElement('div');cnt.className='bcnt';
         cnt.textContent=b.id==='friendly'?(e.k?e.k+'× getroffen (autsch)':'gesichtet'):(e.k?e.k+'× besiegt':'gesichtet');
         const dl=document.createElement('dl');
-        for(const[k,v]of[['Leben',b.hp],['Schwachstelle',b.weak],['Ab Welle',b.from],['Punkte',b.pts]]){const dt=document.createElement('dt');dt.textContent=k;const dd=document.createElement('dd');dd.textContent=v;dl.append(dt,dd)}
+        for(const[k,v]of[['Leben',b.hp],['Schaden',b.dmg||'–'],['Schwachstelle',b.weak],['Ab Welle',b.from],['Punkte',b.pts]]){const dt=document.createElement('dt');dt.textContent=k;const dd=document.createElement('dd');dd.textContent=v;dl.append(dt,dd)}
         const info=document.createElement('p');info.textContent=b.info;
         const tip=document.createElement('p');tip.className='btip';tip.textContent='Tipp: '+b.tip;
         d.append(cnt,dl,info,tip);
@@ -2910,7 +2969,7 @@ if(DEV){
   $('devSpawnB').addEventListener('click',()=>{
     if(mode!=='waves'||(state!=='play'&&state!=='pause'))return;
     const v=$('devSpawn').value;
-    ({robot:()=>spawnRobot(),armored:()=>spawnRobot({armored:true}),popup:()=>spawnRobot({passive:true}),runner:spawnRunner,drone:spawnDrone,heart:spawnHeart,gold:spawnGold,friendly:spawnFriendly,boss:()=>spawnBoss('bulwark')})[v]();
+    ({robot:()=>spawnRobot(),armored:()=>spawnRobot({armored:true}),popup:()=>spawnRobot({passive:true}),runner:spawnRunner,drone:spawnDrone,heart:spawnHeart,gold:spawnGold,friendly:spawnFriendly,shieldbot:()=>spawnRobot({shield:true}),kamikaze:spawnKamikaze,boss:()=>spawnBoss('bulwark')})[v]();
   });
   addEventListener('keydown',e=>{if(e.code==='KeyK'&&state==='play')devSkip()});
   updDevBadge();
@@ -2960,6 +3019,7 @@ if(/[?&]test\b/.test(location.search))window.__ra={
   hitPlayer:()=>playerHit(false),
   station:()=>({SZ,idx:stationIdx,lane,camX,camZ,camY:camera.position.y,travel:!!travel,crates:crates.length,duck:duckT,objs:scene.children.length}),
   skipWave:()=>{for(const e of enemies)removeEnemy(e);enemies=[];toSpawn=0},
+  quiet:()=>{for(const e of enemies)removeEnemy(e);enemies=[];spawnT=fodderT=friendlyT=goldT=heartT=kamiT=1e9;clearBullets()},
   ammoUI:()=>{const r=$('ammoRing');return{segments:r.children.length,lit:r.querySelectorAll('path.on').length,low:r.classList.contains('low'),reloadHint:!$('reload').classList.contains('hidden'),text:$('ammoN').textContent,gun:gunDispKey}},
   callout:()=>$('callout').textContent,
   onKill,

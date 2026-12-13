@@ -3,6 +3,19 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## Unveröffentlicht (Branch `feature/v0.19`)
+Neue Gegner & halbe Herzen:
+- **Halbe Herzen:** Angriffe machen je nach Gegner 1 oder ½ Herz Schaden. ½ Herz: Drohnen, Späher und
+  Bulwark-Salvenschüsse (schwer zu treffen bzw. feuern oft). Herzanzeige mit vollen, halben und leeren Herzen
+- **Schild-Roboter** (ab Welle 6): Energieschild vor dem Körper blockt Treffer (BLOCKED, bricht die Krit-Serie);
+  zum Aufladen senkt er den Schild – dann ist das Auge frei. 150 Punkte, 1 Herz Schaden
+- **Kamikaze-Drohne** (ab Welle 11, ab Welle 26 bis zu 2 gleichzeitig): rast piepend auf deine Position zu,
+  folgt mit 0,3 s Verzögerung und explodiert an der Barriere (1 Herz). Schutz: abschießen (Explosion reißt
+  Gegner in der Nähe mit), spät ausweichen oder in Deckung gehen
+- Enzyklopädie: Einträge für beide, neue Zeile „Schaden“ bei allen Gegnern, Plätze für Roboterhund,
+  Grashüpfer, Granaten-Bot, Self-Repair-Bot
+- Testmodus: Schild-Roboter und Kamikaze-Drohne spawnbar
+
 ## 0.18.0 – 13.12.2026
 Boss-System + erster Boss:
 - **Boss-System:** Boss-Wellen als Sektor-Finale, Lebensbalken oben mit Name und Phasen-Markierungen,
