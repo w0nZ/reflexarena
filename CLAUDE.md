@@ -37,7 +37,7 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Ausweichen (v0.12): 5 Positionen (A/D), Zielerfassung mit Laser + Reaktionszeit, Feuerabstand, Auto-Nachladen
 - Ansager & Feedback 2.0 (v0.20): Prioritäten, Combo-/Reaktions-Meilensteine, Countdown, Ordner für eigene Aufnahmen
 - Boss Hive (v0.21): Welle 10, Triebwerke → Kern, Kamikaze-Beschwörung
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.21.0**, Details in `CHANGELOG.md`)
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.21.1**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -170,6 +170,11 @@ Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm
   trifft das nächstgelegene lebende Triebwerk (auch Bonus-Treffer/Explosionen), danach den Kern. `e.hp` = Summe aller Teile.
 - Phasen über `hiveEnginesLeft`: ≤ 2 → Phase 2, 0 → Phase 3 (Zyklus `e.cyc` closed/open, `e.openK` schiebt die Klappe auf, Salve wie Bulwark).
   `hiveLaunch` → `spawnKamikaze(from)` (optionale Startposition). `bossFinish` sprengt bei Hive verbliebene Kamikaze/Drohnen.
+- v0.21.1: Triebwerk = Ring `intake` (`body`) + kleiner Kern `dot` (`crit`, r 0,19). Phase 1 Sinus ±4,4 m, Phase 2 Ausfallschritte
+  (`e.tx`, 4,2 m/s). Langsame Kugel `fireBullet(from,e,{time:HIVE.slowShot,size})` aus freiem Triebwerk (`ph.slow`, 0,6 s weißes
+  Blinken über `intakeMat`, nie `.material` einfärben – kann `M.flash`/`M.dark` sein). Schilde Phase 2: `hiveShields(e,on)`,
+  `x.shielded`/`x.shield` (Trefferzone `shield`), freies Triebwerk wechselt nach 2 Treffern (`e.freeHits`) oder 1 Krit.
+  Gemessen (Bot): 27–32 s, 3–5 Treffer kassiert.
 - Lebensbalken-Marken pro Boss in `showBossBar`. Ansagen `enginedown` (2 Varianten), `coreexposed`.
 - Gemessen (Bot, perfektes Zielen, Ausweichen in eine Richtung): 23–31 s, 1–4 Treffer kassiert (Bulwark: 23–30 s).
 - Test-Hook `__ra.boss()` liefert zusätzlich `kind`, `engines`, `open` und `aims` (Bildschirmpunkte der Ziele).

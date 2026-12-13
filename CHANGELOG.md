@@ -3,6 +3,14 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## 0.21.1 – 13.12.2026
+Hive schwerer (Feedback Fabian: Phase 1–2 zu einfach):
+- **Kleinere Krit-Zone:** Triebwerke haben einen großen orangen Ring (normaler Schaden) und einen kleinen roten Kern (Krit)
+- **Mehr Bewegung:** Phase 1 schwebt weiter und schneller hin und her, Phase 2 mit unregelmäßigen Ausfallschritten
+- **Langsame Kugeln:** Phase 1–2 feuert gelegentlich ein Triebwerk eine große, langsame Kugel auf deine Position
+  (Triebwerk blinkt vorher weiß) – Positionswechsel weicht aus
+- **Schilde ab Phase 2:** nur ein Triebwerk ist frei; nach 2 normalen Treffern oder 1 Krit wechseln die Schilde zufällig
+
 ## 0.21.0 – 13.12.2026
 Boss Hive (Welle 10, Finale von Sektor 2):
 - **Mutterschiff** mit 4 Triebwerken (je 10 HP, glühender Einlass = Krit) und Kern unter dem Rumpf (30 HP).
