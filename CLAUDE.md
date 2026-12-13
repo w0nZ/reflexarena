@@ -438,14 +438,14 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     | v0.19 | (erledigt, v0.19.0) **Schild-Roboter + Kamikaze-Drohne** + halbe Herzen |
     | v0.20 | (erledigt, v0.20.0) **Ansager & Feedback 2.0**: Combo-/Krit-/Multikill-/Reaktions-Meilensteine, Wellenablauf, Warnungen, Prioritäten, Musik-Absenkung, Varianten, Ordner für eigene Aufnahmen |
     | v0.21 | Boss **Hive** (Welle 10), Angriffsart Beschwörung |
-    | v0.22 | **Sound 2.0:** neue Sound-Engine (Schichten + Samples), eigener Schuss-Sound pro Gegner-Angriffsart (Laser, Kugelfeuer, Explosion, Blitz), bessere Treffer/Explosionen, Grundlage für Waffensounds |
-    | v0.23 | **Waffen 1:** Waffenwechsel (Mausrad/Q), Gewehr + Schrotflinte (je eigener Waffensound), Scatter-Shot-Karte umbauen |
-    | v0.24 | **Waffen 2:** MP + Granatwerfer (je eigener Waffensound), Spezialangriff (rechte Maustaste) |
-    | → | Entscheidungspunkt Steam/Godot |
-    | v0.25–v0.27 | je 1 Boss + 1 Gegner + 1 Angriffsart: Sentinels + Scharfschütze + Laserwalze; Juggernaut + Splitter + Schockwelle; Phantom + Reparatur-Drohne |
-    | v0.28+ | Mörser- und Tarn-Roboter, Mk-II-Bosse (Welle 30–45), Elite-Varianten |
-    | Ende | **Final Boss Overmind** (Welle 50) |
-    | dazwischen | Grind (aufwertbare Karten), Spielernamen + Rangliste; optional Winter-/Jahreszeiten-Theme |
+    | v0.22 | **Sound 2.0** auf Sample-Basis (Dateien sind Godot-tauglich): Klang pro Gegner-Angriffsart (Laser, Kugelfeuer, Explosion, Blitz, Flamme), bessere Treffer/Explosionen, Grundlage für Waffensounds |
+    | v0.23 | **Waffen 1:** Waffenwechsel (Mausrad/Q), Gewehr + Schrotflinte (eigene Sounds), Scatter-Shot-Karte umbauen |
+    | v0.24 | **Waffen 2:** MP + Granatwerfer (eigene Sounds), Spezialangriff (rechte Maustaste) |
+    | v0.25 | **Flammenwerfer-Bot + Tesla-Bot** (Angriffsarten Flamme = Dauerstrahl, nur Positionswechsel; Blitz = springt über, Ducken) – nutzen das Robotermodell |
+    | v0.26 | **Sektoren mit eigenem Spielgefühl** (Mechanik statt Grafik): Gegner-Schwerpunkt, Modifikator/Gefahr und Musik-Variante pro Sektor, günstige Optik (Licht, Nebel, Partikel) |
+    | v0.27 | **Elemente** (Feuer/Eis/Blitz-Munition als Karten) + **Grind** (aufwertbare Karten, Fragmente) |
+    | → | **Godot-Entscheidung** (spätestens hier; vorher optional ein kleiner Godot-Prototyp zum Vergleich) |
+    | danach | Je nach Entscheidung in Godot oder weiter im Web: Bosse Twin Sentinels, Juggernaut, Phantom, Mk II, **Overmind** (W50); Gegner Roboterhund, Frösche, Granaten-Bot, Self-Repair-Bot, Scharfschütze, Mörser, Tarn; echte 3D-Modelle; Sektor-Optik komplett; Karten mit sichtbarer Wirkung; Jahreszeiten/Events; Spielernamen + Rangliste (Steam); neues Menü-Design |
   - **Feedback Raphael (12.12.2026, 20:44), für später einplanen:**
     - **Treffer-Feedback muss „geiler“ werden:** z. B. kurzer Hit-Stop (wenige ms Einfrieren) bei Kills/Krits,
       größere Explosionen und Trümmer, Schadenszahlen, Bildschirm-Puls bei Krits, kräftigere Sounds.
@@ -477,6 +477,11 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     - **Roboterhund** (vierbeinig, Gewehr auf dem Rücken): läuft von Kiste zu Kiste, bleibt stehen und schießt.
     - **Grashüpfer/Frösche:** springen in Bögen von links nach rechts bzw. von Kiste zu Kiste – Sprungkurven sind
       schwerer zu treffen als lineare Läufer.
+    - **Flammenwerfer-Bot** (Fabian, 13.12.2026): Flammenstrahl über eine Spur, dauert an → nur Positionswechsel hilft.
+    - **Tesla-Spule/Tesla-Bot** (Fabian, 13.12.2026): lädt sichtbar Blitze auf, Entladung springt zwischen Spulen/auf den Spieler.
+  - **Sektoren zu ähnlich (Feedback Fabian, 13.12.2026):** Unterschiede bisher nur Farben/Licht. Vor Godot: Unterschiede über
+    Spielmechanik (Gegner-Schwerpunkt, Sektor-Modifikator wie Dunkelheit/Nebel/Tesla-Felder, Musik-Variante). Komplett eigene
+    Optik (Modelle, Kulissen, Shader) erst nach der Godot-Entscheidung, weil Grafik nicht übertragbar ist.
   - **Gegner-Fahrplan (Vorschlag, je Sektor ein neuer Gegner):** S2 (W6) Schild-Roboter · S3 (W11) Kamikaze-Drohne ·
     S4 (W16) Roboterhund · S5 (W21) Grashüpfer/Frösche · S6 (W26) Granaten-Bot · S7 (W31) Self-Repair-Bot ·
     S8 (W36) Scharfschütze · S9 (W41) Mörser-Roboter / Tarn-Roboter · S10 Elite-Varianten. Splitter und
@@ -499,7 +504,14 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     W ist ebenfalls frei. Achtung: Karte „Scatter Shot“ überschneidet sich mit der Schrotflinte → umbauen
     (z. B. „+Schrotkugeln“ nur für die Schrotflinte) oder ersetzen. Designregel bleibt: Waffen belohnen Zielen,
     der Granatwerfer braucht deshalb wenig Munition/lange Ladezeit.
-  - **Entscheidungspunkt nach v0.24 (nach den Waffen): Steam / Plattform** (besprochen 12.12.2026). Erst wechseln, wenn die
+  - **Godot-Mehraufwand (Analyse 13.12.2026):** Bei einem Wechsel wird **der gesamte Code neu geschrieben** (JS → GDScript,
+    Three.js → Godot-Szenen, DOM-Menüs → Godot-UI). Übertragbar ist alles, was kein Code ist: Spielregeln, Balancing-Formeln
+    (`D`), Karten-/Gegner-/Boss-Daten, Wellenablauf, gemessene Werte, Audiodateien (Ansager, Samples), Tests als Spezifikation.
+    Daraus die Regel: **Vor dem Wechsel Mechanik und Balancing bauen** (das Portieren ist dann Übersetzung mit fertiger Vorlage),
+    **danach Präsentation** (Modelle, Sektor-Optik, Karteneffekte, Menü-Design, Jahreszeiten) und **Plattform** (Rangliste/Namen →
+    Steam-Ranglisten). Sounds als Dateien statt Synthese-Code. Gegner mit neuem Körperbau (Hund, Frösche) und die Bosse
+    (große Modelle) nach hinten, Gegner auf Roboter-Basis (Flammenwerfer, Tesla) davor.
+  - **Entscheidungspunkt nach v0.27 (nach Waffen, neuen Gegnern, Sektoren, Elementen): Steam / Plattform** (besprochen 12.12.2026). Erst wechseln, wenn die
     Spielmechanik steht. Optionen:
     1. **Schnell auf Steam:** Web-Version mit Tauri oder Electron verpacken, Steam-Funktionen über
        steamworks.js. Wenig Aufwand, gleiches Spiel.
