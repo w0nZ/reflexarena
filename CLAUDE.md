@@ -38,7 +38,8 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Ansager & Feedback 2.0 (v0.20): Prioritäten, Combo-/Reaktions-Meilensteine, Countdown, Ordner für eigene Aufnahmen
 - Boss Hive (v0.21): Welle 10, Triebwerke → Kern, Kamikaze-Beschwörung
 - Sound 2.0 (v0.22): CC0-Samples, eigener Klang pro Angriffsart, Kompressor + Hall
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.22.0**, Details in `CHANGELOG.md`)
+- Waffen 1 (v0.23): Gewehr + Schrotflinte (Werkstatt), Q/Mausrad, Feuerrate, Bloom, Rückstoß, Reichweite
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.23.0**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -85,6 +86,23 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 Renderer/Szene → Audio (`sfx`) → Musik (`music`) → Zustand + Schwierigkeit (`D`) → Gegner (spawn/build) →
 Effekte (Partikel, Tracer, schwebender Text) → HUD → Schießen/Treffer → Gegner-Update →
 Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm) → Eingaben
+
+### Waffen (v0.23, Abschnitt nach `SHOP`)
+- `WEAPONS` (pistol, rifle, shotgun): `mag, reload, rof` (Mindestabstand s), `dmg`, `spread/bloom/maxBloom/cone` (Grad),
+  `recover` (Grad/s), `kick` (px bei 720 px), `near/far/minF` (Schadensabfall m), `pellets`, `pierce`, `cost`. `W_ORDER`, `curW`, `W()`.
+- Gekauft: `meta.weapons` (Werkstatt, Abschnitt oben in `renderShop`), `owned()` (Testmodus: alle). Magazin `magFor(w)` =
+  Basis + Werkstatt + Extended Mag (`round(3·mag/8)` pro Stufe). `wAmmo[w]` merkt den Stand je Waffe, `switchWeapon(dir)`
+  (Aktionen `weapon`/`weaponPrev`, 0,3 s `switchT`, bricht Nachladen ab). `reloadTime()` nutzt `WEAPONS[curW].reload`.
+- `shoot()`: Feuerrate über `performance.now()`, Streuung `w.spread + bloom` (zufällig im Kreis, `degPx`), Treffpunkt
+  `cy − kickY`. Danach `bloom += w.bloom` (max `maxBloom`), `kickY += kick·(0,5 + bloom/maxBloom)`. Erholung in `updCamera`:
+  `bloom −= recover·dt`, `kickY *= exp(−4·dt)`. Schaden `mul = falloff(w, h.distance)·w.dmg·(Overcharge/Last Word)`.
+  Schrot: Kugel 0 = Haupttreffer (kann kritten, zählt für Trefferquote), weitere = `bonusHit` im Kegel `w.cone`.
+  Durchschlag = `w.pierce + L('pierce')`. Reaktionstest: keine Streuung/Rückstoß/Abfall.
+- Fadenkreuz folgt dem Rückstoß (`placeCross`), Streukreis `#bloom`, Waffenleiste `#wpn` (`showWeapon`).
+- Modelle `wModels` + `W_CFG` (Mündung, Display, Leuchtstreifen je Waffe). Sounds `sfx.shot(w)` (`gun`/`rifle`/`shotgun` + `rack`), `sfx.swap()`.
+- Karte `scatter` heißt jetzt „Extra Pellets“ (`needs:'shotgun'` → nur im Pool, wenn gekauft; `drawHand` prüft `needs`).
+- Gemessen (Bot, 350 ms Takt, 60 s ab W6): Pistole 60 Kills / 77 %, Gewehr 53 / 78 %, Schrotflinte 37–39 / 82–95 %.
+- Neue Waffe ergänzen: Eintrag in `WEAPONS` + `W_ORDER`, Modell in `wModels`/`W_CFG`, Sound in `sfx.shot` + `SOURCES`.
 
 ### Sound 2.0 (v0.22, Abschnitt „Audio“)
 - Signalweg: Effekte → `sfxBus` (Regler `sfxVol`) → `sfxComp` (DynamicsCompressor −14 dB, 4:1) → `master`; Hall: `revSend` →
@@ -476,8 +494,8 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     | v0.20 | (erledigt, v0.20.0) **Ansager & Feedback 2.0**: Combo-/Krit-/Multikill-/Reaktions-Meilensteine, Wellenablauf, Warnungen, Prioritäten, Musik-Absenkung, Varianten, Ordner für eigene Aufnahmen |
     | v0.21 | (erledigt, v0.21.0) Boss **Hive** (Welle 10), Angriffsart Beschwörung |
     | v0.22 | (erledigt, v0.22.0) **Sound 2.0** auf Sample-Basis (Dateien sind Godot-tauglich): Klang pro Gegner-Angriffsart (Laser, Kugelfeuer, Explosion, Blitz, Flamme), bessere Treffer/Explosionen, Grundlage für Waffensounds |
-    | v0.23 | **Waffen 1:** Waffenwechsel (Mausrad/Q), Gewehr + Schrotflinte (eigene Sounds), Scatter-Shot-Karte umbauen |
-    | v0.24 | **Waffen 2:** MP + Granatwerfer (eigene Sounds), Spezialangriff (rechte Maustaste) |
+    | v0.23 | (erledigt, v0.23.0) **Waffen 1:** Waffenwechsel (Mausrad/Q), Gewehr + Schrotflinte (eigene Sounds), Scatter-Shot-Karte umbauen |
+    | v0.24 | **Waffen 2:** MP (vollautomatisch, Taste halten, schnellster Bloom/Rückstoß) + Granatwerfer (eigene Sounds), Spezialangriff (rechte Maustaste) |
     | v0.25 | **Flammenwerfer-Bot + Tesla-Bot** (Angriffsarten Flamme = Dauerstrahl, nur Positionswechsel; Blitz = springt über, Ducken) – nutzen das Robotermodell |
     | v0.26 | **Sektoren mit eigenem Spielgefühl** (Mechanik statt Grafik): Gegner-Schwerpunkt, Modifikator/Gefahr und Musik-Variante pro Sektor, günstige Optik (Licht, Nebel, Partikel) |
     | v0.27 | **Elemente** (Feuer/Eis/Blitz-Munition als Karten) + **Grind** (aufwertbare Karten, Fragmente) |
@@ -571,6 +589,8 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
   - **Grind-Konzept** (Wunsch Fabian): mehr Karten und **aufwertbare Karten** (dauerhafte
     Kartenstufen in der Werkstatt, z. B. über Karten-Fragmente aus Kisten), ggf. Waffen-Upgrades;
     alternativ/zusätzlich **weniger Chips** pro Run. Ziel: Fortschritt über viele Runs spürbar halten.
+  - **Skins (Idee Fabian, 13.12.2026):** kaufbare Optiken für Waffenmodelle (später evtl. Gegner/Fadenkreuz). Präsentation →
+    nach der Godot-Entscheidung (echte Modelle/Materialien); Grundlage: Waffen haben schon eigene Modell-Gruppen (`wModels`).
   - **Rangliste-Konzept** (Wunsch Fabian): Spielername (nur Spitzname, keine weiteren Daten),
     Ranglisten für Wellenmodus (Punkte/Welle) und Reaktionstest (Ø ms). Braucht ein Backend (z. B. Supabase,
     kostenlos). Hinweise: Ergebnisse kommen vom Browser → fälschbar (Plausibilitätsprüfungen), Hardware

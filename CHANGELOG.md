@@ -3,6 +3,23 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## 0.23.0 – 13.12.2026
+Waffen 1:
+- **Gewehr** (150 Chips) und **Schrotflinte** (250 Chips) in der Werkstatt kaufbar, Wechsel mit **Q / Mausrad**
+  (Mausrad ↑ = vorige Waffe), eigene Modelle und Sounds, Magazinstand bleibt je Waffe erhalten
+  - Pistole: 8 Schuss, Allrounder, mittlere Distanz
+  - Gewehr: 5 Schuss, doppelter Schaden, durchschlägt das erste Ziel, auf jede Distanz genau, langsam, starker Rückstoß
+  - Schrotflinte: 5 Schuss, 6 Schrotkugeln im Kegel, stark auf kurze Distanz, auf weite Distanz kaum Schaden
+- **Feuerrate** für alle Waffen (auch die Pistole, max. ca. 6 Schuss/s)
+- **Streuung wie in CS:** jeder Schuss vergrößert die Streuung, in Pausen erholt sie sich; der gestrichelte Kreis am
+  Fadenkreuz zeigt die aktuelle Streuung (Schrotflinte: Kegel)
+- **Rückstoß:** bei schnellem Feuern wandert der Treffpunkt sichtbar nach oben und kehrt in Pausen zurück
+- **Reichweite:** Schaden fällt je Waffe mit der Distanz ab (Schadenszahlen mit Nachkommastelle)
+- Karte „Scatter Shot“ wird zu **„Extra Pellets“** (+2 Schrotkugeln pro Stufe, nur mit Schrotflinte im Kartenpool);
+  Extended Mag gibt Gewehr/Schrotflinte +2 statt +3
+- Reaktionstest bleibt bei der Pistole, ohne Streuung und Rückstoß (Messwerte vergleichbar)
+- Auswertung: Kills je Waffe (auch im Verlauf)
+
 ## 0.22.0 – 13.12.2026
 Sound 2.0:
 - **Echte Samples** (CC0, OpenGameArt: rubberduck, Kenney) statt reiner Synthese, geschichtet mit Synthese-Knall/Sub:

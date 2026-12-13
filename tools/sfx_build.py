@@ -24,6 +24,10 @@ OUT = ROOT / 'audio' / 'sfx'
 SOURCES = {
     # Spieler
     'gun':       [('25-CC0-bang-sfx', 'shot_01.ogg', .35), ('25-CC0-bang-sfx', 'shot_03.ogg', .3), ('sci-fi-sfx', 'shoot_01.ogg', .25)],
+    'rifle':     [('25-CC0-bang-sfx', 'cannon_03.ogg', .6), ('25-CC0-bang-sfx', 'bang_02.ogg', .6)],
+    'shotgun':   [('25-CC0-bang-sfx', 'bang_10.ogg', .7), ('25-CC0-bang-sfx', 'bang_06.ogg', .7)],
+    'rack':      [('100-CC0-SFX_0', 'tools_03.ogg', .35)],
+    'swap':      [('100-CC0-SFX_0', 'switch_02.ogg', .25)],
     'click':     [('100-CC0-SFX_0', 'switch_01.ogg', .15)],
     'magout':    [('sfx_100_v2', 'sfx100v2_switch_01.ogg', .2)],
     'magin':     [('sfx_100_v2', 'sfx100v2_metal_hit_02.ogg', .2), ('sfx_100_v2', 'sfx100v2_switch_02.ogg', .2)],
