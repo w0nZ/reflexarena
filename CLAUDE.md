@@ -385,14 +385,14 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     | v0.15 | (erledigt, v0.15.0) **Neuer Startbildschirm + Einstellungen**: Reiter Steuerung (frei belegbare Tasten inkl. Maustasten/Mausrad, Konflikterkennung, Standard), Maus, Grafik, Audio (neu: Effekt-Lautstärke), Anleitung; aus Menü und Pause erreichbar |
     | v0.16 | (erledigt, v0.16.0) **Gegner-Enzyklopädie** (Karten mit 3D-Vorschau, Leben, Schwachstellen, Tipps; erst nach Abschuss bzw. Sichtung sichtbar, Rest „?“; Abschuss-Zähler) + **Kiste als Sektor-Belohnung** (zusätzlich Chip-Paket, später Fragmente) |
     | v0.17 | (erledigt, v0.17.0) **Treffer-Feedback/Krit-Combo** (Feedback Raphael) + **Ansager** (Browser-Sprachausgabe) |
-    | v0.17 | **Boss-System** (Lebensbalken, Phasen, Salven-Angriff) + Boss **Bulwark** (Welle 5) |
-    | v0.18 | **Schild-Roboter + Kamikaze-Drohne** |
-    | v0.19 | Boss **Hive** (Welle 10), Angriffsart Beschwörung |
-    | v0.20 | **Waffen 1:** Waffenwechsel (Mausrad/Q), Gewehr + Schrotflinte, Scatter-Shot-Karte umbauen |
-    | v0.21 | **Waffen 2:** MP + Granatwerfer, Spezialangriff (rechte Maustaste) |
+    | v0.18 | **Boss-System** (Lebensbalken, Phasen, Salven-Angriff) + Boss **Bulwark** (Welle 5) |
+    | v0.19 | **Schild-Roboter + Kamikaze-Drohne** |
+    | v0.20 | Boss **Hive** (Welle 10), Angriffsart Beschwörung |
+    | v0.21 | **Waffen 1:** Waffenwechsel (Mausrad/Q), Gewehr + Schrotflinte, Scatter-Shot-Karte umbauen |
+    | v0.22 | **Waffen 2:** MP + Granatwerfer, Spezialangriff (rechte Maustaste) |
     | → | Entscheidungspunkt Steam/Godot |
-    | v0.22–v0.24 | je 1 Boss + 1 Gegner + 1 Angriffsart: Sentinels + Scharfschütze + Laserwalze; Juggernaut + Splitter + Schockwelle; Phantom + Reparatur-Drohne |
-    | v0.25+ | Mörser- und Tarn-Roboter, Mk-II-Bosse (Welle 30–45), Elite-Varianten |
+    | v0.23–v0.25 | je 1 Boss + 1 Gegner + 1 Angriffsart: Sentinels + Scharfschütze + Laserwalze; Juggernaut + Splitter + Schockwelle; Phantom + Reparatur-Drohne |
+    | v0.26+ | Mörser- und Tarn-Roboter, Mk-II-Bosse (Welle 30–45), Elite-Varianten |
     | Ende | **Final Boss Overmind** (Welle 50) |
     | dazwischen | Grind (aufwertbare Karten), Spielernamen + Rangliste; optional Winter-/Jahreszeiten-Theme |
   - **Feedback Raphael (12.12.2026, 20:44), für später einplanen:**
@@ -410,6 +410,14 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     Ziel, Abschuss = +1 Herz), Heilung nach jedem Boss, „Perfekte Welle“ (kein Treffer) = +1 Herz,
     Heilkarte (sofortige Wirkung, aufwertbar), Werkstatt-Upgrade „Zweite Chance“ (einmal pro Run mit 1 Herz
     überleben). Goldener Kristall gibt aktuell +1 Herz.
+  - **Ansager-Stimme (Feedback Fabian, 13.12.2026):** Timing passt, die Browser-Sprachausgabe klingt aber schlecht.
+    Bleibt vorerst so – **Fabian liefert eigene Sounds**. Einbau: Dateien z. B. unter `audio/ann/<key>.mp3` ablegen
+    und in `announcer.FILES` eintragen (haben Vorrang vor der Sprachausgabe). Benötigte Keys/Texte:
+    double „Double kill“, triple „Triple kill“, quadra „Quadra kill“, penta „Penta kill“, sharp, lethal, flawless,
+    precision „Precision build“, deflected, second „Second chance“, sector „Sector cleared“, newsector „New sector“,
+    gameover „Game over“, record „New record“, boss „Boss incoming“, bossdown „Boss defeated“, phase „Phase two/three“.
+    Empfehlung: MP3 oder OGG, mono, 44,1 kHz, Stille am Anfang/Ende abgeschnitten, Lautstärke normalisiert.
+    Achtung: Dateien werden über `fetch`/`Audio` geladen → funktioniert online; lokal per `file://` je nach Browser eingeschränkt.
   - **Boss- und Gegner-Konzept (v0.15 ff.):** Bosse: W5 Bulwark (rotierende Schildplatten, Kern kurz frei,
     3er-Salven), W10 Hive (Mutterschiff, Kamikaze-Drohnen, erst 4 Triebwerke, dann Kern), W15 Twin Sentinels
     (zwei Türme, abwechselnd, Schwachstelle nur beim Laden offen), W20 Juggernaut (marschiert auf dich zu,
@@ -419,14 +427,14 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     (nur Wechsel). Gegner: W6 Schild-Roboter, W11 Kamikaze-Drohne, W16 Scharfschütze, W21 Splitter,
     W26 Reparatur-Drohne, W31 Mörser-Roboter, W36 Tarn-Roboter, W41+ Elite-Varianten. Sektoren mit eigener
     Optik (Stadt, Industrie, Hafen, Rechenzentrum, Orbitalstation …). Boss-HP-Balken, eigene Musik-Ebene.
-  - **Waffen-Konzept (v0.18/v0.19)** (Wunsch Fabian): **Schrotflinte** (Streuschuss), **Gewehr** (weniger Schuss, mehr Durchschlag/
+  - **Waffen-Konzept (v0.21/v0.22)** (Wunsch Fabian): **Schrotflinte** (Streuschuss), **Gewehr** (weniger Schuss, mehr Durchschlag/
     Schaden), **MP/Maschinengewehr** (hohe Feuerrate, großes Magazin, wenig Schaden), **Granatwerfer** (Flächenschaden,
     wenig Munition). Alle in der Werkstatt mit Chips **freischaltbar**. Waffenwechsel per **Mausrad oder Q**;
     **rechte Maustaste** = Spezialangriff (pro Waffe eigener, z. B. Granate, Zielfernrohr, Dauerfeuer).
     W ist ebenfalls frei. Achtung: Karte „Scatter Shot“ überschneidet sich mit der Schrotflinte → umbauen
     (z. B. „+Schrotkugeln“ nur für die Schrotflinte) oder ersetzen. Designregel bleibt: Waffen belohnen Zielen,
     der Granatwerfer braucht deshalb wenig Munition/lange Ladezeit.
-  - **Entscheidungspunkt nach v0.19 (nach den Waffen): Steam / Plattform** (besprochen 12.12.2026). Erst wechseln, wenn die
+  - **Entscheidungspunkt nach v0.22 (nach den Waffen): Steam / Plattform** (besprochen 12.12.2026). Erst wechseln, wenn die
     Spielmechanik steht. Optionen:
     1. **Schnell auf Steam:** Web-Version mit Tauri oder Electron verpacken, Steam-Funktionen über
        steamworks.js. Wenig Aufwand, gleiches Spiel.
