@@ -40,7 +40,8 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Sound 2.0 (v0.22): CC0-Samples, eigener Klang pro Angriffsart, Kompressor + Hall
 - Waffen 1 (v0.23): Gewehr + Schrotflinte (Werkstatt), Q/Mausrad, Feuerrate, Bloom, Rückstoß, Reichweite
 - Energiewaffen (v0.24): Loadout 2 Slots, Impulsgewehr (Salve), Plasma-Sturmgewehr (Hitze)
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.24.0**, Details in `CHANGELOG.md`)
+- Waffen 3 (v0.25): Schwerer Blaster, Railgun, Granaten (rechte Maustaste), Waffenkammer nach jedem Sektor
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.25.0**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -87,6 +88,22 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 Renderer/Szene → Audio (`sfx`) → Musik (`music`) → Zustand + Schwierigkeit (`D`) → Gegner (spawn/build) →
 Effekte (Partikel, Tracer, schwebender Text) → HUD → Schießen/Treffer → Gegner-Update →
 Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm) → Eingaben
+
+### Railgun, Granaten, Waffenkammer (v0.25)
+- `WEAPONS.hand` (`critX:3` → `dmgFor` nutzt `o.critX`), `WEAPONS.rail` (`charge` = Ladezeit, `pierce:99`, `pierceCover`:
+  Treffer ohne Deckung/`shield`/`hull`). Railgun: `shoot()` startet `railT`, `updRail` feuert beim Loslassen mit `railMul` 0,3–1
+  (Schaden und Streuung), `railHum()` = eigenes Lade-Summen, Spulen `wModels.rail.userData.coil`, Ladekreis über `#bloom`.
+- Granaten: `GRENADES` (frag/emp/mortar: `t` Flugzeit, `arc`, `r`, `mul`/`stun`, `cost`), `meta.grenades`/`meta.grenade`,
+  `ownedG()`, `gType()`. `throwGrenade()` (Aktion `grenade`: Mouse2/G) → fx `k:'g'` → `updGrenade` → `detonate(type,pos)`.
+  Mörser zielt auf den ersten **Gegner** der Ziellinie (auch hinter Kisten) und trifft per `hitEnemy` auch verdeckte Roboter
+  (Fläche in x/z). EMP: `stunEnemy(e,s)` (Ladung/Laser/Ton zurücksetzen), `e.stun` → `updStun` statt normalem Update
+  (Schild senkt sich, Drohnen sacken ab). Ladungen `gCharges` (2 pro Welle in `startWave`, max. `G_MAX` 3, +1 alle 10 Kills), HUD `#gren`.
+- Waffenkammer: `closePick` → bei `wave % 5 === 0` und Auswahl vorhanden `openArmory()` (`waveState='armory'`, Pointer Lock
+  frei, echte `<select>`), `closeArmory()` übernimmt Loadout, füllt alle Waffen, `lock()`, `startTravel()`. Esc = Weiter;
+  `pointerlockchange`/`blur` pausieren in der Waffenkammer nicht.
+- Gemessen (Bot, 60 s ab Level 6): Schwerer Blaster 47 Kills / 94 %, Railgun 20 Kills (volle Ladung) – Spezialwaffe für Bosse/Reihen.
+- Test-Hinweis: Nach Pause → Fortsetzen ist im Testbrowser Pointer Lock aktiv → `mouse.move` wirkt relativ. In Tests danach
+  `document.exitPointerLock()` aufrufen.
 
 ### Energiewaffen & Loadout (v0.24)
 - `WEAPONS` jetzt: pistol (Ion-Pistole), pulse (Impulsgewehr), auto (Plasma-Sturmgewehr), rifle (Präzisionsgewehr), shotgun
@@ -515,7 +532,7 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     | v0.22 | (erledigt, v0.22.0) **Sound 2.0** auf Sample-Basis (Dateien sind Godot-tauglich): Klang pro Gegner-Angriffsart (Laser, Kugelfeuer, Explosion, Blitz, Flamme), bessere Treffer/Explosionen, Grundlage für Waffensounds |
     | v0.23 | (erledigt, v0.23.0) **Waffen 1:** Waffenwechsel (Mausrad/Q), Gewehr + Schrotflinte (eigene Sounds), Scatter-Shot-Karte umbauen |
     | v0.24 | (erledigt, v0.24.0) **Waffen 2 – Energiewaffen:** Energie-Umbau (Ion-Pistole, Präzisionsgewehr, Streu-Blaster), **Loadout 2 Slots**, **Impulsgewehr** (3er-Salve), **Plasma-Sturmgewehr** (vollautomatisch, Überhitzung) |
-    | v0.25 | **Waffen 3:** **Schwerer Blaster** (Krit ×3), **Railgun** (aufladen, durchschlägt alles), **Granaten** auf der rechten Maustaste: EMP (Reboot 1,5 s), Explosion, Mörser (trifft hinter Deckung), **Waffenkammer** nach jedem Sektor (Loadout neu wählen) |
+    | v0.25 | (erledigt, v0.25.0) **Waffen 3:** **Schwerer Blaster** (Krit ×3), **Railgun** (aufladen, durchschlägt alles), **Granaten** auf der rechten Maustaste: EMP (Reboot 1,5 s), Explosion, Mörser (trifft hinter Deckung), **Waffenkammer** nach jedem Sektor (Loadout neu wählen) |
     | v0.26 | **Karten 2.0:** Waffen-Mods (Karte einer der 2 Waffen zuordnen, bleiben für den Run an der Waffe, max. 3, am Modell sichtbar) + Spieler-Karten (global), waffenspezifische Karten, mehr Set-Boni |
     | v0.27 | **Flammenwerfer-Bot + Tesla-Bot** (Angriffsarten Flamme = Dauerstrahl, nur Positionswechsel; Blitz = springt über, Ducken) – nutzen das Robotermodell |
     | v0.28 | **Sektoren mit eigenem Spielgefühl** (Mechanik statt Grafik): Gegner-Schwerpunkt, Modifikator/Gefahr und Musik-Variante pro Sektor, günstige Optik (Licht, Nebel, Partikel) |
