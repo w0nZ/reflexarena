@@ -77,6 +77,8 @@ Multikill 4 > Reaktion 3 > Combo 2 > Krit 1.
 | `sectorclear` | Sector cleared | Ablauf (5) | Sektor geschafft |  |
 | `newsector` | New sector | Ablauf (5) | (Reserve) |  |
 | `boss_warning` | Warning. Boss incoming | Ablauf (5) | Boss erscheint (Alarm läuft parallel) |  |
+| `enginedown` | Engine down, Engine destroyed | Ablauf (3) | Hive: Triebwerk zerstört | 2 |
+| `coreexposed` | Core exposed | Ablauf (5) | Hive: alle Triebwerke zerstört | |
 | `bossdown` | Boss down | Ablauf (5) | Boss besiegt |  |
 | `phase2` | Phase two | Ablauf (5) | Boss Phase 2 |  |
 | `phase3` | Phase three | Ablauf (5) | Boss Phase 3 |  |

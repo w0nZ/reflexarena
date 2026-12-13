@@ -36,7 +36,8 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Upgrades & Meta (v0.11): Kartenwahl 1 aus 3, Kiste alle 5 Wellen, 23 Karten, Chips, Werkstatt, Start mit 3 Herzen
 - Ausweichen (v0.12): 5 Positionen (A/D), Zielerfassung mit Laser + Reaktionszeit, Feuerabstand, Auto-Nachladen
 - Ansager & Feedback 2.0 (v0.20): Prioritäten, Combo-/Reaktions-Meilensteine, Countdown, Ordner für eigene Aufnahmen
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.20.1**, Details in `CHANGELOG.md`)
+- Boss Hive (v0.21): Welle 10, Triebwerke → Kern, Kamikaze-Beschwörung
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.21.0**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -159,6 +160,19 @@ Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm
   nach 0,3 s mit 2,4 m/s, `e.charge` = Annäherung (Warnrand), Piepen `sfx.beep`. Detonation bei < 0,6 m: Treffer,
   wenn |x − camX| < 1 und nicht geduckt. Abschuss → `blast(pos, 2.6, 2)`. Timer `kamiT`, `D.kamiSpeed/kamiInterval/maxKami`.
 - Test-Hook `__ra.quiet()` leert die Szene und pausiert Spawns, ohne die Welle zu beenden (für gezielte Tests).
+
+### Boss Hive (v0.21)
+- `BOSSES[10]='hive'`, Konstanten `HIVE` (engineHp 10, coreHp 30, `phases` mit kamiT/maxKami/drone, Phase 3 zusätzlich open/closed/shots).
+  `buildHive()` (Geometrien einmalig in `hiveGeo()`/`HG`), Maßstab 1,5, Position `SZ−18`, Höhe ~6. `spawnBoss('hive')` verzweigt,
+  `updBoss` → `updHive`.
+- Trefferzonen `hiveZones(e)`: Einlass = `crit`, Pod = `body` (nur lebende Triebwerke), Rumpf/Flügel/Kuppel/zerstörte Pods = `hull`
+  (kein Schaden, `combo−1`, im Boss-Zweig von `hitEnemy`), Klappe = `shield`, Kern = `crit`. Schaden über `hiveDamage(e,point,dmg,crit)`:
+  trifft das nächstgelegene lebende Triebwerk (auch Bonus-Treffer/Explosionen), danach den Kern. `e.hp` = Summe aller Teile.
+- Phasen über `hiveEnginesLeft`: ≤ 2 → Phase 2, 0 → Phase 3 (Zyklus `e.cyc` closed/open, `e.openK` schiebt die Klappe auf, Salve wie Bulwark).
+  `hiveLaunch` → `spawnKamikaze(from)` (optionale Startposition). `bossFinish` sprengt bei Hive verbliebene Kamikaze/Drohnen.
+- Lebensbalken-Marken pro Boss in `showBossBar`. Ansagen `enginedown` (2 Varianten), `coreexposed`.
+- Gemessen (Bot, perfektes Zielen, Ausweichen in eine Richtung): 23–31 s, 1–4 Treffer kassiert (Bulwark: 23–30 s).
+- Test-Hook `__ra.boss()` liefert zusätzlich `kind`, `engines`, `open` und `aims` (Bildschirmpunkte der Ziele).
 
 ### Bosse (v0.18)
 - `BOSSES` (Welle → Art, bisher `{5:'bulwark'}`), `bossFor(w)`; in `startWave` bei Boss-Welle `toSpawn=0` + `spawnBoss`.
@@ -437,7 +451,7 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     | v0.18 | (erledigt, v0.18.0) **Boss-System** (Lebensbalken, Phasen, Salven-Angriff) + Boss **Bulwark** (Welle 5) |
     | v0.19 | (erledigt, v0.19.0) **Schild-Roboter + Kamikaze-Drohne** + halbe Herzen |
     | v0.20 | (erledigt, v0.20.0) **Ansager & Feedback 2.0**: Combo-/Krit-/Multikill-/Reaktions-Meilensteine, Wellenablauf, Warnungen, Prioritäten, Musik-Absenkung, Varianten, Ordner für eigene Aufnahmen |
-    | v0.21 | Boss **Hive** (Welle 10), Angriffsart Beschwörung |
+    | v0.21 | (erledigt, v0.21.0) Boss **Hive** (Welle 10), Angriffsart Beschwörung |
     | v0.22 | **Sound 2.0** auf Sample-Basis (Dateien sind Godot-tauglich): Klang pro Gegner-Angriffsart (Laser, Kugelfeuer, Explosion, Blitz, Flamme), bessere Treffer/Explosionen, Grundlage für Waffensounds |
     | v0.23 | **Waffen 1:** Waffenwechsel (Mausrad/Q), Gewehr + Schrotflinte (eigene Sounds), Scatter-Shot-Karte umbauen |
     | v0.24 | **Waffen 2:** MP + Granatwerfer (eigene Sounds), Spezialangriff (rechte Maustaste) |

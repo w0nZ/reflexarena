@@ -473,7 +473,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
       <select id="devSpawn">
         <option value="robot">Roboter</option><option value="armored">Gepanzerter Roboter</option>
         <option value="popup">Pop-up-Ziel</option><option value="runner">Läufer</option>
-        <option value="drone">Drohne</option><option value="heart">Herz-Drohne</option><option value="gold">Goldener Kristall</option><option value="friendly">Grüne Drohne</option><option value="shieldbot">Schild-Roboter</option><option value="kamikaze">Kamikaze-Drohne</option><option value="boss">Boss: Bulwark</option>
+        <option value="drone">Drohne</option><option value="heart">Herz-Drohne</option><option value="gold">Goldener Kristall</option><option value="friendly">Grüne Drohne</option><option value="shieldbot">Schild-Roboter</option><option value="kamikaze">Kamikaze-Drohne</option><option value="boss">Boss: Bulwark</option><option value="hive">Boss: Hive</option>
       </select><button class="sec" id="devSpawnB">Spawnen</button>
       <button class="sec" id="devSkip">Welle überspringen</button>
       <label><input type="checkbox" id="devGod2"> Unverwundbar</label>
@@ -501,7 +501,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
 <script>
 {
 // Version: bei jeder Änderung am Spiel erhöhen (einzige Quelle, auch für den Update-Check)
-const VERSION='0.20.1',VERSION_DATE='13.12.2026';
+const VERSION='0.21.0',VERSION_DATE='13.12.2026';
 // Testmodus (index.html?dev): unendlich Chips, alles frei, Startwelle wählbar, eigener Spielstand, nichts wird gewertet
 const DEV=/[?&]dev\b/.test(location.search);
 const META_KEY=DEV?'reflexArenaMetaDev':'reflexArenaMeta';
@@ -889,7 +889,7 @@ const EV={
   engage:[5,'flow','Engage'],wave:[5,'flow','Wave'],lastone:[3,'flow','Last one'],
   waveclear:[5,'flow',['Wave clear','Area secured','Sector clean']],perfectwave:[5,'flow','Perfect wave'],
   sectorclear:[5,'flow','Sector cleared'],newsector:[5,'flow','New sector'],
-  boss_warning:[5,'flow','Warning. Boss incoming'],bossdown:[5,'flow','Boss down'],phase2:[5,'flow','Phase two'],phase3:[5,'flow','Phase three'],
+  boss_warning:[5,'flow','Warning. Boss incoming'],enginedown:[3,'flow',['Engine down','Engine destroyed']],coreexposed:[5,'flow','Core exposed'],bossdown:[5,'flow','Boss down'],phase2:[5,'flow','Phase two'],phase3:[5,'flow','Phase three'],
   newenemy:[5,'flow','New enemy detected'],newenemy_armored:[5,'flow','Armored units detected'],newenemy_shieldbot:[5,'flow','Shield units detected'],
   newenemy_kamikaze:[5,'flow','Kamikaze drones incoming'],newenemy_friendly:[5,'flow','Friendly units in the area. Hold your fire'],
   newenemy_peeker:[5,'flow','Scouts in cover'],newenemy_armoredDrone:[5,'flow','Armored drones detected'],
@@ -1176,9 +1176,9 @@ function spawnFriendly(){
 }
 // Kamikaze-Drohne: rast auf deine Position zu (folgt mit Verzögerung), explodiert an der Barriere.
 // Schutz: abschießen (Explosion trifft Gegner in der Nähe), rechtzeitig ausweichen oder in Deckung gehen.
-function spawnKamikaze(){
+function spawnKamikaze(from){
   const d=buildDrone('kami');d.g.scale.setScalar(1.05);
-  d.g.position.set(rand(-9,9),rand(3.5,5.5),SZ-22);scene.add(d.g);
+  if(from)d.g.position.copy(from);else d.g.position.set(rand(-9,9),rand(3.5,5.5),SZ-22);scene.add(d.g);
   const e={type:'kamikaze',...d,hp:1,alive:true,t:0,tx:camX,noticeT:0,beepT:0.3,charge:0,debris:d.parts.slice(1).concat(d.rotors)};
   e.dist0=d.g.position.distanceTo(V(camX,BASE_Y,camZ-1.4));
   tag(e,d.parts,[d.light]);enemies.push(e);stats.spawned++;encounter('kamikaze');
@@ -1230,8 +1230,8 @@ function nextInfo(){
   setTimeout(()=>{c.classList.remove('show');infoBusy=false;setTimeout(nextInfo,300)},4200);
 }
 // ---------- Bosse ----------
-// Boss-Wellen sind Sektor-Finale (wave % 5 === 0). Bisher: Welle 5 = Bulwark; weitere Bosse folgen.
-const BOSSES={5:'bulwark'};
+// Boss-Wellen sind Sektor-Finale (wave % 5 === 0). Welle 5 = Bulwark, Welle 10 = Hive; weitere Bosse folgen.
+const BOSSES={5:'bulwark',10:'hive'};
 const bossFor=w=>BOSSES[w]||null;
 const BULWARK={name:'BULWARK',hp:50,phases:[
   {plates:3,spin:0.8,cool:3.2,shots:3},
@@ -1265,8 +1265,133 @@ function setPlates(e,n){
   e.hitMeshes=[e.legL,e.legR,e.torso,e.head,...e.cannons,e.core,e.coreHit,...e.plates];e.crit=e.core;
   for(const m of e.hitMeshes)m.userData={e,part:(m===e.core||m===e.coreHit)?'crit':e.plates.includes(m)?'shield':'body'};
 }
+// ---- Hive (Welle 10): Mutterschiff, beschwört Kamikaze-Drohnen. Erst die 4 Triebwerke, dann der Kern. ----
+// Phase 1: 4–3 Triebwerke, Phase 2: 2–1 (schneller + normale Drohnen), Phase 3: Kern frei – öffnet sich zum Angriff (Salve).
+const HIVE={name:'HIVE',engineHp:10,coreHp:30,phases:[
+  {kamiT:3.4,maxKami:2,drone:0},
+  {kamiT:2.4,maxKami:3,drone:6},
+  {kamiT:3.0,maxKami:2,drone:8,open:3.2,closed:2.2,shots:3}]};
+let HG=null;
+function hiveGeo(){
+  if(HG)return HG;
+  HG={hull:new THREE.CylinderGeometry(3.0,2.2,1.0,6),dome:new THREE.SphereGeometry(1.5,16,8,0,Math.PI*2,0,Math.PI/2),
+    wing:new THREE.BoxGeometry(10.4,0.32,1.5),pod:new THREE.CylinderGeometry(0.62,0.72,1.8,12),intake:new THREE.CylinderGeometry(0.46,0.46,0.12,16),
+    flame:new THREE.ConeGeometry(0.42,1.2,10),core:new THREE.SphereGeometry(0.75,18,14),shut:new THREE.BoxGeometry(1.0,1.7,0.22),
+    bay:new THREE.BoxGeometry(1.6,0.5,1.2),bayLight:new THREE.BoxGeometry(1.2,0.08,0.06)};
+  HG.hullEdges=new THREE.EdgesGeometry(HG.hull);HG.wingEdges=new THREE.EdgesGeometry(HG.wing);
+  return HG;
+}
+function buildHive(){
+  const H=hiveGeo(),g=new THREE.Group();
+  const hull=new THREE.Mesh(H.hull,M.bossBody);hull.add(new THREE.LineSegments(H.hullEdges,M.armorEdge));
+  const dome=new THREE.Mesh(H.dome,M.dark);dome.position.y=0.5;
+  const wing=new THREE.Mesh(H.wing,M.bossBody);wing.position.set(0,-0.1,0.2);wing.add(new THREE.LineSegments(H.wingEdges,M.armorEdge));
+  const engines=[-4.6,-2.6,2.6,4.6].map(x=>{
+    const pod=new THREE.Mesh(H.pod,M.dark);pod.rotation.x=Math.PI/2;pod.position.set(x,-0.55,0.2);
+    const intake=new THREE.Mesh(H.intake,new THREE.MeshBasicMaterial({color:0xff8a20}));intake.rotation.x=Math.PI/2;intake.position.set(x,-0.55,1.12);
+    const flame=new THREE.Mesh(H.flame,new THREE.MeshBasicMaterial({color:0x35e0ff,transparent:true,opacity:0.7,blending:THREE.AdditiveBlending,depthWrite:false}));
+    flame.rotation.x=-Math.PI/2;flame.position.set(x,-0.55,-1.3);
+    g.add(pod,intake,flame);return{pod,intake,flame,hp:HIVE.engineHp,alive:true,x}});
+  const core=new THREE.Mesh(H.core,M.weak);core.position.set(0,-0.95,0.55);
+  const shutL=new THREE.Mesh(H.shut,M.bShield),shutR=new THREE.Mesh(H.shut,M.bShield);shutL.position.set(-0.5,-0.95,1.35);shutR.position.set(0.5,-0.95,1.35);
+  const bay=new THREE.Mesh(H.bay,M.dark);bay.position.set(0,-0.75,-1.0);
+  const bayLight=new THREE.Mesh(H.bayLight,new THREE.MeshBasicMaterial({color:0xff3344}));bayLight.position.set(0,-1.0,-0.4);
+  g.add(hull,dome,wing,core,shutL,shutR,bay,bayLight);
+  return{g,hull,dome,wing,engines,core,shutL,shutR,bay,bayLight};
+}
+function hiveZones(e){
+  unflash(e);
+  const eng=e.engines;
+  e.hitMeshes=[e.hull,e.dome,e.wing,e.shutL,e.shutR,e.core,...eng.flatMap(x=>[x.pod,x.intake])];e.crit=e.core;
+  for(const m of e.hitMeshes){
+    const en=eng.find(x=>x.pod===m||x.intake===m);
+    m.userData={e,part:en?(en.alive?(m===en.intake?'crit':'body'):'hull'):m===e.core?'crit':(m===e.shutL||m===e.shutR)?'shield':'hull'};
+  }
+}
+const hiveEnginesLeft=e=>e.engines.filter(x=>x.alive).length;
+function hiveDamage(e,point,dmg,crit){
+  const live=e.engines.filter(x=>x.alive);
+  if(live.length){                                   // Triebwerk am nächsten zum Trefferpunkt
+    const en=live.map(x=>({x,d:x.pod.getWorldPosition(V()).distanceTo(point)})).sort((a,b)=>a.d-b.d)[0].x;
+    en.hp-=dmg;e.hp-=dmg;dmgNum(point,dmg,crit);
+    if(en.hp<=0){
+      e.hp+=-en.hp;en.alive=false;unflash(e);en.intake.material=M.dark;en.flame.visible=false;
+      const pos=en.pod.getWorldPosition(V());explode(pos,0xff8a3a,40,1.4);shockwave(pos,0xff8a3a,2.2);smoke(pos);sfx.boom();shake=Math.max(shake,0.35);stopFor(0.08);
+      addScore(300,pos,'ENGINE DOWN','g');
+      const left=hiveEnginesLeft(e);
+      if(left===0){e.phase=3;e.cyc='closed';e.cycT=1.2;callout('CORE EXPOSED','special');announcer.say('coreexposed');sfx.sting(8)}
+      else if(left<=2&&e.phase<2){e.phase=2;callout('PHASE 2','special');announcer.say('phase2');sfx.sting(5)}
+      else announcer.say('enginedown');
+      hiveZones(e);
+    }else{unflash(e);flashEnemy(e)}
+  }else{e.hp-=dmg;dmgNum(point,dmg,crit);unflash(e);flashEnemy(e)}
+  updBossBar(e);
+  if(e.hp<=0&&e.bstate==='fight'){
+    e.bstate='dying';e.t=0;e.hp=0;endAim(e);stopTone(e.snd);e.snd=null;e.charge=0;e.salvo=0;e.charging=false;
+    hideBossBar();stopFor(0.15);callout('BOSS DOWN','special');announcer.say('bossdown');
+  }
+}
+function hiveLaunch(e){                               // Kamikaze-Drohne startet aus dem Hangar
+  spawnKamikaze(e.bay.getWorldPosition(V()).add(V(0,-0.6,0.5)));
+  sfx.beep(0.2);e.bayLight.material.color.setHex(0xffffff);e.bayBlink=0.25;
+}
+function updHive(e,dt){
+  e.t+=dt;const p=e.g.position,ph=HIVE.phases[e.phase-1];
+  for(const en of e.engines)if(en.alive){en.flame.scale.set(1,1+0.25*Math.sin(e.t*30+en.x),1);}
+  if(e.bayBlink>0&&(e.bayBlink-=dt)<=0)e.bayLight.material.color.setHex(0xff3344);
+  e.core.scale.setScalar(1+0.1*Math.sin(e.t*7));
+  if(e.bstate==='intro'){
+    const k=Math.min(1,e.t/2.2);p.y=6+10*(1-k)*(1-k);shake=Math.max(shake,0.12*(1-k));
+    if(k>=1){e.bstate='fight';e.t=0;e.kamiT=1.5}
+    return;
+  }
+  if(e.bstate==='dying'){
+    p.y-=dt*1.6;e.g.rotation.z+=dt*0.25;
+    e.dieT=(e.dieT||0)-dt;
+    if(e.dieT<=0){e.dieT=0.1;const q=p.clone().add(V(rand(-4.5,4.5),rand(-1,1),rand(-0.5,1)));explode(q,0xff8a3a,14,0.9);sfx.boom();shake=Math.max(shake,0.25)}
+    if(e.t>=1.6)bossFinish(e);
+    return;
+  }
+  // schwebt langsam hin und her, kippt mit zerstörten Triebwerken
+  const lost=e.engines.filter(x=>!x.alive),tilt=lost.reduce((s,x)=>s+(x.x<0?1:-1),0)*0.05;
+  p.x=Math.sin(e.t*0.32)*3.2;p.y=6+Math.sin(e.t*1.1)*0.25-(4-hiveEnginesLeft(e))*0.2;
+  e.g.rotation.z+=(tilt-e.g.rotation.z)*Math.min(1,dt*2);e.g.rotation.y=Math.sin(e.t*0.32)*0.08;
+  // Beschwörung
+  e.kamiT-=dt;
+  if(e.kamiT<=0){e.kamiT=ph.kamiT;if(enemies.filter(x=>x.alive&&x.type==='kamikaze').length<ph.maxKami)hiveLaunch(e)}
+  if(ph.drone){e.droneT=(e.droneT??3)-dt;if(e.droneT<=0){e.droneT=ph.drone;if(enemies.filter(x=>x.alive&&x.type==='drone').length<2)spawnDrone()}}
+  // Phase 3: Klappe öffnet sich, Kern lädt und feuert eine Salve – nur offen verwundbar
+  if(e.phase<3)return;
+  const open=Math.min(1,Math.max(0,e.openK||0));
+  e.shutL.position.x=-0.5-open*1.0;e.shutR.position.x=0.5+open*1.0;
+  if(e.cyc==='closed'){
+    e.openK=Math.max(0,open-dt*4);e.cycT-=dt;
+    if(e.cycT<=0){e.cyc='open';e.cycT=ph.open;e.charging=true;e.chargeT=0;startAim(e);stopTone(e.snd);e.snd=chargeTone(1.1,panOf(p));sfx.clang()}
+  }else{
+    e.openK=Math.min(1,open+dt*4);e.cycT-=dt;
+    const from=e.core.getWorldPosition(V());
+    if(e.charging){
+      e.chargeT+=dt;e.charge=Math.min(0.98,e.chargeT/1.1);updAim(e,dt,from);
+      if(e.chargeT>=1.1){e.charging=false;e.salvo=ph.shots;e.shotT=0}
+    }else if(e.salvo>0){
+      e.charge=0.99;updAim(e,dt,from);e.shotT-=dt;
+      if(e.shotT<=0&&canFire()){lastEnemyFireT=gameTime;sfx.efire();fireBullet(from,e);flash.position.copy(from);flash.color.setHex(0xff3344);flash.intensity=3;
+        e.salvo--;e.shotT=FIRE_GAP;if(e.salvo<=0){endAim(e);e.charge=0}}
+    }
+    if(e.cycT<=0&&!e.charging&&e.salvo<=0){e.cyc='closed';e.cycT=ph.closed;sfx.clang()}
+  }
+}
 function spawnBoss(kind){
   if(boss)return;
+  if(kind==='hive'){
+    const b=buildHive();b.g.scale.setScalar(1.5);b.g.position.set(0,16,SZ-18);scene.add(b.g);
+    const hp=HIVE.engineHp*4+HIVE.coreHp;
+    const e={type:'boss',kind,name:HIVE.name,...b,alive:true,t:0,bstate:'intro',hp,maxHp:hp,phase:1,charge:0,dmg:0.5,salvo:0,
+      trackSp:3.4,noticeSp:0.25,cyc:'closed',cycT:0,openK:0,debris:[b.dome,b.bay,...b.engines.map(x=>x.pod)]};
+    hiveZones(e);enemies.push(e);boss=e;stats.spawned++;
+    showBossBar(e);banner(e.name,'Sektor-Boss · Mutterschiff');announcer.say('boss_warning');showLine('WARNING – BOSS INCOMING','warn');music.setBoss(true);sfx.bossRise();sfx.alarm();
+    return;
+  }
   const b=buildBulwark();b.g.position.set(0,-9,SZ-16);scene.add(b.g);   // hinter dem Kistenfeld
   const e={type:'boss',kind,name:BULWARK.name,...b,alive:true,t:0,bstate:'intro',hp:BULWARK.hp,maxHp:BULWARK.hp,phase:1,
     charge:0,dmg:0.5,atkT:2.2,salvo:0,shotT:0,cannonI:0,spinDir:1,flipT:2.5,addT:5,trackSp:3.2,noticeSp:0.25,debris:[b.head,b.visor,...b.cannons]};
@@ -1274,6 +1399,7 @@ function spawnBoss(kind){
   showBossBar(e);banner(e.name,'Sektor-Boss');announcer.say('boss_warning');showLine('WARNING – BOSS INCOMING','warn');music.setBoss(true);sfx.bossRise();sfx.alarm();
 }
 function updBoss(e,dt){
+  if(e.kind==='hive')return updHive(e,dt);
   e.t+=dt;const p=e.g.position,ph=BULWARK.phases[e.phase-1];
   e.g.rotation.y=Math.atan2(camX-p.x,camZ-p.z)*0.6;                          // dreht sich leicht zu dir
   if(ph.flip){e.flipT-=dt;if(e.flipT<=0){e.spinDir*=-1;e.flipT=rand(1.6,3)}}
@@ -1328,10 +1454,14 @@ function bossFinish(e){
   unflash(e);debris(e);explode(pos,0xffc93a,60,1.8);explode(pos,0xff8a3a,40,1.4);shockwave(pos,0xffc93a,3.5);smoke(pos);
   stopFor(0.15);fovPunch(2.5);shake=0.6;sfx.boom();sfx.killConfirm(true);
   stats.kills++;stats.tkills++;stats.bosses=(stats.bosses||0)+1;killed(e.kind);
-  addScore(2500,pos,'BOSS','g');addChips(30);onKill();
+  const hive=e.kind==='hive';addScore(hive?3000:2500,pos,'BOSS','g');addChips(hive?40:30);onKill();
+  if(hive)for(const x of enemies.slice())if(x.alive&&(x.type==='kamikaze'||x.type==='drone')){explode(x.g.position.clone(),0xff6a3a,16,0.8);removeEnemy(x)}   // Schwarm fällt mit
   removeEnemy(e);
 }
-function showBossBar(e){$('bossName').textContent=e.name;$('bossBar').classList.remove('hidden');updBossBar(e)}
+function showBossBar(e){
+  $('bossName').textContent=e.name;$('bossBar').classList.remove('hidden');
+  const marks=e.kind==='hive'?[(HIVE.coreHp+2*HIVE.engineHp)/e.maxHp,HIVE.coreHp/e.maxHp]:[0.66,0.33];   // Hive: 2 Triebwerke weg, alle weg
+  $('bossBar').querySelectorAll('s').forEach((s,i)=>s.style.left=(marks[i]*100).toFixed(1)+'%');updBossBar(e)}
 function updBossBar(e){$('bossFill').style.width=Math.max(0,e.hp/e.maxHp*100)+'%'}
 function hideBossBar(){$('bossBar').classList.add('hidden')}
 function removeEnemy(e){e.alive=false;scene.remove(e.g);if(e.crate)e.crate.busy=false;stopTone(e.snd);e.snd=null;endAim(e);
@@ -2018,6 +2148,8 @@ function hitEnemy(e,part,point,o={}){
     if(e.type==='boss'){
       if(e.bstate!=='fight')sfx.clang();
       else if(part==='shield'&&!bonus){sfx.clang();explode(point,0x9fe8ff,8,0.5);floatText(point,'BLOCKED','c');combo=Math.max(0,combo-1)}   // Schild blockt
+      else if(part==='hull'&&!bonus){sfx.clang();explode(point,0xb8c4dc,5,0.4);combo=Math.max(0,combo-1)}   // Panzerung: kein Schaden
+      else if(e.kind==='hive')hiveDamage(e,point,dmgFor(crit,o),crit);
       else{const dmg=dmgFor(crit,o);e.hp-=dmg;dmgNum(point,dmg,crit);unflash(e);flashEnemy(e);bossDamaged(e)}
     }else if(e.type==='robot'&&part==='shield'&&!bonus){     // Schild blockt (Schild-Roboter)
       sfx.clang();explode(point,0x9fe8ff,8,0.5);floatText(point,'BLOCKED','c');combo=Math.max(0,combo-1);
@@ -2987,7 +3119,9 @@ const BESTIARY=[
   {id:'splitter',cat:'enemy',future:true},{id:'medic',cat:'enemy',future:true},{id:'mortar',cat:'enemy',future:true},{id:'cloak',cat:'enemy',future:true},
   {id:'bulwark',cat:'boss',name:'Bulwark',model:'bulwark',dmg:'½ Herz pro Schuss',hp:'50 · Phasen bei 66 % und 33 %',weak:'Kern in der Brust – nur zwischen den rotierenden Schildplatten erreichbar',from:5,pts:'2500 · +30 Chips',
     info:'Schild-Mech, Boss von Sektor 1. Feuert Salven aus zwei Schulterkanonen, deren Laser dir folgen. Ab Phase 2 mehr und schnellere Schilde plus Verstärkung, in Phase 3 wechseln die Schilde die Richtung.',
-    tip:'Pro Schuss einer Salve einen Schritt ausweichen. Auf Lücken in den Schilden warten – Schildtreffer brechen die Krit-Serie.'},{id:'b10',cat:'boss',future:true,hint:'Boss · Welle 10'},{id:'b15',cat:'boss',future:true,hint:'Boss · Welle 15'},
+    tip:'Pro Schuss einer Salve einen Schritt ausweichen. Auf Lücken in den Schilden warten – Schildtreffer brechen die Krit-Serie.'},{id:'hive',cat:'boss',name:'Hive',model:'hive',dmg:'Kamikaze 1 Herz · Kern-Salve ½ Herz pro Schuss',hp:'4 Triebwerke à 10 + Kern 30',weak:'Glühende Triebwerks-Einlässe, danach der Kern unter dem Rumpf (nur bei offener Klappe)',from:10,pts:'3000 · +40 Chips',
+    info:'Mutterschiff, Boss von Sektor 2. Schickt aus seinem Hangar Kamikaze-Drohnen los. Ab zwei zerstörten Triebwerken schneller und mit Drohnen-Verstärkung. Ohne Triebwerke liegt der Kern frei: Er öffnet sich zum Angriff und feuert Salven.',
+    tip:'Kamikaze-Drohnen zuerst abschießen, dazwischen auf die Triebwerks-Einlässe zielen. Den Kern triffst du nur, solange er feuert – ausweichen und gleichzeitig draufhalten.'},{id:'b15',cat:'boss',future:true,hint:'Boss · Welle 15'},
   {id:'b20',cat:'boss',future:true,hint:'Boss · Welle 20'},{id:'b25',cat:'boss',future:true,hint:'Boss · Welle 25'},{id:'b50',cat:'boss',future:true,hint:'Final Boss · Welle 50'},
   {id:'friendly',cat:'special',name:'Grüne Drohne',model:'friendly',dmg:'1 Herz (wenn du sie triffst)',seen:true,hp:'1',weak:'–',from:2,pts:'−250 bei Treffer',
     info:'Verbündete Drohne. Ein Treffer kostet ein Leben und 250 Punkte.',tip:'Impulskontrolle: grün = Finger weg.'},
@@ -3020,6 +3154,7 @@ function buildPreview(model){
   if(model==='robot'||model==='armored'||model==='popup')return robotModel(model);
   if(model==='shieldbot'){const g=robotModel('robot'),s=new THREE.Mesh(G.rShield,M.rShield);s.position.set(0,1.5,0.66);s.add(new THREE.LineSegments(G.rShieldEdges,M.bShieldEdge));g.add(s);g.rotation.y=-0.5;return g}
   if(model==='kamikaze'){const d=buildDrone('kami');d.g.rotation.x=0.45;return d.g}
+  if(model==='hive'){const b=buildHive();b.g.scale.setScalar(0.42);b.g.rotation.x=0.25;b.g.position.y=0.9;return b.g}
   if(model==='bulwark'){const b=buildBulwark();for(let i=0;i<3;i++){const a=i/3*Math.PI*2+0.5,pl=new THREE.Mesh(G.bPlate,M.bShield);pl.position.set(Math.sin(a)*1.45,0,Math.cos(a)*1.45);pl.rotation.y=a;b.ring.add(pl)}b.g.rotation.y=-0.4;return b.g}
   if(model==='runner'){const g=new THREE.Group(),b=new THREE.Mesh(G.rBody,M.robot);b.position.y=0.42;const v=new THREE.Mesh(G.rVisor,M.cyan);v.position.set(0,0.47,0.31);
     g.add(b,v);for(const[x,z]of[[0.4,0.22],[-0.4,0.22],[0.4,-0.22],[-0.4,-0.22]]){const l=new THREE.Mesh(G.rLeg,M.dark);l.position.set(x,0.2,z);g.add(l)}g.rotation.y=-0.6;return g}
@@ -3107,7 +3242,7 @@ if(DEV){
   $('devSpawnB').addEventListener('click',()=>{
     if(mode!=='waves'||(state!=='play'&&state!=='pause'))return;
     const v=$('devSpawn').value;
-    ({robot:()=>spawnRobot(),armored:()=>spawnRobot({armored:true}),popup:()=>spawnRobot({passive:true}),runner:spawnRunner,drone:spawnDrone,heart:spawnHeart,gold:spawnGold,friendly:spawnFriendly,shieldbot:()=>spawnRobot({shield:true}),kamikaze:spawnKamikaze,boss:()=>spawnBoss('bulwark')})[v]();
+    ({robot:()=>spawnRobot(),armored:()=>spawnRobot({armored:true}),popup:()=>spawnRobot({passive:true}),runner:spawnRunner,drone:spawnDrone,heart:spawnHeart,gold:spawnGold,friendly:spawnFriendly,shieldbot:()=>spawnRobot({shield:true}),kamikaze:()=>spawnKamikaze(),boss:()=>spawnBoss('bulwark'),hive:()=>spawnBoss('hive')})[v]();
   });
   addEventListener('keydown',e=>{if(e.code==='KeyK'&&state==='play')devSkip()});
   updDevBadge();
@@ -3146,7 +3281,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdat
 // Nur für automatisierte Tests (index.html?test): Zustand und Bildschirmposition der Ziele
 window.__uid=0;
 if(/[?&]test\b/.test(location.search))window.__ra={
-  boss:()=>boss?{hp:boss.hp,maxHp:boss.maxHp,phase:boss.phase,state:boss.bstate,plates:boss.plates.length}:null,
+  boss:()=>{if(!boss)return null;const scr=m=>{const v=m.getWorldPosition(V()).project(camera);return{x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight}};
+    return{kind:boss.kind,hp:boss.hp,maxHp:boss.maxHp,phase:boss.phase,state:boss.bstate,plates:boss.plates?boss.plates.length:0,
+      engines:boss.engines?boss.engines.filter(x=>x.alive).length:0,open:boss.openK||0,
+      aims:boss.engines?(boss.engines.some(x=>x.alive)?boss.engines.filter(x=>x.alive).map(x=>scr(x.intake)):(boss.openK>0.8?[scr(boss.core)]:[])):[]}},
   info:()=>({state,mode,wave,lives,score,ammo,rtLeft,stats,critStreak,reloading,waveState,maxAmmo,maxLives,shield,chipsRun,slowT,hitStop,fov:camera.fov,parts:partActive,fx:fx.length,version:VERSION}),
   bestiary:()=>JSON.parse(JSON.stringify(meta.bestiary)),
   ups:()=>({ups:{...ups},order:upOrder.slice(),rerolls,hand:hand.map(c=>c&&c.id),pickReady,setActive,meta:JSON.parse(JSON.stringify(meta))}),
