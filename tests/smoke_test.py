@@ -43,6 +43,9 @@ async def main():
         # --- Wellenmodus: 6 s ohne Gegenwehr, wie viele Leben gehen verloren?
         await pg.click('#start')
         await pg.mouse.move(640, 330)
+        for _ in range(60):   # Start-Countdown (3 s) abwarten
+            if (await pg.evaluate('__ra.info()'))['waveState'] == 'active': break
+            await pg.wait_for_timeout(100)
         seen = set()
         for _ in range(30):
             for t in await pg.evaluate("__ra.targets().map(t=>t.type+(t.passive?'-popup':''))"):

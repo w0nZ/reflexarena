@@ -88,6 +88,8 @@ h1,.big{font-family:'Russo One',Inter,sans-serif;font-weight:400}
   <div id="reload" class="hidden">R = NACHLADEN</div>
   <div id="critN"></div>
   <div id="bossBar" class="hidden"><div id="bossName"></div><div class="bt"><i id="bossFill"></i><s style="left:66%"></s><s style="left:33%"></s></div></div>
+  <div id="annLine"></div>
+  <div id="infoCard"><b></b><span></span></div>
   <div id="cbox" class="t0"><div id="cbig"></div><div id="csmall"></div></div>
   <div id="speed"></div><div id="dodgeFx"></div><div id="crack"></div>
   <div id="callout"></div>
@@ -116,6 +118,7 @@ button.sec{background:transparent;color:var(--cy);border:2px solid var(--cy);box
 .sens{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 18px;color:#9fb3d9;font-size:14px;flex-wrap:wrap}
 .sens input{width:200px;accent-color:var(--cy)}
 .sens span{min-width:64px;text-align:left}
+.selx{font:inherit;font-size:14px;padding:6px 10px;border-radius:8px;border:1px solid var(--cy);background:#0b1224;color:#fff}
 #sectorSel{font:inherit;font-size:14px;padding:6px 10px;border-radius:8px;border:1px solid var(--cy);background:#0b1224;color:#fff;max-width:280px}
 .sens label{min-width:150px;text-align:right}
 .best{margin-top:16px;color:#9fb3d9;font-size:14px}
@@ -134,6 +137,16 @@ button.sec{background:transparent;color:var(--cy);border:2px solid var(--cy);box
 .modes p{margin:8px 0 0;font-size:13px;color:#9fb3d9}
 button.alt{background:var(--pk);box-shadow:0 0 26px rgba(255,58,138,.6)}button.alt:hover{background:#ff7ab0}
 #wave.low{color:var(--rd);text-shadow:0 0 12px var(--rd)}
+/* ---- Ansager 2.0 (v0.20) ---- */
+#annLine{position:absolute;top:96px;left:0;right:0;text-align:center;font:400 20px 'Russo One';letter-spacing:2px;opacity:0;pointer-events:none;color:#9fe8ff;text-shadow:0 0 12px rgba(53,224,255,.6)}
+#annLine.warn{color:#ff6a7a;text-shadow:0 0 12px var(--rd)}#annLine.good{color:#7dffb0;text-shadow:0 0 12px #3dff8a}#annLine.lost{color:#9fb3d9;text-shadow:none}
+#annLine.show{animation:annLine 1.8s ease forwards}
+@keyframes annLine{0%{opacity:0;translate:0 -8px}10%{opacity:1;translate:0 0}80%{opacity:1}100%{opacity:0}}
+#infoCard{position:absolute;left:20px;bottom:110px;max-width:min(360px,80vw);background:rgba(8,12,26,.9);border:1px solid var(--cy);border-left:4px solid var(--cy);border-radius:10px;padding:10px 14px;opacity:0;translate:-20px 0;transition:opacity .3s,translate .3s;pointer-events:none}
+#infoCard.show{opacity:1;translate:0 0}
+#infoCard b{display:block;font:400 15px 'Russo One';color:var(--cy);margin-bottom:3px}
+#infoCard span{font-size:13px;color:#dbe6ff;line-height:1.4}
+
 /* ---- Boss (v0.18) ---- */
 #bossBar{position:absolute;top:56px;left:50%;transform:translateX(-50%);width:min(520px,70vw);text-align:center;pointer-events:none}
 #bossName{font:400 18px 'Russo One';letter-spacing:3px;color:#ffb0b8;text-shadow:0 0 12px var(--rd);margin-bottom:4px}
@@ -403,7 +416,8 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
       <div class="sens"><label for="mus">Musik</label><input id="mus" type="range" min="0" max="1" step="0.05" value="0.6"><span id="musV">60 %</span></div>
       <div class="sens"><label for="sfxVol">Effekte</label><input id="sfxVol" type="range" min="0" max="1" step="0.05" value="1"><span id="sfxV">100 %</span></div>
       <div class="opts"><label><input type="checkbox" id="muteOpt"> Ton komplett aus</label></div>
-      <div class="opts"><label><input type="checkbox" id="annOn"> Ansager (englisch)</label><button class="sec small" id="annTest">Test</button></div>
+      <div class="sens"><label for="annMode">Ansager (englisch)</label><select id="annMode" class="selx"><option value="all">Alles</option><option value="essential">Nur Ablauf &amp; Warnungen</option><option value="off">Aus</option></select><button class="sec small" id="annTest">Test</button></div>
+      <div class="opts"><label><input type="checkbox" id="annRT"> Im Reaktionstest nur Reaktions-Ansagen</label></div>
       <div class="sens"><label for="annVol">Ansager</label><input id="annVol" type="range" min="0" max="1" step="0.05" value="0.8"><span id="annV">80 %</span></div>
       <p class="sub small" id="annNote">Der Ansager nutzt die Sprachausgabe deines Browsers – Stimme und Klang hängen vom Betriebssystem ab.</p>
     </div>
@@ -482,11 +496,12 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
 <div id="devBadge" class="hidden"></div>
 <div id="upd" class="hidden" role="status"><span id="updT"></span><button id="updB">Jetzt neu laden</button></div>
 <script src="vendor/three.min.js"></script>
+<script src="audio/ann/manifest.js"></script>
 <script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
 <script>
 {
 // Version: bei jeder Änderung am Spiel erhöhen (einzige Quelle, auch für den Update-Check)
-const VERSION='0.19.0',VERSION_DATE='13.12.2026';
+const VERSION='0.20.0',VERSION_DATE='13.12.2026';
 // Testmodus (index.html?dev): unendlich Chips, alles frei, Startwelle wählbar, eigener Spielstand, nichts wird gewertet
 const DEV=/[?&]dev\b/.test(location.search);
 const META_KEY=DEV?'reflexArenaMetaDev':'reflexArenaMeta';
@@ -684,6 +699,8 @@ const sfx={
   },
   sting(lvl){seq(lvl>=8?[880,1109,1319,1760]:lvl>=5?[880,1109,1319]:[880,1319],0.13,0.12,'triangle')},
   impact(){noise(0.05,3200,0.16)},
+  tick(go){go?seq([660,990],0.12,0.16,'square'):tone(880,880,0.08,0.14,'square')},
+  alarm(){seq([620,440,620,440],0.22,0.14,'sawtooth')},
   beep(p){const f=900+p*1100;tone(f,f,0.05,0.07+0.05*p,'square')},
   bossRise(){tone(55,130,1.5,0.3,'sawtooth');noise(1.3,420,0.3)},
   killConfirm(crit){tone(crit?1500:1100,crit?2400:1700,0.06,0.13,'square');tone(70,38,0.22,0.4,'sine')},
@@ -842,6 +859,7 @@ const music=(()=>{
     setIntensity(w){inten=w;if(mood==='game')target=gameBpm()},
     setHype(b){hype=b},
     setBoss(b){bossOn=b;if(mood==='game')target=gameBpm()},
+    voiceDuck(b){if(volGain&&on)ramp(volGain.gain,vol*VOL_SCALE*(b?0.6:1),b?0.05:0.25)},   // Musik −40 % beim Sprechen
     duck(sec){if(!AC||!mix||mood!=='game')return;ramp(filt.frequency,500,0.02);setTimeout(()=>{if(mood==='game')applyMood()},sec*1000)},
     setBreak(b){                              // Wellenpause: Drums raus, Filter runter; danach Sweep hoch
       brk=b;if(!AC||!mix||mood!=='game')return;
@@ -855,36 +873,84 @@ const music=(()=>{
     out:()=>volGain
   };
 })();
-// ---------- Ansager (Browser-Sprachausgabe; später durch echte Audiodateien ersetzbar) ----------
-// Spricht nur Highlights. Dateien in FILES (z. B. {penta:'audio/ann/penta.mp3'}) haben Vorrang vor der Sprachausgabe.
+// ---------- Ansager 2.0 (v0.20) ----------
+// Jedes Ereignis hat Priorität + Kategorie + Text-Varianten. Eigene Aufnahmen: Dateien in audio/ann/ ablegen,
+// `python3 tools/ann_manifest.py` ausführen → audio/ann/manifest.js (window.ANN_FILES) hat Vorrang vor der Browser-Stimme.
+// Regeln: Priorität Warnung 6 > Ablauf/Boss 5 > Multikill 4 > Reaktion 3 > Combo 2 > Krit 1; mind. 1,5 s Abstand,
+// was in der Pause anfällt, verfällt; Wichtigeres oder eine Steigerung derselben Kategorie darf unterbrechen;
+// Musik wird beim Sprechen um ca. 40 % abgesenkt.
+const EV={
+  sharp:[2,'combo','Sharp'],precise:[2,'combo','Precise'],deadly:[2,'combo','Deadly'],flawless:[2,'combo','Flawless'],
+  untouchable:[2,'combo','Untouchable'],perfection:[2,'combo','Perfection'],combo_lost:[2,'combo','Combo lost'],
+  headhunter:[1,'crit','Headhunter'],sniper:[1,'crit','Sniper'],deadeye:[1,'crit','Dead eye'],precision:[1,'crit','Precision build'],
+  double:[4,'multi','Double kill'],triple:[4,'multi','Triple kill'],quad:[4,'multi','Quad kill'],rampage:[4,'multi','Rampage'],
+  lightning:[3,'react','Lightning'],reflexmaster:[3,'react','Reflex master'],justintime:[3,'react','Just in time'],deflected:[3,'react','Deflected'],
+  systemsonline:[5,'flow','Systems online'],countdown_3:[5,'flow','Three'],countdown_2:[5,'flow','Two'],countdown_1:[5,'flow','One'],
+  engage:[5,'flow','Engage'],wave:[5,'flow','Wave'],lastone:[3,'flow','Last one'],
+  waveclear:[5,'flow',['Wave clear','Area secured','Sector clean']],perfectwave:[5,'flow','Perfect wave'],
+  sectorclear:[5,'flow','Sector cleared'],newsector:[5,'flow','New sector'],
+  boss_warning:[5,'flow','Warning. Boss incoming'],bossdown:[5,'flow','Boss down'],phase2:[5,'flow','Phase two'],phase3:[5,'flow','Phase three'],
+  newenemy:[5,'flow','New enemy detected'],newenemy_armored:[5,'flow','Armored units detected'],newenemy_shieldbot:[5,'flow','Shield units detected'],
+  newenemy_kamikaze:[5,'flow','Kamikaze drones incoming'],newenemy_friendly:[5,'flow','Friendly units in the area. Hold your fire'],
+  newenemy_peeker:[5,'flow','Scouts in cover'],newenemy_armoredDrone:[5,'flow','Armored drones detected'],
+  critical:[6,'warn','Critical damage'],friendlyfire:[6,'warn','Friendly fire'],liferestored:[6,'warn','Life restored'],secondchance:[6,'warn','Second chance'],
+  newrecord:[5,'flow','New record'],missionfailed:[5,'flow',['Mission failed','Game over']]
+};
+for(let i=1;i<=50;i++)EV['n'+i]=[5,'flow',String(i)];   // Zahlen für „Wave 7“ (eigene Aufnahmen: n1 … n50)
 const announcer=(()=>{
-  const PH={double:'Double kill',triple:'Triple kill',quadra:'Quadra kill',penta:'Penta kill!',sharp:'Sharp',lethal:'Lethal',
-    flawless:'Flawless',precision:'Precision build',deflected:'Deflected',second:'Second chance',sector:'Sector cleared',
-    newsector:'New sector',gameover:'Game over',record:'New record!',boss:'Boss incoming',bossdown:'Boss defeated',
-    phase2:'Phase two',phase3:'Phase three'};
-  const FILES={};
-  let on=true,vol=0.8,voice=null,last=0,lastPri=0;
-  try{const s=JSON.parse(localStorage.getItem('reflexArenaAnn')||'{}');if(typeof s.on==='boolean')on=s.on;if(typeof s.vol==='number')vol=clamp(s.vol,0,1)}catch(e){}
-  const save=()=>{try{localStorage.setItem('reflexArenaAnn',JSON.stringify({on,vol}))}catch(e){}};
+  const FILES=window.ANN_FILES||{};
+  let mode='all',vol=0.8,rtOnly=true,voice=null;
+  let lastStart=-1e9,curPri=0,curCat='',curLevel=0,speaking=false,audioEl=null,lastPick={},duckT=null;
+  try{const s=JSON.parse(localStorage.getItem('reflexArenaAnn')||'{}');
+    if(typeof s.mode==='string')mode=s.mode;else if(s.on===false)mode='off';
+    if(typeof s.vol==='number')vol=clamp(s.vol,0,1);if(typeof s.rt==='boolean')rtOnly=s.rt}catch(e){}
+  const save=()=>{try{localStorage.setItem('reflexArenaAnn',JSON.stringify({mode,vol,rt:rtOnly}))}catch(e){}};
   const synth=window.speechSynthesis;
-  // tiefe englische (möglichst männliche) Stimme bevorzugen
   function pickVoice(){
     if(!synth)return;const vs=synth.getVoices().filter(v=>/^en/i.test(v.lang));
     const pref=['Daniel','Google UK English Male','Arthur','Aaron','Alex','Fred','Microsoft Guy','Microsoft David','Microsoft Mark'];
     voice=pref.map(n=>vs.find(v=>v.name.includes(n))).find(Boolean)||vs.find(v=>/male/i.test(v.name))||vs[0]||null;
   }
   if(synth){pickVoice();try{synth.addEventListener('voiceschanged',pickVoice)}catch(e){synth.onvoiceschanged=pickVoice}}
-  function say(key,pri=1){
-    if(!on||muted||vol<=0||!PH[key])return;
-    const now=performance.now();
-    if(now-last<700&&pri<=lastPri)return;          // nicht zuquatschen: Wichtigeres darf unterbrechen
-    last=now;lastPri=pri;
-    if(FILES[key]){try{const a=new Audio(FILES[key]);a.volume=vol;a.play().catch(()=>{})}catch(e){}return}
-    if(!synth)return;
-    try{synth.cancel();const u=new SpeechSynthesisUtterance(PH[key]);if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='en-US';
-      u.rate=0.92;u.pitch=0.55;u.volume=vol;synth.speak(u)}catch(e){}
+  // Variante wählen, ohne dieselbe direkt zu wiederholen
+  function pick(key,list){if(!list||!list.length)return null;if(list.length===1)return list[0];
+    let i;do i=Math.floor(Math.random()*list.length);while(list.length>1&&i===lastPick[key]);lastPick[key]=i;return list[i]}
+  const texts=k=>{const v=EV[k][2];return Array.isArray(v)?v:[v]};
+  function allowed(cat){
+    if(mode==='off'||muted||vol<=0)return false;
+    if(mode==='essential'&&cat!=='warn'&&cat!=='flow')return false;
+    if(window.__annMode==='reaction'&&rtOnly&&cat!=='react'&&cat!=='flow')return false;   // Reaktionstest: nicht ablenken
+    return true;
   }
-  return{say,FILES,PH,get on(){return on},get vol(){return vol},setOn(b){on=b;save()},setVol(v){vol=clamp(v,0,1);save()},get supported(){return !!synth}};
+  function stop(){try{synth&&synth.cancel()}catch(e){}if(audioEl){try{audioEl.pause()}catch(e){}audioEl=null}}
+  function done(){speaking=false;clearTimeout(duckT);music.voiceDuck(false)}
+  // keys: Ereignis oder Folge (z. B. ['wave','n7','engage']); o.level: Stufe (Steigerung), o.force: Abstand ignorieren
+  function say(keys,o={}){
+    keys=[].concat(keys).filter(k=>EV[k]);if(!keys.length)return false;
+    const [pri,cat]=EV[keys[0]],lv=o.level||0,now=performance.now();
+    if(!allowed(cat))return false;
+    const free=now-lastStart>=1500&&!speaking;
+    const interrupt=speaking&&(pri>curPri||(cat===curCat&&lv>curLevel));
+    const escalate=!speaking&&now-lastStart<1500&&cat===curCat&&lv>curLevel;
+    if(!(free||interrupt||escalate||o.force))return false;          // sonst verfällt die Ansage
+    stop();lastStart=now;curPri=pri;curCat=cat;curLevel=lv;speaking=true;music.voiceDuck(true);
+    clearTimeout(duckT);duckT=setTimeout(done,3500);                  // Sicherheitsnetz
+    const files=keys.map(k=>pick(k,FILES[k]));
+    if(files.every(Boolean)){                                         // eigene Aufnahmen nacheinander
+      let i=0;const next=()=>{if(i>=files.length){done();return}try{audioEl=new Audio(files[i++]);audioEl.volume=vol;audioEl.onended=next;audioEl.onerror=next;audioEl.play().catch(next)}catch(e){next()}};
+      next();return true;
+    }
+    if(!synth){done();return true}
+    try{
+      const u=new SpeechSynthesisUtterance(keys.map(k=>pick(k,texts(k))).join('. '));
+      if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='en-US';u.rate=0.95;u.pitch=0.55;u.volume=vol;
+      u.onend=done;u.onerror=done;synth.speak(u);
+    }catch(e){done()}
+    return true;
+  }
+  return{say,FILES,EV,get mode(){return mode},get vol(){return vol},get rtOnly(){return rtOnly},
+    setMode(m){mode=m;save()},setVol(v){vol=clamp(v,0,1);save()},setRtOnly(b){rtOnly=b;save()},get supported(){return !!synth||Object.keys(FILES).length>0},
+    get files(){return Object.keys(FILES).length}};
 })();
 // Lade-Töne beim Pausieren stoppen und beim Weiterspielen an der richtigen Stelle fortsetzen
 function pauseChargeTones(){for(const e of enemies){stopTone(e.snd);e.snd=null}}
@@ -1058,6 +1124,7 @@ function spawnRobot(opt={}){
   tag(e,[body,chest,head,eye,armL,armR,...(cell?[cell]:[]),...(eyeHit?[eyeHit]:[])],crits);
   if(shieldM){e.shieldM=shieldM;e.shieldUp=1;e.hitMeshes.push(shieldM);shieldM.userData={e,part:'shield'}}
   addPips(e,2.5);
+  encounter(passive?'popup':shieldOn?'shieldbot':armored?'armored':peek?'peeker':'robot');
   enemies.push(e);stats.robots++;stats.spawned++;
   return e;
 }
@@ -1073,7 +1140,7 @@ function spawnRunner(){
   g.add(body,visor);g.scale.setScalar(1.15);
   g.position.set(-dir*10.5,0,SZ+rand(-11,-2));g.rotation.y=dir*Math.PI/2;scene.add(g);
   const e={type:'runner',debris:[visor,...legs],g,legs,dir,speed:D.runnerSpeed()*rand(0.85,1.15),alive:true,t:0};
-  tag(e,[body,visor,...legs],[visor]);enemies.push(e);stats.spawned++;
+  tag(e,[body,visor,...legs],[visor]);enemies.push(e);stats.spawned++;encounter('runner');
 }
 
 function buildDrone(friendly){
@@ -1098,14 +1165,14 @@ function spawnDrone(){
   const e={type:'drone',...d,dmg:0.5,state:'patrol',t:0,hp:((wave>=6&&Math.random()<0.3)?2:1)+D.hpBonus(),shots:0,fired:false,alive:true,vel:V(),wp:droneWp(),cool:rand(1.4,2.8),charge:0};
   e.wasArmored=e.hp>1;e.debris=d.parts.slice(1).concat(d.rotors);
   if(e.hp>1){const ring=new THREE.Mesh(G.ring,M.plate);ring.rotation.x=Math.PI/2;d.g.add(ring);e.armorParts=[ring]}   // gepanzerte Drohne
-  addPips(e,0.62);
+  addPips(e,0.62);encounter(e.hp>1?'armoredDrone':'drone');
   tag(e,d.parts,[d.light]);enemies.push(e);stats.spawned++;
 }
 function spawnFriendly(){
   const d=buildDrone(true);const dir=Math.random()<0.5?1:-1;
   d.g.scale.setScalar(1.3);d.g.position.set(-dir*21,rand(2.5,4.5),SZ+rand(-10,-3));scene.add(d.g);
   const e={type:'friendly',...d,dir,speed:rand(4,6),alive:true,t:0,baseY:d.g.position.y};
-  tag(e,d.parts,[]);enemies.push(e);seen('friendly');
+  tag(e,d.parts,[]);enemies.push(e);seen('friendly');encounter('friendly');
 }
 // Kamikaze-Drohne: rast auf deine Position zu (folgt mit Verzögerung), explodiert an der Barriere.
 // Schutz: abschießen (Explosion trifft Gegner in der Nähe), rechtzeitig ausweichen oder in Deckung gehen.
@@ -1114,7 +1181,7 @@ function spawnKamikaze(){
   d.g.position.set(rand(-9,9),rand(3.5,5.5),SZ-22);scene.add(d.g);
   const e={type:'kamikaze',...d,hp:1,alive:true,t:0,tx:camX,noticeT:0,beepT:0.3,charge:0,debris:d.parts.slice(1).concat(d.rotors)};
   e.dist0=d.g.position.distanceTo(V(camX,BASE_Y,camZ-1.4));
-  tag(e,d.parts,[d.light]);enemies.push(e);stats.spawned++;
+  tag(e,d.parts,[d.light]);enemies.push(e);stats.spawned++;encounter('kamikaze');
 }
 function updKamikaze(e,dt){
   e.t+=dt;const p=e.g.position;
@@ -1145,6 +1212,22 @@ function spawnGold(){
   m.position.set(-dir*17,rand(2,4.5),SZ+rand(-8,-2));scene.add(m);
   const e={type:'gold',g:m,dir,speed:rand(8,11),alive:true,t:0,baseY:m.position.y};
   tag(e,[m],[]);enemies.push(e);seen('gold');
+}
+// Erstes Auftauchen eines Gegnertyps: Ansage einmal pro Run (nur Typen mit eigener Mechanik),
+// beim allerersten Sichten überhaupt zusätzlich eine Info-Karte mit dem Tipp aus der Enzyklopädie
+const INTRO_VOICE=['armored','peeker','shieldbot','kamikaze','friendly','armoredDrone'];
+const infoQueue=[];let infoBusy=false;
+function encounter(id){
+  if(mode!=='waves'||runSeen.has(id))return;runSeen.add(id);
+  if(INTRO_VOICE.includes(id))announcer.say(EV['newenemy_'+id]?'newenemy_'+id:'newenemy');
+  const b=(typeof BESTIARY!=='undefined')&&BESTIARY.find(x=>x.id===id);
+  if(b&&!b.future){const en=bEntry(id);if(!en.s&&!en.k){en.s=1;infoQueue.push(b);nextInfo()}}
+}
+function nextInfo(){
+  if(infoBusy||!infoQueue.length)return;infoBusy=true;const b=infoQueue.shift(),c=$('infoCard');
+  c.querySelector('b').textContent='NEU: '+b.name;c.querySelector('span').textContent='Tipp: '+b.tip;
+  c.classList.remove('show');void c.offsetWidth;c.classList.add('show');
+  setTimeout(()=>{c.classList.remove('show');infoBusy=false;setTimeout(nextInfo,300)},4200);
 }
 // ---------- Bosse ----------
 // Boss-Wellen sind Sektor-Finale (wave % 5 === 0). Bisher: Welle 5 = Bulwark; weitere Bosse folgen.
@@ -1188,7 +1271,7 @@ function spawnBoss(kind){
   const e={type:'boss',kind,name:BULWARK.name,...b,alive:true,t:0,bstate:'intro',hp:BULWARK.hp,maxHp:BULWARK.hp,phase:1,
     charge:0,dmg:0.5,atkT:2.2,salvo:0,shotT:0,cannonI:0,spinDir:1,flipT:2.5,addT:5,trackSp:3.2,noticeSp:0.25,debris:[b.head,b.visor,...b.cannons]};
   setPlates(e,BULWARK.phases[0].plates);enemies.push(e);boss=e;stats.spawned++;
-  showBossBar(e);banner(e.name,'Sektor-Boss');announcer.say('boss',4);music.setBoss(true);sfx.bossRise();
+  showBossBar(e);banner(e.name,'Sektor-Boss');announcer.say('boss_warning');showLine('WARNING – BOSS INCOMING','warn');music.setBoss(true);sfx.bossRise();sfx.alarm();
 }
 function updBoss(e,dt){
   e.t+=dt;const p=e.g.position,ph=BULWARK.phases[e.phase-1];
@@ -1233,11 +1316,11 @@ function bossDamaged(e){
   const f=e.hp/e.maxHp,want=f>0.66?1:f>0.33?2:3;
   if(e.hp>0&&want>e.phase){
     e.phase=want;setPlates(e,BULWARK.phases[want-1].plates);
-    callout('PHASE '+want,'special');sfx.sting(5);shockwave(e.core.getWorldPosition(V()),0x35e0ff,2.4);shake=0.4;announcer.say('phase'+want,3);
+    callout('PHASE '+want,'special');sfx.sting(5);shockwave(e.core.getWorldPosition(V()),0x35e0ff,2.4);shake=0.4;announcer.say('phase'+want);
   }
   if(e.hp<=0&&e.bstate==='fight'){
     e.bstate='dying';e.t=0;e.hp=0;endAim(e);stopTone(e.snd);e.snd=null;e.charge=0;e.salvo=0;e.charging=false;
-    hideBossBar();stopFor(0.15);callout('BOSS DEFEATED','special');announcer.say('bossdown',5);
+    hideBossBar();stopFor(0.15);callout('BOSS DOWN','special');announcer.say('bossdown');
   }
 }
 function bossFinish(e){
@@ -1354,7 +1437,7 @@ function updBullet(f,dt){
       floatText(V(camX+rand(-0.5,0.5),BASE_Y-0.2,camZ-2.6),'AUSGEWICHEN!','c');
       // Deflect: rechtzeitig abgetaucht → Kugel fliegt zum Schützen zurück
       if(L('deflect')&&duckT>0.55&&gameTime-duckPressT<=[0,0.15,0.22,0.3][L('deflect')]&&f.shooter&&f.shooter.alive){
-        const to=centerOf(f.shooter);tracer(f.m.position.clone(),to,0xffc93a);bonusHit(f.shooter,to,f.shooter.type==='boss'?3:99);callout('DEFLECTED','special');sfx.sting(5);announcer.say('deflected',3);
+        const to=centerOf(f.shooter);tracer(f.m.position.clone(),to,0xffc93a);bonusHit(f.shooter,to,f.shooter.type==='boss'?3:99);callout('DEFLECTED','special');sfx.sting(5);announcer.say('deflected');
       }
     }else{f.life=0;playerHit(false,f.dmg)}
   }
@@ -1447,10 +1530,31 @@ function updAmmoUI(){
   else if(ammo>0)drawGunDisplay(String(ammo).padStart(2,'0'),low?'#ff3344':'#35e0ff');
 }
 // ---- Kritische Treffer, Krit-Serie, Mehrfach-Kills
-const CRIT_MILESTONES={3:'SHARP',5:'LETHAL',8:'FLAWLESS'};
-const MULTI_NAMES=['','','DOUBLE KILL','TRIPLE KILL','QUADRA KILL','PENTA KILL'];
-const MULTI_ANN=['','','double','triple','quadra','penta'];
-const MULTI_WINDOW=0.8;
+const CRIT_MILESTONES={3:'HEADHUNTER',5:'SNIPER',8:'DEAD EYE'};
+const CRIT_ANN={3:'headhunter',5:'sniper',8:'deadeye'};
+// Combo = Treffer ohne Fehlschuss/eigenen Treffer; Meilensteine mit Ansage und Bonus (25 × Combo)
+const COMBO_MS={10:['SHARP','sharp'],20:['PRECISE','precise'],30:['DEADLY','deadly'],50:['FLAWLESS','flawless'],75:['UNTOUCHABLE','untouchable'],100:['PERFECTION','perfection']};
+let fastStreak=0;
+function comboUp(){
+  combo++;maxCombo=Math.max(maxCombo,combo);
+  const m=COMBO_MS[combo];
+  if(m){const b=Math.round(25*combo);score+=b;callout(m[0],'combo');sfx.sting(combo>=50?8:5);announcer.say(m[1],{level:combo});
+    floatText(V(camX,BASE_Y-0.45,camZ-3),'COMBO '+combo+' +'+b,'g')}
+}
+function breakCombo(){
+  if(combo>=20){showLine('COMBO LOST','lost');announcer.say('combo_lost');sfx.glass()}
+  if(combo>0){combo=0;hudAll()}
+}
+// kurze Textzeile oben (Warnungen, Ablauf-Hinweise) – erscheint auch ohne Ton
+function showLine(text,cls){const l=$('annLine');l.className='';l.textContent=text;void l.offsetWidth;l.className='show '+(cls||'')}
+// Reaktions-Ereignisse
+function justInTime(e,pos){
+  if(!(e.charge>=0.85))return;
+  stats.jit=(stats.jit||0)+1;score+=200;callout('JUST IN TIME','react');announcer.say('justintime');floatText(pos.clone().add(V(0,0.6,0)),'JUST IN TIME +200','g');
+}
+const MULTI_NAMES=['','','DOUBLE KILL','TRIPLE KILL','QUAD KILL','RAMPAGE'];
+const MULTI_ANN=['','','double','triple','quad','rampage'];
+const MULTI_WINDOW=0.9;   // Kill zählt zur Serie, wenn ≤ 0,9 s nach dem vorigen (Bot-Messung v0.20: 1,2 s machte fast jeden Folge-Kill zum Double)
 let critStreak=0,lastKillT=-9,multiN=0,calloutT=-9,calloutParts={};
 const critBonus=()=>1+0.1*Math.min(5,Math.max(0,critStreak-1));   // ab 2. Krit +10 % pro Stufe, max. +50 %
 // kind: 'crit' | 'multi'. Fast gleichzeitige Einblendungen verschiedener Art werden kombiniert
@@ -1459,7 +1563,7 @@ function callout(text,kind){
   const c=$('callout');
   if(performance.now()-calloutT>150)calloutParts={};
   calloutParts[kind]=text;calloutT=performance.now();
-  c.textContent=[calloutParts.crit,calloutParts.multi,calloutParts.special].filter(Boolean).join(' · ');
+  c.textContent=[calloutParts.crit,calloutParts.combo,calloutParts.react,calloutParts.multi,calloutParts.special].filter(Boolean).join(' · ');
   c.classList.remove('show');void c.offsetWidth;c.classList.add('show');
   if(kind!=='special')speedlines();
 }
@@ -1490,7 +1594,7 @@ function critHit(isCrit){
     void hm.offsetWidth;hm.classList.add('crit');hmT=0.2;
     if(CRIT_MILESTONES[critStreak]){
       callout(CRIT_MILESTONES[critStreak],'crit');sfx.sting(critStreak);slowMo(0.15,0.35);
-      announcer.say(CRIT_MILESTONES[critStreak].toLowerCase(),critStreak>=8?4:critStreak>=5?3:2);
+      announcer.say(CRIT_ANN[critStreak],{level:critStreak});
     }
   }else{critStreak=0;sfx.hit()}
   updCritHUD();
@@ -1498,12 +1602,12 @@ function critHit(isCrit){
 function breakCritStreak(){if(critStreak){critStreak=0;updCritHUD()}}
 // Jeder Kill: Mehrfach-Kill, wenn der vorige Kill höchstens MULTI_WINDOW Sekunden her ist
 function onKill(){
-  multiN=gameTime-lastKillT<=MULTI_WINDOW?multiN+1:1;lastKillT=gameTime;
+  multiN=gameTime-lastKillT<=MULTI_WINDOW?multiN+1:1;lastKillT=gameTime;(stats.killTimes||(stats.killTimes=[])).push(gameTime);
   if(multiN>=2){
     const k=Math.min(5,multiN),name=MULTI_NAMES[k];
     callout(name,'multi');sfx.multi(multiN);stopFor(0.08+0.02*k);fovPunch(1+0.3*k);
     if(k>=3)slowMo(0.15,0.35);
-    announcer.say(MULTI_ANN[k],k+1);
+    announcer.say(MULTI_ANN[k],{level:k});
     const bonus=Math.round((multiN-1)*100*mult());score+=bonus;
     if(multiN===2)stats.multis++;stats.maxMulti=Math.max(stats.maxMulti,multiN);
     floatText(V(camX,BASE_Y-0.35,camZ-3),'+'+bonus,'g');   // Name steht groß in der Einblendung
@@ -1609,14 +1713,14 @@ function applyCard(id,silent){
   const c=CARD[id];ups[id]=Math.min(cardMax(c),L(id)+1);if(!upOrder.includes(id))upOrder.push(id);
   if(id==='mag')ammo+=3;
   if(id==='heart')lives+=1;
-  if(id==='medkit')lives+=L('medkit');
+  if(id==='medkit'){lives+=L('medkit');if(!silent){announcer.say('liferestored');showLine('LIFE RESTORED','good')}}
   if(id==='barrier')shield+=1;
   recalcRun();
   if(id==='heart'||id==='medkit')lives=Math.min(maxLives,lives);
   // Set-Bonus: drei Krit-Karten → Schwachstellen größer und heller
   if(!setActive&&CRIT_SET.filter(k=>L(k)).length>=3){
     setActive=true;M.weak.color.setHex(0xff6a7a);
-    if(!silent){callout('PRECISION BUILD','special');sfx.sting(8);announcer.say('precision',3)}
+    if(!silent){callout('PRECISION BUILD','special');sfx.sting(8);announcer.say('precision')}
   }
   renderUpbar();hudAll();
 }
@@ -1648,7 +1752,7 @@ function onCritKill(pos,killed){
 function onCritHit(){
   if(L('recycler')){ammo=Math.min(maxAmmo,ammo+L('recycler'));updAmmoUI()}
   if(L('vampire')&&++vampN>=[0,12,9,6][L('vampire')]){
-    vampN=0;if(lives<maxLives){lives++;floatText(V(camX,BASE_Y+0.3,camZ-3),'+1 ♥','g');hudAll()}
+    vampN=0;if(lives<maxLives){lives=Math.min(maxLives,lives+1);floatText(V(camX,BASE_Y+0.3,camZ-3),'+1 ♥','g');hudAll();announcer.say('liferestored');showLine('LIFE RESTORED','good')}
   }
   if(L('timewarp')&&critStreak%5===0)slowMo(2+L('timewarp'),0.35);
 }
@@ -1879,8 +1983,8 @@ function shoot(){
     if(h)explode(h.point,0xffb050,4,0.4);
     // Steady Hands: ein Fehlschuss pro Abklingzeit bricht die Combo nicht
     if(L('steady')&&gameTime-lastSteadyT>=[0,10,7,5][L('steady')]){lastSteadyT=gameTime;floatText(V(camX,BASE_Y+0.2,camZ-3),'STEADY','c')}
-    else combo=0;
-    breakCritStreak();
+    else breakCombo();
+    breakCritStreak();fastStreak=0;
     if(L('allin')){score=Math.max(0,score-100);floatText(V(camX,BASE_Y,camZ-3),'−100','r')}
   }
   if(!rt&&ammo===0)startReload();             // leer → automatisch nachladen
@@ -1896,20 +2000,20 @@ const dmgFor=(crit,o)=>((crit?2:1+L('piercer'))*(L('glass')?2:1)*(o.mul||1));
 // o.bonus: Folgetreffer (Ricochet, Blitz, Explosion, Durchschlag …) – zählt nicht für Trefferquote und Krit-Serie
 function hitEnemy(e,part,point,o={}){
   if(e.type==='friendly'){
-    stats.friendly++;sfx.bad();explode(point,0x3dff8a,16,1);removeEnemy(e);breakCritStreak();killed('friendly');
+    stats.friendly++;sfx.bad();explode(point,0x3dff8a,16,1);removeEnemy(e);breakCritStreak();killed('friendly');announcer.say('friendlyfire');showLine('FRIENDLY FIRE','warn');
     floatText(point,'NICHT SCHIESSEN!','r');score=Math.max(0,score-250);playerHit(true);return;
   }
   const bonus=!!o.bonus,crit=!bonus&&part==='crit';
   if(!bonus){stats.hits++;hmT=0.12}
   if(e.type==='gold'){                        // keine Schwachstelle → Krit-Serie bleibt unberührt
-    stats.gold++;sfx.gold();explode(point,0xffc93a,20,1);removeEnemy(e);combo++;killed('gold');
+    stats.gold++;sfx.gold();explode(point,0xffc93a,20,1);removeEnemy(e);comboUp();killed('gold');
     addScore(300,point,'BONUS · ◆5','g');addChips(5);
   }else if(e.type==='heart'){                  // Herz-Drohne heilt
-    stats.hearts=(stats.hearts||0)+1;sfx.gold();explode(point,0xff5fa2,22,1);removeEnemy(e);combo++;killed('heart');
+    stats.hearts=(stats.hearts||0)+1;sfx.gold();explode(point,0xff5fa2,22,1);removeEnemy(e);comboUp();killed('heart');announcer.say('liferestored');showLine('LIFE RESTORED','good');
     addScore(100,point,lives<maxLives?'+1 ♥':'BONUS','g');lives=Math.min(maxLives,lives+1);
   }else{
     if(!bonus){critHit(crit);if(crit)onCritHit()}else sfx.hit();
-    if(!bonus)combo++;
+    if(!bonus)comboUp();
     sfx.impact();explode(point,crit?0xff4455:0xffaa44,crit?10:6,0.5);   // Funken am Trefferpunkt
     if(e.type==='boss'){
       if(e.bstate!=='fight')sfx.clang();
@@ -1932,13 +2036,16 @@ function hitEnemy(e,part,point,o={}){
         let base=e.shielded?150:100,label='';
         if(crit){base+=50;stats.heads++;label='CRIT'}
         if(!bonus){
-          if(rt<400){base+=100;label=label?label+' · BLITZ':'BLITZ'}else if(rt<700)base+=50;
+          if(rt<300){base+=150;label=label?label+' · LIGHTNING':'LIGHTNING';stats.lightning=(stats.lightning||0)+1;callout('LIGHTNING','react');announcer.say('lightning')}
+          else if(rt<400){base+=100;label=label?label+' · FAST':'FAST'}else if(rt<700)base+=50;
+          // 3 Kills unter 400 ms in Folge
+          if(rt<400){if(++fastStreak>=3){fastStreak=0;stats.reflex=(stats.reflex||0)+1;score+=300;callout('REFLEX MASTER','react');announcer.say('reflexmaster',{level:2})}}else fastStreak=0;
           if(L('quickdraw')&&rt<[0,400,500,600][L('quickdraw')])base*=2;
           if(L('focus')&&rt<300)slowMo(1+0.5*L('focus'),0.5);
           showRT(rt);
         }
         sfx.boom();shake=Math.max(shake,0.12);
-        const hp=(e.crit||e.head).getWorldPosition(V());explode(hp,0xff8a3a,24,1);unflash(e);killFx(e,hp,crit);removeEnemy(e);
+        const hp=(e.crit||e.head).getWorldPosition(V());explode(hp,0xff8a3a,24,1);unflash(e);killFx(e,hp,crit);if(!bonus&&!e.passive)justInTime(e,hp);removeEnemy(e);
         addScore(base,hp,label,crit?'g':'',crit);onKill();addChips(crit?2:1);
         killed(e.passive?'popup':e.shielded?'shieldbot':e.wasArmored?'armored':e.top<0?'peeker':'robot');
         if(crit)onCritKill(hp,e);
@@ -1949,13 +2056,13 @@ function hitEnemy(e,part,point,o={}){
       else{
         stats.kills++;stats.tkills++;if(!e.fired)stats.preempt++;sfx.boom();shake=Math.max(shake,0.12);
         if(crit)stats.heads++;
-        const pos=e.g.position.clone();explode(pos,0x35e0ff,26,1.1);unflash(e);killFx(e,pos,crit);removeEnemy(e);
+        const pos=e.g.position.clone();explode(pos,0x35e0ff,26,1.1);unflash(e);killFx(e,pos,crit);if(!bonus)justInTime(e,pos);removeEnemy(e);
         addScore(crit?220:150,pos,crit?'CRIT':'',crit?'g':'c',crit);onKill();addChips(crit?2:1);killed(e.wasArmored?'armoredDrone':'drone');
         if(crit)onCritKill(pos,e);
       }
     }else if(e.type==='kamikaze'){                  // in der Luft abgeschossen → Explosion reißt Gegner mit
       stats.kills++;if(crit)stats.heads++;
-      const pos=e.g.position.clone();sfx.boom();explode(pos,0xff6a3a,30,1.3);killFx(e,pos,crit);removeEnemy(e);
+      const pos=e.g.position.clone();sfx.boom();explode(pos,0xff6a3a,30,1.3);killFx(e,pos,crit);if(!bonus)justInTime(e,pos);removeEnemy(e);
       addScore(crit?180:120,pos,crit?'CRIT':'',crit?'g':'c',crit);onKill();addChips(crit?2:1);killed('kamikaze');
       blast(pos,2.6,2);
     }else if(e.type==='runner'){
@@ -2011,11 +2118,12 @@ function playerHit(force,dmg=1){
   if(state!=='play')return;
   if(invuln>0&&!force)return;
   if(!force&&shield>0){shield--;invuln=0.5;sfx.clang();floatText(V(camX,BASE_Y,camZ-2.5),'BLOCKED','c');hudAll();return}
-  lives=Math.max(0,lives-dmg);invuln=0.8;combo=0;shake=0.35;stats.damage++;waveDamage++;sfx.hurt();sfx.crack();   // dmg 1 oder ½ Herz
+  const livesBefore=lives;lives=Math.max(0,lives-dmg);invuln=0.8;breakCombo();shake=0.35;stats.damage++;waveDamage++;sfx.hurt();sfx.crack();   // dmg 1 oder ½ Herz
   heartBreak();music.duck(0.5);fovPunch(1.2);
   if(!opts.calm){const c=$('crack');c.classList.remove('on');void c.offsetWidth;c.classList.add('on')}
   // Zweite Chance (Werkstatt): einmal pro Run einen tödlichen Treffer überleben
-  if(lives<=0&&secondChance>0){secondChance=0;lives=1;invuln=2;callout('SECOND CHANCE','special');flashScreen('#ff3a8a',0.5);sfx.sting(8);announcer.say('second',4)}
+  if(lives<=0&&secondChance>0){secondChance=0;lives=1;invuln=2;callout('SECOND CHANCE','special');flashScreen('#ff3a8a',0.5);sfx.sting(8);announcer.say('secondchance')}
+  if(lives>0&&lives<=1&&livesBefore>1){announcer.say('critical');showLine('CRITICAL DAMAGE','warn')}
   const d=$('dmg');d.style.transition='none';d.style.opacity=1;void d.offsetWidth;d.style.transition='opacity .45s';d.style.opacity=0;
   hudAll();
   if(lives<=0)gameOver();
@@ -2049,7 +2157,7 @@ function updRobot(e,dt){
   }else if(e.state==='sink'){
     const k=Math.min(1,e.t/0.25);p.y=e.top-(HID+e.top)*k;
     if(k>=1){
-      if(e.missed){stats.missed++;combo=0;hudAll()}
+      if(e.missed){stats.missed++;breakCombo();fastStreak=0}
       else if(!e.quiet)escaped(e.head.getWorldPosition(V()));   // Pop-ups dürfen folgenlos verschwinden
       removeEnemy(e);
     }
@@ -2086,7 +2194,7 @@ function updDrone(e,dt){
 // Entkommener Gegner bricht die Combo → Aussitzen in Deckung lohnt sich nicht
 function escaped(pos){
   stats.escaped++;
-  if(combo>0){combo=0;hudAll()}
+  breakCombo();
   if(pos)floatText(pos,'ENTKOMMEN','r');
 }
 function updRunner(e,dt){
@@ -2104,12 +2212,29 @@ function updCross(e,dt){
 }
 
 // ---------- Wellen ----------
-function startWave(n){
+// Countdown „3, 2, 1, Engage“ – nur bei Run-Start und Sektor-Start (sonst nur „Wave X … Engage“ ohne Extrazeit)
+let cd=null;
+function startCountdown(after,delay=0){waveState='countdown';cd={t:-delay,step:-1,after}}   // delay: z. B. Platz für „Systems online“
+function updCountdown(dt){
+  cd.t+=dt;if(cd.t<0)return;const step=Math.floor(cd.t/0.75);
+  if(step!==cd.step&&step<=3){
+    cd.step=step;const txt=['3','2','1','ENGAGE'][step];callout(txt,'special');sfx.tick(step===3);
+    announcer.say(['countdown_3','countdown_2','countdown_1','engage'][step],{force:true});
+  }
+  if(cd.t>=3.0){const f=cd.after;cd=null;f()}
+}
+let runStartWave=1,lastOneSaid=false,runSeen=new Set();
+function startWave(n,afterCd){
+  // Run- oder Sektor-Start: erst Countdown (Sektor-Banner dazu), dann geht die Welle los
+  if(!afterCd&&mode==='waves'&&(n===runStartWave||n%WAVES_PER_SECTOR===1)){
+    wave=n;hudAll();const s=sectorOf(n);banner('SEKTOR '+(s+1),SECTORS[s].name);music.setIntensity(n);music.setBreak(false);
+    startCountdown(()=>startWave(n,true),n===runStartWave&&gameTime<1?1.1:0);return;
+  }
+  lastOneSaid=false;
   wave=n;toSpawn=D.count();spawnT=0.8;fodderT=0.5;kamiT=rand(3,6);waveState='active';waveDamage=0;shield=L('barrier');
   music.setIntensity(n);music.setBreak(false);
-  const s=sectorOf(n);
-  if(n%WAVES_PER_SECTOR===1){banner('SEKTOR '+(s+1),SECTORS[s].name);if(n>1)announcer.say('newsector',2)}          // neuer Sektor
-  else banner('WELLE '+n,n%WAVES_PER_SECTOR===0?'Sektor-Finale':'Gegner werden schneller');
+  if(!afterCd){banner('WELLE '+n,n%WAVES_PER_SECTOR===0?'Sektor-Finale':'Gegner werden schneller');
+    if(!bossFor(n))announcer.say(['wave','n'+n,'engage'])}
   sfx.wave();hudAll();
   const bk=mode==='waves'&&bossFor(n);
   if(bk){toSpawn=0;spawnT=99;spawnBoss(bk)}            // Boss-Welle: nur der Boss (+ seine Verstärkung)
@@ -2123,8 +2248,8 @@ function waveCleared(){
     const s=sectorOf(wave)+1;
     if(lives<maxLives){lives++;small+=' · +1 ♥'}
     if(s<SECTORS.length&&s+1>meta.sectorMax){meta.sectorMax=s+1;saveMeta();small+=' · Speicherpunkt Sektor '+(s+1)}
-    score+=bonus;banner('SEKTOR '+s+' GESCHAFFT',small);announcer.say('sector',2);
-  }else{score+=bonus;banner('WELLE '+wave+' GESCHAFFT',small)}
+    score+=bonus;banner('SEKTOR '+s+' GESCHAFFT',small);announcer.say('sectorclear');
+  }else{score+=bonus;banner('WELLE '+wave+' GESCHAFFT',small);announcer.say(waveDamage===0?'perfectwave':'waveclear')}
   sfx.gold();addChips(3+wave);hudAll();
 }
 
@@ -2163,6 +2288,7 @@ function stepLane(d){
 }
 const fmtTime=s=>{s=Math.ceil(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function updReaction(dt){
+  if(waveState==='countdown')return;   // Reaktionstest startet nach dem Countdown
   rtLeft-=dt;
   $('wave').textContent=fmtTime(Math.max(0,rtLeft));
   $('wave').classList.toggle('low',rtLeft<10);
@@ -2185,6 +2311,8 @@ function update(rdt){
     if(reloading<=0){reloading=0;ammo=maxAmmo;sfx.reload();hudAll()}else updAmmoUI();
   }
   const waves=mode==='waves';
+  if(waveState==='countdown'&&cd){updCountdown(rdt)}
+  if(waves&&waveState==='active'&&toSpawn===0&&!boss&&!lastOneSaid&&hostiles()===1){lastOneSaid=true;announcer.say('lastone');showLine('LAST ONE','info')}
   if(waves&&waveState==='active'){
     if(toSpawn>0){
       spawnT-=dt;
@@ -2465,7 +2593,8 @@ function startGame(m){
   initAudio();clearScene();resetStats();closePickNow();
   score=0;combo=0;maxCombo=0;gameTime=0;invuln=0;duckHeld=false;
   const startCard=resetRun();$('chipsHud').textContent='◆ 0';   // setzt Leben/Magazin aus Werkstatt + Karten
-  critStreak=0;multiN=0;lastKillT=-9;updCritHUD();
+  critStreak=0;multiN=0;lastKillT=-9;updCritHUD();fastStreak=0;runSeen=new Set();cd=null;
+  window.__annMode=mode;announcer.say('systemsonline',{force:true});
   // Zurück zu Station 0, mittlere Position, kein Nachladen/Fahrt mehr aktiv
   if(travel){scene.remove(travel.next.group);disposeGroup(travel.next.group);travel=null}
   resetStations();lane=MID_LANE;camX=0;camZ=SZ+CAM_Z;reloading=0;waveState='active';lastEnemyFireT=-9;
@@ -2475,8 +2604,9 @@ function startGame(m){
   state='play';
   music.setIntensity(1);music.setBreak(false);music.setMood('game');
   if(mode==='reaction'){
-    wave=1;rtLeft=RT_DUR;rtNext=2.2;$('wave').textContent=fmtTime(RT_DUR);
+    wave=1;rtLeft=RT_DUR;rtNext=0.8;$('wave').textContent=fmtTime(RT_DUR);
     banner('REAKTIONSTEST','60 Sekunden · Ziele so schnell wie möglich treffen');sfx.wave();
+    startCountdown(()=>{waveState='active'},1.1);
   }else{
     // Start ab Sektor-Speicherpunkt (bzw. Testmodus: beliebige Welle); passende Station wird gebaut
     const sec=clamp(parseInt($('sectorSel').value)||1,1,meta.sectorMax),devN=DEV?clamp(parseInt($('devWave').value)||1,1,MAX_WAVE):1;
@@ -2484,7 +2614,7 @@ function startGame(m){
     if(n>1){scene.remove(station.group);disposeGroup(station.group);useStation(buildStation(n-1));camZ=SZ+CAM_Z}
     runChipMul=sec>1&&devN===1?0.75:1;            // späterer Einstieg: 25 % weniger Chips
     stats.startSector=sectorOf(n)+1;
-    startPicks=devN===1?Math.min(4,sec-1):0;startPickTotal=startPicks;startWaveN=n;wave=n;
+    startPicks=devN===1?Math.min(4,sec-1):0;startPickTotal=startPicks;startWaveN=n;wave=n;runStartWave=n;
     if(startPicks>0){hudAll();openPick('start')}   // Ausgleich: Startpaket mit (Sektor−1) Karten, max. 4
     else{startWave(n);if(startCard)banner('WELLE '+n,'Startkarte: '+startCard.ic+' '+startCard.name)}
   }
@@ -2504,11 +2634,11 @@ function gameOver(){
   const pre=stats.tkills?Math.round(stats.preempt/stats.tkills*100):0;
   const med=median(r);
   const critQ=stats.chits?Math.round(stats.crits/stats.chits*100):0;
-  saveHistory({d:Date.now(),m:mode,avg,med,best:bestR,n:r.length,acc,score,wave:mode==='waves'?wave:0,crit:critQ,cs:stats.maxCrit,chips:chipsRun,ups:upOrder.length,ss:stats.startSector||1});
+  saveHistory({d:Date.now(),m:mode,avg,med,best:bestR,n:r.length,acc,score,wave:mode==='waves'?wave:0,crit:critQ,cs:stats.maxCrit,chips:chipsRun,ups:upOrder.length,ss:stats.startSector||1,jit:stats.jit||0,lt:stats.lightning||0,rm:stats.reflex||0,mm:stats.maxMulti||0,mc:maxCombo});
   $('rating').textContent=DEV?'Testmodus – nicht gewertet':ratingFor(avg);
   let cells;
   if(mode==='reaction'){
-    const rec=!DEV&&avg&&r.length>=10&&(!best.rtTest||avg<best.rtTest);if(rec)announcer.say('record',5);
+    const rec=!DEV&&avg&&r.length>=10&&(!best.rtTest||avg<best.rtTest);if(rec)announcer.say('newrecord',{force:true});
     if(rec)best.rtTest=avg;
     try{localStorage.setItem('reflexArenaBest',JSON.stringify(best))}catch(e){}
     $('overT').innerHTML='ZEIT <span>UM</span>';
@@ -2522,13 +2652,15 @@ function gameOver(){
       ['Trefferquote',acc+' %'],
       ['Krit-Quote',critQ+' %'],
       ['Längste Krit-Serie',stats.maxCrit],
+      ['Lightning (< 300 ms)',stats.lightning||0],
+      ['Reflex master',stats.reflex||0],
       ['Punkte',score.toLocaleString('de-DE')]
     ];
     if(r.length<10)$('rating').textContent='Mind. 10 Treffer für eine Wertung';
     return showOver(cells);
   }
   $('overT').innerHTML='GAME <span>OVER</span>';
-  const newHS=!DEV&&score>best.score;announcer.say(newHS?'record':'gameover',5);
+  const newHS=!DEV&&score>best.score;announcer.say(newHS?'newrecord':'missionfailed',{force:true});
   if(newHS)best.score=score;
   if(!DEV&&avg&&r.length>=5&&(!best.rt||avg<best.rt))best.rt=avg;
   try{localStorage.setItem('reflexArenaBest',JSON.stringify(best))}catch(e){}
@@ -2544,6 +2676,10 @@ function gameOver(){
     ['Multi-Kills',stats.multis],
     ['Max. Combo',maxCombo],
     ['Ausgewichen',stats.dodged],
+    ['Just in time',stats.jit||0],
+    ['Lightning (< 300 ms)',stats.lightning||0],
+    ['Reflex master',stats.reflex||0],
+    ['Max. Multikill',stats.maxMulti||0],
     ['Grüne erwischt',stats.friendly],
     ['Upgrades',upOrder.length],
     ['Chips verdient','◆ '+chipsRun,true]
@@ -2601,11 +2737,13 @@ $('muteOpt').addEventListener('change',e=>setMuted(e.target.checked));
 function setShake(v){opts.shake=v;$('shakeOpt').value=v;$('shakeV').textContent=Math.round(v*100)+' %';saveOpts()}
 $('shakeOpt').addEventListener('input',e=>setShake(parseFloat(e.target.value)));setShake(opts.shake);
 // Ansager
-function syncAnnUI(){$('annOn').checked=announcer.on;$('annVol').value=announcer.vol;$('annV').textContent=Math.round(announcer.vol*100)+' %';
-  if(!announcer.supported)$('annNote').textContent='Dein Browser unterstützt keine Sprachausgabe – der Ansager bleibt stumm.'}
-$('annOn').addEventListener('change',e=>{announcer.setOn(e.target.checked);syncAnnUI()});
+function syncAnnUI(){$('annMode').value=announcer.mode;$('annRT').checked=announcer.rtOnly;$('annVol').value=announcer.vol;$('annV').textContent=Math.round(announcer.vol*100)+' %';
+  $('annNote').textContent=announcer.files?`Eigene Aufnahmen: ${announcer.files} Ansagen, der Rest über die Sprachausgabe des Browsers.`:
+    announcer.supported?'Der Ansager nutzt die Sprachausgabe deines Browsers – eigene Aufnahmen folgen.':'Dein Browser unterstützt keine Sprachausgabe – der Ansager bleibt stumm.'}
+$('annMode').addEventListener('change',e=>{announcer.setMode(e.target.value);syncAnnUI()});
+$('annRT').addEventListener('change',e=>{announcer.setRtOnly(e.target.checked);syncAnnUI()});
 $('annVol').addEventListener('input',e=>{announcer.setVol(parseFloat(e.target.value));syncAnnUI()});
-$('annTest').addEventListener('click',()=>{const k=['double','triple','quadra','penta','flawless'][Math.floor(Math.random()*5)];announcer.say(k,9)});
+$('annTest').addEventListener('click',()=>{const k=['double','triple','quad','rampage','headhunter','justintime','lightning','perfectwave'][Math.floor(Math.random()*8)];window.__annMode='waves';announcer.say(k,{force:true})});
 syncAnnUI();
 function syncMusicUI(){$('mus').value=music.vol;$('musV').textContent=music.on?Math.round(music.vol*100)+' %':'aus ('+keyLabel(binds.music[0])+')'}
 $('mus').addEventListener('input',e=>{const v=parseFloat(e.target.value);music.setVolume(v);if(!music.on&&v>0)music.setOn(true);syncMusicUI()});
@@ -3019,6 +3157,7 @@ if(/[?&]test\b/.test(location.search))window.__ra={
   hitPlayer:()=>playerHit(false),
   station:()=>({SZ,idx:stationIdx,lane,camX,camZ,camY:camera.position.y,travel:!!travel,crates:crates.length,duck:duckT,objs:scene.children.length}),
   skipWave:()=>{for(const e of enemies)removeEnemy(e);enemies=[];toSpawn=0},
+  annSay:(k,o)=>announcer.say(k,o),annMode:m=>announcer.setMode(m),comboUp:()=>comboUp(),breakCombo:()=>breakCombo(),
   quiet:()=>{for(const e of enemies)removeEnemy(e);enemies=[];spawnT=fodderT=friendlyT=goldT=heartT=kamiT=1e9;clearBullets()},
   ammoUI:()=>{const r=$('ammoRing');return{segments:r.children.length,lit:r.querySelectorAll('path.on').length,low:r.classList.contains('low'),reloadHint:!$('reload').classList.contains('hidden'),text:$('ammoN').textContent,gun:gunDispKey}},
   callout:()=>$('callout').textContent,

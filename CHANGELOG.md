@@ -3,6 +3,28 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## 0.20.0 – 13.12.2026
+Ansager & Feedback 2.0:
+- **Ansage-Steuerung:** Prioritäten (Warnung > Ablauf/Boss > Multikill > Reaktion > Combo > Krit), mind. 1,5 s Abstand,
+  verpasste Ansagen verfallen statt sich zu stauen; Steigerungen (Double → Triple, Combo 20 → 30) dürfen unterbrechen.
+  Musik wird beim Sprechen um ca. 40 % leiser. Mehrere Text-Varianten, ohne direkte Wiederholung
+- **Combo-Meilensteine:** 10 Sharp, 20 Precise, 30 Deadly, 50 Flawless, 75 Untouchable, 100 Perfection (Bonus 25 × Combo);
+  „Combo lost“, wenn eine Combo ab 20 reißt
+- **Krit-Serien** heißen jetzt Headhunter (3), Sniper (5), Dead eye (8)
+- **Multikills:** Double / Triple / Quad Kill / Rampage, Fenster 0,9 s (vorher 0,8 s; 1,2 s war laut Bot-Messung zu großzügig)
+- **Reaktion:** LIGHTNING (Kill < 300 ms, +150), REFLEX MASTER (3 Kills < 400 ms in Folge, +300),
+  JUST IN TIME (Gegner bei ≥ 85 % Ladung erledigt, +200). Label „BLITZ“ heißt jetzt FAST
+- **Wellenablauf:** „Systems online“ + Countdown 3-2-1-Engage bei Run- und Sektorstart (auch Reaktionstest),
+  sonst „Wave X … Engage“ ohne Wartezeit; „Last one“, „Wave clear“ / „Perfect wave“, „Sector cleared“,
+  „Warning. Boss incoming“ mit Alarm, „Boss down“
+- **Neue Gegnertypen** werden einmal pro Run angesagt (z. B. „Shield units detected“); beim allerersten Sichten
+  erscheint unten links eine Info-Karte mit dem Tipp aus der Enzyklopädie
+- **Warnungen:** Critical damage (letztes Herz), Friendly fire, Life restored, Second chance – immer auch als Textzeile
+- **Einstellungen → Audio:** Ansager „Alles / Nur Ablauf & Warnungen / Aus“, im Reaktionstest nur Reaktions-Ansagen (Standard)
+- **Auswertung:** Just in time, Lightning, Reflex master, max. Multikill (auch im Verlauf gespeichert)
+- **Eigene Aufnahmen:** Ordner `audio/ann/` mit Liste aller Ansagen (`README.md`); Dateien ablegen,
+  `python3 tools/ann_manifest.py` ausführen – vorhandene Aufnahmen haben Vorrang, der Rest bleibt Browser-Stimme
+
 ## 0.19.0 – 13.12.2026
 Neue Gegner & halbe Herzen:
 - **Halbe Herzen:** Angriffe machen je nach Gegner 1 oder ½ Herz Schaden. ½ Herz: Drohnen, Späher und

@@ -82,8 +82,17 @@ Nach jeder Welle fährt die Kamera zum nächsten, zufällig erzeugten Abschnitt 
 - **Munition:** Ring ums Fadenkreuz, Display auf der Waffe und Zahl unten rechts; die letzten 3 Schuss
   werden rot, bei 0 erscheint „NACHLADEN ▼“ am Fadenkreuz
 - **Kritische Treffer:** rote Schwachstellen (Auge, Brustkern oder Energiezelle an der Schulter)
-  machen doppelten Schaden. Krits in Serie steigern Ton und Punkte: SHARP, LETHAL, FLAWLESS
-- **Mehrfach-Kills** innerhalb von 0,6 s: DOUBLE, TRIPLE, QUADRUPLE
+  machen doppelten Schaden. Krits in Serie steigern Ton und Punkte: HEADHUNTER, SNIPER, DEAD EYE
+- **Mehrfach-Kills** innerhalb von 0,9 s: DOUBLE, TRIPLE, QUAD KILL, RAMPAGE
+- **Combo-Meilensteine** 10–100 (SHARP … PERFECTION) und Reaktions-Boni LIGHTNING, REFLEX MASTER, JUST IN TIME
+
+## Ansager
+Englischer Arena-Ansager für Meilensteine (Combo, Krit-Serien, Multikills, Reaktion), Wellenablauf und Warnungen.
+Wichtiges hat Vorrang, verpasste Ansagen verfallen, alles erscheint zusätzlich als Text. Einstellbar unter
+Einstellungen → Audio (Alles / Nur Ablauf & Warnungen / Aus).
+
+**Eigene Aufnahmen:** Dateien nach `audio/ann/` legen (Namen siehe `audio/ann/README.md`, Varianten `_2`, `_3` …),
+dann `python3 tools/ann_manifest.py` ausführen. Fehlende Ansagen spricht weiter die Browser-Stimme.
 
 ## Gegner
 
