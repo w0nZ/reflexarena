@@ -45,7 +45,8 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Karten 2.0 (v0.27): Waffen-Mods pro Waffe (Zielwahl, max. 3, sichtbar), Spieler-Karten, waffenspezifische Karten, 4 Sets
 - Neue Gegner (v0.28): Flammenwerfer-Bot (L16, Positionswechsel), Tesla-Spule (L21, Ducken)
 - Waffen-Upgrades 2.0 (v0.29): Loot in 5 Stufen, 6 Kategorien, dauerhaftes Inventar, Spezialmunition, Fundglück
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.29.1**, Details in `CHANGELOG.md`)
+- Schmiede (v0.30): Einbauen/Ausbauen, Fusion 2:1 + Chips, Zerlegen in Fragmente, Fragment-Shop
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.30.0**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -92,6 +93,15 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 Renderer/Szene → Audio (`sfx`) → Musik (`music`) → Zustand + Schwierigkeit (`D`) → Gegner (spawn/build) →
 Effekte (Partikel, Tracer, schwebender Text) → HUD → Schießen/Treffer → Gegner-Update →
 Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm) → Eingaben
+
+### Schmiede (v0.30)
+- Werkstatt-Reiter `gear` = „Schmiede“: `renderForge()` (aus `renderShop`) baut Waffen × 6 Plätze (`slotEl`, Buttons `.gslot`),
+  Lager (sortiert nach Kategorie/Typ/Stufe, Markierung „⚡ Fusion“) und Fragment-Shop `#fragShop`; Detailfeld `#forgeSel` (sticky).
+- Auswahl `forgeSel` = `{u}` (Teil) oder `{w,cat}` (leerer Platz → passende Lager-Teile). Aktionen: `equipTo(u,w)` (verschiebt
+  auch zwischen Waffen), `unequip(u)`, `fuse(u)` (Partner = gleicher Typ+Stufe, bevorzugt aus dem Lager; Kosten `FUSE_COST`,
+  Ergebnis behält den Einbauplatz), `salvage(u)` (nur Lager, `SALVAGE` Fragmente), `buyFrag(t)` (`FRAG_BUY` 6).
+- `meta.frags` (Testmodus: Fragmente unbegrenzt über `canFrag`). Helfer `itemOf`, `whereEq`, `fits`, `fusePartner`.
+- Test-Hooks `__ra.forge.{fuse,salvage,buyFrag,equipTo,unequip,sel}`, `__ra.frags()`.
 
 ### Waffen-Upgrades 2.0 (v0.29)
 - Daten: `TIERS` (5 Stufen, Farben), `UCAT` (ammo, sight, barrel, gen, chip, cell), `UPG` (17 Typen: `cat`, `name`, `ic`, `col`
@@ -610,7 +620,7 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     | v0.27 | (erledigt, v0.27.0) **Karten 2.0:** Waffen-Mods (Karte einer der 2 Waffen zuordnen, bleiben für den Run an der Waffe, max. 3, am Modell sichtbar) + Spieler-Karten (global), waffenspezifische Karten, mehr Set-Boni |
     | v0.28 | (erledigt, v0.28.0) **Flammenwerfer-Bot + Tesla-Bot** (Angriffsarten Flamme = Dauerstrahl, nur Positionswechsel; Blitz = springt über, Ducken) – nutzen das Robotermodell |
     | v0.29 | (erledigt, v0.29.0) **Waffen-Upgrades 2.0:** Loot in 5 Stufen, 6 Kategorien, Spezialmunition, Fundglück, dauerhaftes Inventar |
-    | v0.30 | **Werkstatt-Schmiede:** Inventar, Waffen umbauen, Fusion (2:1 + Chips), Zerlegen in Fragmente |
+    | v0.30 | (erledigt, v0.30.0) **Werkstatt-Schmiede:** Inventar, Waffen umbauen, Fusion (2:1 + Chips), Zerlegen in Fragmente |
     | v0.31 | **Elemente:** Eis und Feuer (Zustände an Gegnern), Element-Kombos statt Sets |
     | v0.32 | **Sektoren mit eigenem Spielgefühl** (Mechanik statt Grafik): Gegner-Schwerpunkt, Modifikator/Gefahr und Musik-Variante pro Sektor, günstige Optik (Licht, Nebel, Partikel) |
     | → | **Godot-Entscheidung** (spätestens hier; vorher optional ein kleiner Godot-Prototyp zum Vergleich) |

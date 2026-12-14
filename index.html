@@ -239,7 +239,7 @@ button.sec.small{margin:0;padding:5px 14px;font-size:14px;min-height:32px}
 .gslot{--tc:#3a4766;border:1px solid var(--tc);border-radius:8px;padding:5px 7px;font-size:11px;color:#dbe6ff;background:rgba(10,15,30,.6)}.gslot i{display:block;font-style:normal;font-size:9px;letter-spacing:.5px;text-transform:uppercase;color:var(--tc);margin-bottom:2px}
 .forgeSel{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:10px;margin-bottom:12px;border-radius:12px;background:rgba(8,12,26,.95);border:1px solid rgba(53,224,255,.3);min-height:48px}
 .fsHead{display:flex;flex-direction:column;gap:2px;margin-right:10px;text-align:left;font-size:12px;color:#9fb3d9}.fsHead b{font:400 15px 'Russo One'}.fsd{color:#dbe6ff}.fsMsg{width:100%;font-size:12px;color:#7dffb0;min-height:14px}
-button.gslot{font:inherit;text-align:left;cursor:pointer;min-height:0;box-shadow:none}button.gslot:hover{background:rgba(53,224,255,.12)}button.gslot.sel{outline:2px solid #fff;box-shadow:0 0 12px var(--tc)}
+button.gslot{font:500 11px Inter;letter-spacing:0;text-transform:none;text-align:left;cursor:pointer;min-height:0;box-shadow:none}button.gslot:hover{background:rgba(53,224,255,.12)}button.gslot.sel{outline:2px solid #fff;box-shadow:0 0 12px var(--tc)}
 .gslot.myth{animation:myth 2.4s linear infinite}
 .storeGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;margin-bottom:16px;text-align:left}
 @media(max-width:900px){.gearRow{grid-template-columns:1fr 1fr}}
@@ -559,7 +559,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
 <script>
 {
 // Version: bei jeder Änderung am Spiel erhöhen (einzige Quelle, auch für den Update-Check)
-const VERSION='0.30.0',VERSION_DATE='13.12.2026';
+const VERSION='0.30.0',VERSION_DATE='14.12.2026';
 // Testmodus (index.html?dev): unendlich Chips, alles frei, Startwelle wählbar, eigener Spielstand, nichts wird gewertet
 const DEV=/[?&]dev\b/.test(location.search);
 const META_KEY=DEV?'reflexArenaMetaDev':'reflexArenaMeta';

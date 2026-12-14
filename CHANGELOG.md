@@ -3,6 +3,15 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## 0.30.0 – 14.12.2026
+Werkstatt-Schmiede:
+- Reiter **Schmiede** (vorher „Ausrüstung“): Platz an einer Waffe oder Teil im Lager anklicken → Aktionen im Detailfeld
+- **Einbauen / Ausbauen:** Teile aus dem Lager in passende Waffen einbauen, verbaute Teile zurück ins Lager
+- **Fusion:** 2 gleiche Teile derselben Stufe → nächste Stufe (20 / 50 / 120 / 300 Chips); ist eins davon verbaut, bleibt
+  das Ergebnis dort verbaut. Lager-Teile mit möglichem Partner sind markiert („⚡ Fusion“)
+- **Zerlegen:** Lager-Teile in **Fragmente** (1 / 3 / 8 / 20 / 50 je Stufe)
+- **Fragment-Shop:** beliebiges Standard-Teil für 6 Fragmente (Schutz vor Pech)
+
 ## 0.29.1 – 14.12.2026
 - **Fix (wichtig):** Gefundene Waffen-Upgrades gingen nach dem Neuladen der Seite verloren – der Spielstand wurde
   geladen, bevor die Upgrade-Liste definiert war. Dadurch wurden auch **in der Werkstatt freigeschaltete Karten** beim
