@@ -610,7 +610,6 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     | v0.30 | **Werkstatt-Schmiede:** Inventar, Waffen umbauen, Fusion (2:1 + Chips), Zerlegen in Fragmente |
     | v0.31 | **Elemente:** Eis und Feuer (Zustände an Gegnern), Element-Kombos statt Sets |
     | v0.32 | **Sektoren mit eigenem Spielgefühl** (Mechanik statt Grafik): Gegner-Schwerpunkt, Modifikator/Gefahr und Musik-Variante pro Sektor, günstige Optik (Licht, Nebel, Partikel) |
-    | v0.33 | **Elemente (alt, aufgegangen in v0.31)** (Feuer/Eis/Blitz-Munition als Karten) + **Grind** (aufwertbare Karten, Fragmente) |
     | → | **Godot-Entscheidung** (spätestens hier; vorher optional ein kleiner Godot-Prototyp zum Vergleich) |
     | danach | Je nach Entscheidung in Godot oder weiter im Web: Bosse Twin Sentinels, Juggernaut, Phantom, Mk II, **Overmind** (W50); Gegner Roboterhund, Frösche, Granaten-Bot, Self-Repair-Bot, Scharfschütze, Mörser, Tarn; echte 3D-Modelle; Sektor-Optik komplett; Karten mit sichtbarer Wirkung; Jahreszeiten/Events; Spielernamen + Rangliste (Steam); neues Menü-Design |
   - **Feedback Raphael (12.12.2026, 20:44), für später einplanen:**
@@ -703,6 +702,8 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
       (z. B. Flammenwerfer-Roboter auf kurze Distanz, Blitz bei Boss Twin Sentinels).
     - **Offen:** reine WebAudio-Synthese (heute) vs. lizenzfreie Samples (CC0, z. B. Kenney, Sonniss-GDC-Pakete) als Basis +
       Synthese-Schichten. Samples klingen deutlich besser, kosten ~1–3 MB.
+  - **Loot statt Skill-Tree (abgenommen 14.12.2026):** Waffen-Upgrades als Loot in 5 Stufen, Fusion 2:1 + Chips, Zerlegen in
+    Fragmente (v0.30). Werkstatt-Skill-Tree **gestrichen** (Fusion/Inventar sind der Grind); Sets → Element-Kombos (v0.31).
   - **Karten 2.0 / Skill-Tree (abgenommen 13.12.2026):** pro Run zufällige Karten (Waffen-Mods + Spieler-Karten + Sets),
     dauerhaft ein **Skill-Tree in der Werkstatt** statt der flachen Liste (= Grind). Kein Skill-Tree pro Run. Waffenpreise
     (150–250) später mit dem Skill-Tree neu abstimmen (Messung: 40–66 Chips pro Run).
