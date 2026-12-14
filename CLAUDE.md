@@ -50,7 +50,7 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Menü & Werkstatt (v0.31): Startbildschirm Arcade/Aim Trainer, Arcade-Einsatzvorbereitung, Shop vs. Werkstatt
 - English & Mods (v0.32): Spiel auf Englisch, Workshop-Reiter Weapons/Mods, Shop › Mods, Balancing-Fix
 - Health, Armor & Shield (v0.33): 100 HP, Energy Shield (Ladungen), Combat Suit (Platten), Versorgung nach Wellen, Karten/Perks entfernt
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.33.1**, Details in `CHANGELOG.md`)
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.33.2**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -114,6 +114,11 @@ Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm
   nicht mit `card1–3` in Gruppe pick), Q/Mausrad zyklisch inkl. Granate, Linksklick wirft bei `gHeld`, danach zurück zur Waffe.
   `grenade` = Schnellwurf G, `reload` = R + Mouse2 (Migration alter Belegung über Marker `v331` in `reflexArenaKeys`).
   Modell `gHand` in `gun`. Handbuch-Anleitung = Boxen `.hbox` (Array `B` in `refreshKeyTexts`). Test-Hooks `__ra.keys()`, `__ra.wst()`, `__ra.setAmmo(n)`.
+- v0.33.2: Waffenkammer `#armory` = `renderArmory()` (`#arStatus`, Slot-Karten über gemeinsames `renderSlots(cs, sp, rerender, gearClick)`
+  wie `renderArcade`, Knöpfe `#arForge`/`#arShop`/`#arGo`). `openShop(from, tab)`/`openForge(from)` mit `shopFrom`/`forgeFrom`
+  = menu|armory (Rücksprung, `stats-open` blendet das HUD samt Waffenkammer aus). Run-Chips: `bankChips()` beim Öffnen der
+  Waffenkammer (`chipsBanked`), `awardChips` schreibt nur den Rest gut. Shop-Reiter `supply` (`SUP_SHOP`, `renderSupplyShop`,
+  nur bei `shopFrom==='armory'`). Gear-Kauf im Run füllt neue Kapazität (`recalcRun` + Differenz).
 - HUD `#lives`: `.hpBar` + Zahl, `.gRow` mit SHIELD ◆/◇ und ARMOR ▰/▱. Test-Hooks `__ra.gear()`, `__ra.setGear(shield, plates, hp)`,
   `__ra.heal(n)`, `__ra.setHand(['sup:health:1', …])`.
 

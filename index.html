@@ -105,9 +105,11 @@ h1,.big{font-family:'Russo One',Inter,sans-serif;font-weight:400}
   <div id="reload" class="hidden">R = RELOAD</div>
   <div id="critN"></div>
   <div id="bossBar" class="hidden"><div id="bossName"></div><div class="bt"><i id="bossFill"></i><s style="left:66%"></s><s style="left:33%"></s></div></div>
-  <div id="armory" class="hidden"><h2>ARMORY</h2><p class="sub">Sector cleared – set up your loadout for the next sector. All weapons are refilled.</p>
-    <div id="arPick" class="loadout"></div>
-    <button id="arGo">CONTINUE</button></div>
+  <div id="armory" class="hidden"><h2>ARMORY</h2><p class="sub">Sector cleared – choose your loadout for the next sector. All weapons are refilled.</p>
+    <div id="arStatus" class="arStatus"></div>
+    <div id="arSlots" class="slotCards"></div>
+    <div class="arBtns"><button class="sec" id="arForge">🛠️ Workshop</button><button class="sec" id="arShop">🛒 Shop · supplies</button><button id="arGo">CONTINUE ▶</button></div>
+    <div id="arSlotPick" class="slotPick hidden"></div></div>
   <div id="annLine"></div>
   <div id="infoCard"><b></b><span></span></div>
   <div id="cbox" class="t0"><div id="cbig"></div><div id="csmall"></div></div>
@@ -164,7 +166,7 @@ button.alt{background:var(--pk);box-shadow:0 0 26px rgba(255,58,138,.6)}button.a
 #annLine.warn{color:#ff6a7a;text-shadow:0 0 12px var(--rd)}#annLine.good{color:#7dffb0;text-shadow:0 0 12px #3dff8a}#annLine.lost{color:#9fb3d9;text-shadow:none}
 #annLine.show{animation:annLine 1.8s ease forwards}
 @keyframes annLine{0%{opacity:0;translate:0 -8px}10%{opacity:1;translate:0 0}80%{opacity:1}100%{opacity:0}}
-#armory{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(5,8,18,.82);pointer-events:auto;z-index:30;text-align:center}
+#armory{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;overflow-y:auto;padding:24px 16px;box-sizing:border-box;background:rgba(5,8,18,.82);pointer-events:auto;z-index:30;text-align:center}
 #armory h2{font:400 34px 'Russo One';color:var(--cy);letter-spacing:4px;margin:0}#armory .arRow{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}#armory label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#9fb3d9}
 #infoCard{position:absolute;left:20px;bottom:110px;max-width:min(360px,80vw);background:rgba(8,12,26,.9);border:1px solid var(--cy);border-left:4px solid var(--cy);border-radius:10px;padding:10px 14px;opacity:0;translate:-20px 0;transition:opacity .3s,translate .3s;pointer-events:none}
 #infoCard.show{opacity:1;translate:0 0}
@@ -252,6 +254,9 @@ button.gslot{font:500 11px Inter;letter-spacing:0;text-transform:none;text-align
 #lootInfo{font:600 13px Inter;letter-spacing:0;color:#ffc93a;margin-top:6px;text-shadow:none}
 .pcard.myth{animation:myth 2.4s linear infinite}@keyframes myth{0%{filter:hue-rotate(0)}100%{filter:hue-rotate(360deg)}}
 #ammoRing .sp{stroke-width:5}
+.supGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px;margin:10px 0 14px}
+.supCard{padding:14px;border-radius:14px;border:2px solid rgba(61,255,138,.4);background:linear-gradient(180deg,#121b33,#090e1d);display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center}
+.supCard .ic{font-size:30px}.supCard b{font:400 16px 'Russo One';color:#fff}.supCard p{margin:0 0 4px;font-size:13px;color:#b8c6e2}
 .gearShop{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:14px;text-align:left;margin-bottom:14px}
 .gearCard{padding:14px;border-radius:14px;border:2px solid rgba(53,224,255,.45);background:linear-gradient(180deg,#121b33,#090e1d);display:flex;flex-direction:column;gap:8px}
 .gearCard b{font:400 18px 'Russo One';color:#fff}.gearCard b span{font:700 12px Inter;color:#ffc93a;margin-left:8px}.gearCard p{margin:0;font-size:13px;color:#c8d6f0;line-height:1.45}.gearCard p b{font:700 13px Inter;color:#9fe8ff}
@@ -274,6 +279,10 @@ button.gslot{font:500 11px Inter;letter-spacing:0;text-transform:none;text-align
 .lcard i{font-style:normal}.lcard:hover{border-color:var(--wc);color:#fff}
 .lcard.on{background:color-mix(in srgb,var(--wc) 22%,#0b1224);border-color:var(--wc);color:#fff;box-shadow:0 0 12px color-mix(in srgb,var(--wc) 40%,transparent)}
 #armory .loadout{max-width:760px}
+#armory .slotPick{max-width:980px}
+.arStatus{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;font:600 14px Inter;color:#c8d6f0}.arStatus b{font:400 16px 'Russo One'}
+.arStatus .hp{color:#3dff8a}.arStatus .hp.low{color:#ff5a6a}.arStatus .pl{color:#ffc93a}.arStatus .sh{color:var(--cy)}.arStatus .ch{color:var(--gd)}
+.arBtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 
 /* ---- Menü & Werkstatt (v0.31) ---- */
 .secCards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px}
@@ -605,12 +614,13 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
 <div id="shop" class="screen hidden">
   <div class="panel wide">
     <h1 class="h2">SHOP</h1>
-    <p class="sub">Earn chips in Arcade (kills, crits, cleared waves). Spend them on weapons and gear. Mods are bought with Mod Fragments.</p>
+    <p class="sub">Earn chips in Arcade (kills, crits, cleared waves). Spend them on weapons, gear and supplies. Mods are bought with Mod Fragments.</p>
     <div id="shopChips" class="chips"></div><div id="shopFrags" class="frags"></div><div id="shopMsg" class="fsMsg"></div>
-    <div class="tabs wtabs"><button class="wtab on" data-w="weapons">Weapons</button><button class="wtab" data-w="gear">Gear</button><button class="wtab" data-w="parts">Mods</button></div>
+    <div class="tabs wtabs"><button class="wtab on" data-w="weapons">Weapons</button><button class="wtab" data-w="gear">Gear</button><button class="wtab" data-w="supply">Supplies</button><button class="wtab" data-w="parts">Mods</button></div>
     <div class="wpane" data-w="weapons"><p class="sub small">Choose bought weapons in the loadout before a mission: slot 1 sidearm, slot 2 rifle. After each sector you can swap them in the armory.</p><div id="shopWeapons" class="ggrid"></div>
       <h3 class="sh3">Grenades</h3><p class="sub small">Grenades are slot 3: select with 3 or Q / mouse wheel, left click throws (G = quick throw). 2 charges per wave (max 3), +1 every 10 kills.</p><div id="shopGren" class="ggrid"></div></div>
     <div class="wpane hidden" data-w="gear"><p class="sub small">Your protection in Arcade. Level 1 is your starting gear – upgrades are permanent.</p><div id="gearShop" class="gearShop"></div></div>
+    <div class="wpane hidden" data-w="supply"><div id="supplyShop"></div></div>
     <div class="wpane hidden" data-w="parts"><div id="fragShop"></div></div>
     <button class="sec" id="shopBack">Back</button>
   </div>
@@ -673,7 +683,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
 <script>
 {
 // Version: bei jeder Änderung am Spiel erhöhen (einzige Quelle, auch für den Update-Check)
-const VERSION='0.33.1',VERSION_DATE='14.12.2026';
+const VERSION='0.33.2',VERSION_DATE='14.12.2026';
 // Testmodus (index.html?dev): unendlich Chips, alles frei, Startwelle wählbar, eigener Spielstand, nichts wird gewertet
 const DEV=/[?&]dev\b/.test(location.search);
 const META_KEY=DEV?'reflexArenaMetaDev':'reflexArenaMeta';
@@ -2345,7 +2355,7 @@ const canPay=c=>DEV||meta.chips>=c,pay=c=>{if(!DEV)meta.chips-=c};
 
 // ---- Run-Zustand
 let ups={},upOrder=[],rerolls=0,shield=0,vampN=0,shotN=0,slowT=0,slowF=1,lastSteadyT=-99,duckPressT=-9;
-let chipsRun=0,runAwarded=true,setActive=false;
+let chipsRun=0,chipsBanked=0,runAwarded=true,setActive=false;
 // ---- Waffen-Upgrades (v0.29): Loot in 5 Stufen, 6 Kategorien, pro Waffe 1 Upgrade je Kategorie, dauerhaft (meta.items/meta.equip)
 const TIERS=[{n:'Standard',c:'#35e0ff'},{n:'Rare',c:'#4a7dff'},{n:'Epic',c:'#b06bff'},{n:'Legendary',c:'#ffc93a'},{n:'Mythic',c:'#ff5fd2'}];
 const UCAT={ammo:'Ammo',sight:'Sight',barrel:'Barrel',gen:'Generator',chip:'Chip',cell:'Power Cell'};
@@ -2393,7 +2403,7 @@ function recalcRun(){
 }
 function resetRun(){
   ups={};upOrder=[];rerolls=1+meta.up.reroll;shield=0;vampN=0;shotN=0;slowT=0;slowF=1;lastSteadyT=-99;
-  chipsRun=0;runAwarded=mode!=='waves';setActive=false;M.weak.color.setHex(0xff2a3a);setOn={};wShot={};lootLuck=0;for(const w of W_ORDER)updModVisuals(w);
+  chipsRun=0;chipsBanked=0;runAwarded=mode!=='waves';setActive=false;M.weak.color.setHex(0xff2a3a);setOn={};wShot={};lootLuck=0;for(const w of W_ORDER)updModVisuals(w);
   $('slow').style.opacity=0;
   curW=carried()[0];gHeld=false;bloom=kickY=0;switchT=0;burstLeft=0;heat=0;overheated=false;railCancel();gCharges=G_PER_WAVE;gKillN=0;hudGren();recalcRun();lives=MAX_HP;plates=maxPlates;shield=shieldMax;shieldT=0;ammo=maxAmmo;
   wAmmo={};for(const w of W_ORDER)wAmmo[w]=magFor(w);showWeapon();secondChance=0;
@@ -2406,7 +2416,9 @@ function resetRun(){
   return start;
 }
 function addChips(n){if(mode!=='waves')return;chipsRun+=Math.round(n*(1+0.5*L('bounty'))*runChipMul);$('chipsHud').textContent='◆ '+chipsRun}
-function awardChips(){if(runAwarded)return;runAwarded=true;meta.chips+=chipsRun;meta.earned+=chipsRun;saveMeta()}
+// Chips des Runs: in der Waffenkammer schon gutgeschrieben (zum Einkaufen), Rest bei Spielende
+function bankChips(){if(runAwarded)return;const n=chipsRun-chipsBanked;meta.chips+=n;meta.earned+=n;chipsBanked=chipsRun;saveMeta()}
+function awardChips(){if(runAwarded)return;bankChips();runAwarded=true}
 
 function applyCard(id,silent,w){
   const c=CARD[id];
@@ -2673,8 +2685,17 @@ function updModVisuals(w){
     const m=new THREE.Mesh(new THREE.BoxGeometry(s[0]*k,s[1]*k,s[2]*k),glow(col));m.position.set(x,y,cat==='chip'?0.12:mz*zf);mg.add(m)}
 }
 // ---- Werkstatt (Menü)
-function openShop(){$('menu').classList.add('hidden');$('shop').classList.remove('hidden');document.body.classList.add('stats-open');renderShop()}
-function closeShop(){$('shop').classList.add('hidden');$('menu').classList.remove('hidden');document.body.classList.remove('stats-open');renderLoadout();applyUpdate()}
+let shopFrom='menu',forgeFrom='menu';   // 'armory' = mitten im Run zwischen zwei Sektoren
+function openShop(from,tab){
+  shopFrom=from==='armory'?'armory':'menu';if(shopFrom==='menu')$('menu').classList.add('hidden');
+  $('shop').classList.remove('hidden');document.body.classList.add('stats-open');$('shopBack').textContent=shopFrom==='armory'?'Back to armory':'Back';renderShop();
+  document.querySelector(`.wtab[data-w="${tab||(shopFrom==='armory'?'supply':'weapons')}"]`).click();
+}
+function closeShop(){
+  $('shop').classList.add('hidden');document.body.classList.remove('stats-open');
+  if(shopFrom==='armory'){renderArmory();return}
+  $('menu').classList.remove('hidden');renderLoadout();applyUpdate();
+}
 // ---- Schmiede (v0.30): Upgrades einbauen/ausbauen, Fusion (2 gleiche → nächste Stufe, Chips), Zerlegen in Fragmente,
 // Standard-Teile gegen Fragmente kaufen
 const FUSE_COST=[20,50,120,300],SALVAGE=[1,3,8,20,50],FRAG_BUY=6;
@@ -2693,7 +2714,7 @@ function fuse(u){
   sfx.legend();forgeDone(`Fusion: ${UPG[it.t].name} → ${TIERS[it.tier].n}`);
 }
 function salvage(u){const it=itemOf(u);if(!it||whereEq(u))return;meta.items=meta.items.filter(x=>x!==it);meta.frags+=SALVAGE[it.tier];sfx.clang();forgeDone(`Zerlegt: +${SALVAGE[it.tier]} Fragmente`)}
-function buyFrag(t){if(!canFrag(FRAG_BUY))return;if(!DEV)meta.frags-=FRAG_BUY;const it={u:++meta.uid,t,tier:0};meta.items.push(it);sfx.choose();saveMeta();const m=$('shopMsg');if(m){m.innerHTML=`Bought: ${UPG[t].name} – install it in the Workshop. `;const b=document.createElement('button');b.className='mini2 pri';b.textContent='Open Workshop';b.addEventListener('click',()=>{closeShop();openForge();fgTab='weapons';renderForge()});m.append(b)}}
+function buyFrag(t){if(!canFrag(FRAG_BUY))return;if(!DEV)meta.frags-=FRAG_BUY;const it={u:++meta.uid,t,tier:0};meta.items.push(it);sfx.choose();saveMeta();const m=$('shopMsg');if(m){m.innerHTML=`Bought: ${UPG[t].name} – install it in the Workshop. `;const b=document.createElement('button');b.className='mini2 pri';b.textContent='Open Workshop';b.addEventListener('click',()=>{const f=shopFrom;closeShop();openForge(f);fgTab='weapons';renderForge()});m.append(b)}}
 function forgeDone(msg){saveMeta();renderForge();if(!$('shop').classList.contains('hidden'))renderShop();const s=$('forgeMsg');if(s&&msg)s.textContent=msg}
 let fgW=null,fgCat=null,fgTab='weapons';
 const hexCol=c=>'#'+c.toString(16).padStart(6,'0');
@@ -2779,9 +2800,9 @@ function renderFragShop(){
     fsh.append(grid);
   }
 }
-function goShopMods(){closeForge();openShop();document.querySelector('.wtab[data-w="parts"]').click()}
-function openForge(){$('menu').classList.add('hidden');$('forge').classList.remove('hidden');document.body.classList.add('stats-open');$('forgeMsg').textContent='';renderForge()}
-function closeForge(){$('forge').classList.add('hidden');$('menu').classList.remove('hidden');document.body.classList.remove('stats-open')}
+function goShopMods(){const f=forgeFrom;closeForge();openShop(f,'parts')}
+function openForge(from){forgeFrom=from==='armory'?'armory':'menu';$('forgeBack').textContent=forgeFrom==='armory'?'Back to armory':'Back';if(forgeFrom==='menu')$('menu').classList.add('hidden');$('forge').classList.remove('hidden');document.body.classList.add('stats-open');$('forgeMsg').textContent='';renderForge()}
+function closeForge(){$('forge').classList.add('hidden');document.body.classList.remove('stats-open');if(forgeFrom==='armory'){for(const w of W_ORDER)updModVisuals(w);renderArmory()}else $('menu').classList.remove('hidden')}
 // Waffen-/Granatenkarte (Werkstatt + Handbuch): Vorschau, Werte-Balken, Stärken/Schwächen, Kauf
 const STAT_N={dmg:'Damage',rate:'Fire rate',range:'Range',acc:'Accuracy',mag:'Ammo'};
 function gearCard(kind,id,buy){
@@ -2808,7 +2829,8 @@ function renderGearShop(){
     c.innerHTML=`<b>${ic} ${title} <span>Level ${lv}/5</span></b><p>${expl}</p><table><tr><th></th>${lines.map(f=>`<th>${f.h}</th>`).join('')}<th>Cost</th></tr>${rows}</table>`;
     const btn=document.createElement('button');btn.className='buy';
     if(lv>=max){btn.textContent='Maxed';btn.disabled=true}
-    else{const cost=data.cost[lv];btn.textContent=`Upgrade to level ${lv+1} · ${cost} ◆`;btn.disabled=!canPay(cost);btn.onclick=()=>{if(!canPay(cost))return;pay(cost);meta.gear[key]=lv+1;saveMeta();sfx.legend();renderShop()}}
+    else{const cost=data.cost[lv];btn.textContent=`Upgrade to level ${lv+1} · ${cost} ◆`;btn.disabled=!canPay(cost);btn.onclick=()=>{if(!canPay(cost))return;pay(cost);meta.gear[key]=lv+1;saveMeta();sfx.legend();
+      if(shopFrom==='armory'&&state==='play'){const op=maxPlates,os=shieldMax;recalcRun();plates+=maxPlates-op;shield+=shieldMax-os;hudAll()}renderShop()}}
     c.append(btn);box.append(c);
   };
   const f=(h,fn)=>{fn.h=h;return fn};
@@ -2817,13 +2839,34 @@ function renderGearShop(){
   mk('shield','Energy Shield','🔷',[f('Charges',i=>ESHIELD.charges[i]),f('Recharge',i=>ESHIELD.recharge[i]+' s')],ESHIELD,
     `Each <b>shield charge</b> blocks <b>one whole hit</b> (no damage at all). One charge recharges after <b>${ESHIELD.recharge[meta.gear.shield-1]} s</b> without taking a hit. Shield Repair loot refills it instantly.`);
 }
+// Shop › Supplies: günstige Versorgung, nur in der Waffenkammer (zwischen Sektoren) kaufbar, wirkt sofort
+const SUP_SHOP=[
+  {id:'med',ic:'❤️',name:'Medkit',cost:25,d:'+40 health',can:()=>lives<MAX_HP,use:()=>{lives=Math.min(MAX_HP,lives+40)}},
+  {id:'armor',ic:'🛡️',name:'Armor Repair Kit',cost:20,d:'Restores all armor plates',can:()=>plates<maxPlates,use:()=>{plates=maxPlates}},
+  {id:'shield',ic:'🔷',name:'Shield Repair Kit',cost:20,d:'Recharges all shield charges',can:()=>shield<shieldMax,use:()=>{shield=shieldMax}}
+];
+function renderSupplyShop(){
+  const box=$('supplyShop'),run=shopFrom==='armory'&&state==='play';box.innerHTML='';
+  const info=document.createElement('p');info.className='sub small';
+  info.innerHTML=run?`Now: <b style="color:#3dff8a">❤ ${Math.ceil(lives)}/${MAX_HP}</b> · <b style="color:#ffc93a">▰ ${plates}/${maxPlates} plates</b> · <b style="color:#35e0ff">◆ ${shield}/${shieldMax} shield</b> – supplies take effect immediately.`
+    :'Supplies are bought <b>between sectors in the armory</b> during an Arcade run and take effect immediately.';
+  box.append(info);const g=document.createElement('div');g.className='supGrid';
+  for(const s of SUP_SHOP){const c=document.createElement('div');c.className='supCard';
+    c.innerHTML=`<div class="ic">${s.ic}</div><b>${s.name}</b><p>${s.d}</p>`;
+    const btn=document.createElement('button');btn.className='buy';
+    if(!run){btn.textContent=s.cost+' ◆';btn.disabled=true}
+    else if(!s.can()){btn.textContent='Full';btn.disabled=true}
+    else{btn.textContent='Buy · '+s.cost+' ◆';btn.disabled=!canPay(s.cost);btn.onclick=()=>{if(!canPay(s.cost)||!s.can())return;pay(s.cost);s.use();saveMeta();sfx.choose();hudAll();renderShop()}}
+    c.append(btn);g.append(c)}
+  box.append(g);
+}
 function renderShop(){
   $('shopChips').textContent=DEV?'◆ ∞ Chips (Testmodus)':'◆ '+meta.chips+' Chips';
   $('shopFrags').textContent='◇ '+(DEV?'∞':meta.frags)+' Mod Fragments';
   renderFragShop();
   const wg=$('shopWeapons');wg.innerHTML='';for(const id of W_ORDER)wg.append(gearCard('w',id,true));
   const gg=$('shopGren');gg.innerHTML='';for(const id of G_ORDER)gg.append(gearCard('g',id,true));
-  renderGearShop();
+  renderGearShop();renderSupplyShop();
 }
 
 // ---------- Schießen ----------
@@ -3314,12 +3357,20 @@ function waveCleared(){
 // Waffenkammer: nach jedem Sektor Loadout (2 Waffen + Granate) neu wählen; alle Waffen werden aufgefüllt
 function openArmory(){
   waveState='armory';mouseHeld=false;railCancel();try{document.exitPointerLock()}catch(e){}
-  const el=$('armory');renderPicker($('arPick'));
-  el.classList.remove('hidden');sfx.chest();
+  bankChips();slotOpen=null;renderArmory();
+  $('armory').classList.remove('hidden');sfx.chest();
 }
+function renderArmory(){
+  const hp=Math.ceil(lives);
+  $('arStatus').innerHTML=`<span class="hp${hp<=25?' low':''}">❤ <b>${hp}</b> / ${MAX_HP} HP</span><span class="pl">▰ <b>${plates}</b> / ${maxPlates} plates</span>`+
+    `<span class="sh">◆ <b>${shield}</b> / ${shieldMax} shield</span><span class="ch">◆ <b>${DEV?'∞':meta.chips}</b> chips</span>`;
+  renderSlots($('arSlots'),$('arSlotPick'),renderArmory,()=>openShop('armory','gear'));
+}
+$('arForge').addEventListener('click',()=>openForge('armory'));
+$('arShop').addEventListener('click',()=>openShop('armory','supply'));
 function closeArmory(){
   if(!armoryOpen())return;
-  saveMeta();
+  slotOpen=null;saveMeta();for(const w of W_ORDER)updModVisuals(w);
   for(const w of W_ORDER)wAmmo[w]=magFor(w);wShot={};heat=0;overheated=false;
   curW=carried()[0];gHeld=false;recalcRun();ammo=maxAmmo;showWeapon();hudGren();hudAll();
   $('armory').classList.add('hidden');sfx.choose();lock();startTravel();
@@ -3786,7 +3837,7 @@ $('start').addEventListener('click',()=>{$('arcade').classList.add('hidden');doc
 $('startRT').addEventListener('click',()=>{$('aim').classList.add('hidden');document.body.classList.remove('stats-open');startGame('reaction')});
 $('openArcade').addEventListener('click',openArcade);$('arcBack').addEventListener('click',closeArcade);
 $('openAim').addEventListener('click',openAim);$('aimBack').addEventListener('click',closeAim);
-$('openForge').addEventListener('click',openForge);$('forgeBack').addEventListener('click',closeForge);
+$('openForge').addEventListener('click',()=>openForge('menu'));$('forgeBack').addEventListener('click',closeForge);
 $('again').addEventListener('click',()=>startGame());
 $('resume').addEventListener('click',resume);
 function toMenu(){awardChips();saveMeta();setTimeout(renderSectorSel,0);closePickNow();slowT=0;slowF=1;$('slow').style.opacity=0;state='menu';clearScene();['pause','over'].forEach(id=>$(id).classList.add('hidden'));$('menu').classList.remove('hidden');$('best').textContent=bestText();hudAll();music.setMood('menu');applyUpdate()}
@@ -3794,7 +3845,7 @@ $('quit').addEventListener('click',toMenu);
 $('toMenu').addEventListener('click',toMenu);
 $('openStats').addEventListener('click',openStats);
 document.querySelectorAll('.wtab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.wtab').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.wpane').forEach(x=>x.classList.toggle('hidden',x.dataset.w!==b.dataset.w))}));
-$('openShop').addEventListener('click',openShop);
+$('openShop').addEventListener('click',()=>openShop('menu'));
 $('shopBack').addEventListener('click',closeShop);
 $('stBack').addEventListener('click',closeStats);
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{stMode=t.dataset.m;renderStats()}));
@@ -3963,7 +4014,7 @@ function refreshKeyTexts(){
     {ic:'🎁',t:'After each wave',c:'#b48cff',rows:[
       ['<b>Pick 1 of 3</b>','two mods + one supply: Health Pack, Armor Repair or Shield Repair'],
       ['<b>Rarity</b>','Standard → Rare → Epic → Legendary → Mythic; higher levels, accuracy and crit rate improve it'],
-      ['<b>Each sector</b>','+25 health, a chest, a checkpoint and the armory (change loadout)'],
+      ['<b>Each sector</b>','+25 health, a chest, a checkpoint and the armory: change loadout, Workshop, Shop (gear, medkits, repair kits)'],
       ['<b>Grenades</b>','2 charges per wave (max 3), +1 every 10 kills']]},
     {ic:'🛠️',t:'Between runs',c:'#ff8a3a',rows:[
       ['<b>Arcade</b>','pick a reached sector and your loadout: sidearm, rifle, grenade'],
@@ -4254,23 +4305,27 @@ function renderArcade(){
     b.innerHTML=open?`<i>SECTOR ${n}</i><b>${s.name}</b><span>Level ${(n-1)*5+1}–${n*5}</span><p>${SECTOR_INFO[i]}</p><em>Boss: ${bk?bk[0].toUpperCase()+bk.slice(1):'???'}</em>${n>1?'<small>Starting here: −25 % chips</small>':''}`
       :`<i>SECTOR ${n}</i><b>???</b><p>Clear sector ${n-1} to start here.</p>`;
     if(open)b.addEventListener('click',()=>{arcSector=n;sfx.swap();renderArcade()});sc.append(b)});
-  const cur=carried(),cs=$('slotCards');cs.innerHTML='';
+  renderSlots($('slotCards'),$('slotPick'),renderArcade,()=>{closeArcade();openShop('menu','gear')});
+}
+// Slot-Karten (Waffen, Granate, Gear) + Auswahl darunter – Arcade-Start und Waffenkammer zwischen Sektoren
+function renderSlots(cs,spEl,rerender,gearClick){
+  const cur=carried();cs.innerHTML='';
   const slot=(key,label,id,data,kind)=>{
     const x=data[id],b=document.createElement('button');b.className='slotCard'+(slotOpen===key?' on':'');b.style.setProperty('--wc',hexCol(x.col));
     const src=previewImg(kind+':'+id),its=kind==='w'?Object.keys(UCAT).map(c=>{const u=meta.equip[id]&&meta.equip[id][c];return u&&itemOf(u)}).filter(Boolean):[];
-    b.innerHTML=`<i>${label}</i><div class="scPic">${src?`<img src="${src}" alt="">`:''}</div><b>${x.ic} ${x.name}</b><span>${its.length?its.map(it=>`<em style="color:${TIERS[it.tier].c}">${UPG[it.t].ic}</em>`).join(''):kind==='w'?'no mods':'right mouse button'}</span><small>change ▾</small>`;
-    b.addEventListener('click',()=>{slotOpen=slotOpen===key?null:key;renderArcade()});cs.append(b)};
+    b.innerHTML=`<i>${label}</i><div class="scPic">${src?`<img src="${src}" alt="">`:''}</div><b>${x.ic} ${x.name}</b><span>${its.length?its.map(it=>`<em style="color:${TIERS[it.tier].c}">${UPG[it.t].ic}</em>`).join(''):kind==='w'?'no mods':'slot 3 · key 3'}</span><small>change ▾</small>`;
+    b.addEventListener('click',()=>{slotOpen=slotOpen===key?null:key;rerender()});cs.append(b)};
   slot('s1','Slot 1 · Sidearm',cur[0],WEAPONS,'w');
   if(slotW(2).length)slot('s2','Slot 2 · Rifle',cur[1],WEAPONS,'w');
   slot('g','Grenade',gType(),GRENADES,'g');
   const gs=document.createElement('button');gs.className='slotCard gearSlot';gs.innerHTML=`<i>Gear</i><b>🦺 Suit L${meta.gear.suit} · 🔷 Shield L${meta.gear.shield}</b><span>${SUIT.plates[meta.gear.suit-1]} plate${SUIT.plates[meta.gear.suit-1]>1?'s':''} (−${SUIT.cut[meta.gear.suit-1]} each) · ${ESHIELD.charges[meta.gear.shield-1]} shield charge${ESHIELD.charges[meta.gear.shield-1]>1?'s':''}</span><small>upgrade in Shop › Gear</small>`;
-  gs.addEventListener('click',()=>{closeArcade();openShop();document.querySelector('.wtab[data-w="gear"]').click()});cs.append(gs);
+  gs.addEventListener('click',gearClick);cs.append(gs);
   // Auswahl für den geöffneten Slot
-  const sp=$('slotPick');sp.innerHTML='';sp.classList.toggle('hidden',!slotOpen);
+  const sp=spEl;sp.innerHTML='';sp.classList.toggle('hidden',!slotOpen);
   if(slotOpen){
     const list=slotOpen==='g'?ownedG():slotW(slotOpen==='s1'?1:2),kind=slotOpen==='g'?'g':'w';
     for(const id of list){const c=gearCard(kind,id,false);c.classList.add('pickable');if((kind==='g'?gType():cur[slotOpen==='s1'?0:1])===id)c.classList.add('chosen');
-      c.addEventListener('click',()=>{if(kind==='g')meta.grenade=id;else meta.loadout[slotOpen==='s1'?0:1]=id;saveMeta();sfx.swap();slotOpen=null;renderArcade()});sp.append(c)}
+      c.addEventListener('click',()=>{if(kind==='g')meta.grenade=id;else meta.loadout[slotOpen==='s1'?0:1]=id;saveMeta();sfx.swap();slotOpen=null;rerender()});sp.append(c)}
     if(list.length<2){const p=document.createElement('p');p.className='sub small';p.textContent='More '+(kind==='g'?'grenades':'weapons')+' are available in the Shop.';sp.append(p)}
   }
 }
