@@ -73,6 +73,11 @@ und einen Speicherpunkt: Neue Runs können dann ab diesem Sektor starten (mit St
 
 Nach jeder Welle fährt die Kamera zum nächsten, zufällig erzeugten Abschnitt mit neuer Deckung und Neonfarbe.
 
+## Health, Armor & Shield
+100 HP statt Herzen. Der **Energy Shield** blockt pro Ladung einen ganzen Treffer und lädt nach, die **Combat Suit** hat
+Panzerplatten, die je einen Treffer um einen festen Wert senken. Beides startet auf Stufe 1 (1 Ladung, 1 Platte) und wird
+im Shop › Gear ausgebaut. Nach jeder Welle gibt es 2 Mods und 1 Versorgung (Health Pack, Armor oder Shield Repair).
+
 ## Waffen
 Energiewaffen: Ion-Pistole (Start), dazu in der Werkstatt Impulsgewehr (3er-Salve), Plasma-Sturmgewehr (vollautomatisch,
 Hitze statt Magazin), Präzisionsgewehr und Streu-Blaster. Vor dem Start wählst du ein **Loadout aus 2 Waffen** (Slot 1 Einhandwaffe, Slot 2 Gewehr), im Spiel

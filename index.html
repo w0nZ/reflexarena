@@ -25,7 +25,12 @@ h1,.big{font-family:'Russo One',Inter,sans-serif;font-weight:400}
 #scoreL{font:600 13px Inter;opacity:.7;text-shadow:none}
 #wave{font-size:22px;color:var(--cy);text-align:center}
 #combo{font-size:20px;color:var(--gd);text-align:right;min-height:26px;text-shadow:0 0 12px rgba(255,201,58,.6)}
-#lives{position:absolute;bottom:18px;left:20px;font-size:28px;color:var(--pk);letter-spacing:4px;text-shadow:0 0 10px var(--pk)}
+#lives{position:absolute;bottom:18px;left:20px;width:min(300px,40vw)}
+#lives .hpRow{display:flex;align-items:center;gap:8px}#lives .hpBar{position:relative;flex:1;height:14px;border-radius:7px;background:rgba(20,8,14,.8);border:1px solid rgba(125,255,176,.5);overflow:hidden}
+#lives .hpBar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#3dff8a,#7dffb0);box-shadow:0 0 10px #3dff8a;transition:width .2s}#lives .hpBar b{position:absolute;right:0;top:0;bottom:0;background:#ffc93a}
+#lives .hpRow span{font:400 20px 'Russo One';color:#fff;min-width:44px}#lives .hpRow.low .hpBar i{background:linear-gradient(90deg,#ff2a3a,#ff6a7a);box-shadow:0 0 10px #ff2a3a}#lives .hpRow.low span{color:#ff6a7a}
+#lives .hpRow.hit{animation:hpHit .4s}@keyframes hpHit{0%{transform:translateX(-4px)}50%{transform:translateX(4px)}100%{transform:none}}
+#lives .gRow{display:flex;gap:16px;margin-top:5px;font-size:22px;letter-spacing:3px;align-items:center}#lives .gRow small{font:800 10px Inter;letter-spacing:1px;margin-right:6px;vertical-align:middle;opacity:.85}#lives .shp{color:var(--cy);text-shadow:0 0 8px var(--cy)}#lives .plp{color:#ffc93a;text-shadow:0 0 8px #ffc93a}#lives em{font-style:normal;opacity:.45;text-shadow:none}
 #ammo{position:absolute;bottom:22px;right:22px;display:flex;align-items:center;gap:12px}
 #wpn{position:absolute;bottom:62px;right:22px;display:flex;gap:8px;align-items:center;font-size:13px;color:#7f8db0}
 #wpn span{padding:3px 8px;border:1px solid rgba(127,141,176,.35);border-radius:6px}#wpn span.on{color:#fff;border-color:var(--cy);box-shadow:0 0 10px rgba(53,224,255,.35)}
@@ -246,6 +251,11 @@ button.gslot{font:500 11px Inter;letter-spacing:0;text-transform:none;text-align
 #lootInfo{font:600 13px Inter;letter-spacing:0;color:#ffc93a;margin-top:6px;text-shadow:none}
 .pcard.myth{animation:myth 2.4s linear infinite}@keyframes myth{0%{filter:hue-rotate(0)}100%{filter:hue-rotate(360deg)}}
 #ammoRing .sp{stroke-width:5}
+.gearShop{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:14px;text-align:left;margin-bottom:14px}
+.gearCard{padding:14px;border-radius:14px;border:2px solid rgba(53,224,255,.45);background:linear-gradient(180deg,#121b33,#090e1d);display:flex;flex-direction:column;gap:8px}
+.gearCard b{font:400 18px 'Russo One';color:#fff}.gearCard b span{font:700 12px Inter;color:#ffc93a;margin-left:8px}.gearCard p{margin:0;font-size:13px;color:#c8d6f0;line-height:1.45}.gearCard p b{font:700 13px Inter;color:#9fe8ff}
+.gearCard table{border-collapse:collapse;font-size:12px;color:#9fb3d9}.gearCard th,.gearCard td{padding:4px 8px;border-bottom:1px solid rgba(127,141,176,.2);text-align:left}.gearCard th{color:#7f93b8;font-weight:600}
+.gearCard tr.own td{color:#7dffb0}.gearCard tr.cur td{color:#fff;font-weight:700;background:rgba(53,224,255,.12)}
 .rhead{--rc:#35e0ff;grid-column:1/-1;margin:8px 0 0;font:400 15px 'Russo One';color:var(--rc);text-align:left;border-bottom:1px solid color-mix(in srgb,var(--rc) 40%,transparent);padding-bottom:3px}
 .rules .rh{margin:12px 0 4px;font:400 15px 'Russo One';color:var(--cy);letter-spacing:1px}
 .loadout{margin:0 auto 12px;max-width:640px}.lhead{font:400 13px 'Russo One';letter-spacing:2px;color:#9fb3d9;margin-bottom:6px}.lhead span{font:500 11px Inter;letter-spacing:0;opacity:.7;margin-left:8px}
@@ -269,6 +279,7 @@ button.gslot{font:500 11px Inter;letter-spacing:0;text-transform:none;text-align
 .slotCard i{font:800 10px Inter;letter-spacing:1px;color:var(--wc);font-style:normal;text-transform:uppercase}.slotCard b{font:400 15px 'Russo One';color:#fff}.slotCard em{font-style:normal;font-size:15px}.slotCard small{color:#7f93b8}
 .slotCard.on{box-shadow:0 0 16px color-mix(in srgb,var(--wc) 45%,transparent);border-color:var(--wc)}
 .scPic{height:80px;width:100%;border-radius:9px;background:radial-gradient(circle at 50% 60%,#1b2a50,#0a0f1e);display:grid;place-items:center;overflow:hidden}.scPic img{max-width:100%;max-height:100%}
+.slotCard.gearSlot{--wc:#ffc93a;justify-content:center}.slotCard.gearSlot b{font-size:13px}
 .slotPick{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:10px;margin:6px 0 12px;text-align:left}
 .gcard.pickable{cursor:pointer}.gcard.pickable:hover{transform:translateY(-2px)}.gcard.chosen{outline:2px solid #fff}
 .arcGo{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:6px}
@@ -584,14 +595,13 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
 <div id="shop" class="screen hidden">
   <div class="panel wide">
     <h1 class="h2">SHOP</h1>
-    <p class="sub">Earn chips in Arcade (kills, crits, cleared waves). Spend them on weapons, grenades, cards, perks and mods.</p>
+    <p class="sub">Earn chips in Arcade (kills, crits, cleared waves). Spend them on weapons and gear. Mods are bought with Mod Fragments.</p>
     <div id="shopChips" class="chips"></div><div id="shopMsg" class="fsMsg"></div>
-    <div class="tabs wtabs"><button class="wtab on" data-w="weapons">Weapons</button><button class="wtab" data-w="gren">Grenades</button><button class="wtab" data-w="cards">Cards</button><button class="wtab" data-w="ups">Perks</button><button class="wtab" data-w="parts">Mods</button></div>
-    <div class="wpane" data-w="weapons"><p class="sub small">Choose bought weapons in the loadout before a mission: slot 1 sidearm, slot 2 rifle. After each sector you can swap them in the armory.</p><div id="shopWeapons" class="ggrid"></div></div>
-    <div class="wpane hidden" data-w="gren"><p class="sub small">Throw grenades with the right mouse button: 2 charges per wave (max 3), +1 every 10 kills.</p><div id="shopGren" class="ggrid"></div></div>
-    <div class="wpane hidden" data-w="ups"><p class="sub small">Permanent perks for every Arcade run.</p><div id="shopGrid" class="shopGrid"></div></div>
+    <div class="tabs wtabs"><button class="wtab on" data-w="weapons">Weapons</button><button class="wtab" data-w="gear">Gear</button><button class="wtab" data-w="parts">Mods</button></div>
+    <div class="wpane" data-w="weapons"><p class="sub small">Choose bought weapons in the loadout before a mission: slot 1 sidearm, slot 2 rifle. After each sector you can swap them in the armory.</p><div id="shopWeapons" class="ggrid"></div>
+      <h3 class="sh3">Grenades</h3><p class="sub small">Throw grenades with the right mouse button: 2 charges per wave (max 3), +1 every 10 kills.</p><div id="shopGren" class="ggrid"></div></div>
+    <div class="wpane hidden" data-w="gear"><p class="sub small">Your protection in Arcade. Level 1 is your starting gear – upgrades are permanent.</p><div id="gearShop" class="gearShop"></div></div>
     <div class="wpane hidden" data-w="parts"><div id="fragShop"></div></div>
-    <div class="wpane hidden" data-w="cards"><p class="sub small">Unlocked cards can be drawn after each wave.</p><div id="cardGrid" class="cardGrid"></div></div>
     <button class="sec" id="shopBack">Back</button>
   </div>
 </div>
@@ -653,7 +663,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
 <script>
 {
 // Version: bei jeder Änderung am Spiel erhöhen (einzige Quelle, auch für den Update-Check)
-const VERSION='0.32.0',VERSION_DATE='14.12.2026';
+const VERSION='0.33.0',VERSION_DATE='14.12.2026';
 // Testmodus (index.html?dev): unendlich Chips, alles frei, Startwelle wählbar, eigener Spielstand, nichts wird gewertet
 const DEV=/[?&]dev\b/.test(location.search);
 const META_KEY=DEV?'reflexArenaMetaDev':'reflexArenaMeta';
@@ -1244,7 +1254,16 @@ function resumeChargeTones(){
 
 // ---------- Zustand ----------
 // Magazin und Leben sind variabel (Upgrades/Werkstatt); Werte werden bei Spielstart über recalcRun() gesetzt
-let maxAmmo=8,maxLives=5;const RS=1.25,HID=2.8;
+// ---- Gear (v0.33): Health 100 (lives = HP), Energy Shield (jede Ladung blockt einen ganzen Treffer, lädt nach X s ohne
+// Treffer nach), Combat Suit (jede Platte senkt einen Treffer um einen festen Wert und bricht dann; senkt die Chance auf
+// gegnerische Volltreffer ×1,5). Stufe 1 = Startausrüstung, Stufen 2–5 im Shop.
+const MAX_HP=100,OVERHEAL=125;
+const SUIT={plates:[1,2,3,4,6],cut:[8,10,12,14,16],crit:[20,16,12,8,4],cost:[0,80,180,350,600]};
+const ESHIELD={charges:[1,2,2,3,4],recharge:[10,9,8,7,6],cost:[0,80,180,350,600]};
+const DMG={robot:25,scout:15,drone:15,boss:12,kamikaze:40,flame:35,tesla:30,friendly:20};   // Basisschaden, +1 % pro Level
+const dmgScale=()=>1+0.01*(wave-1);
+let plates=1,maxPlates=1,shieldMax=1,shieldT=0;
+let maxAmmo=8,maxLives=MAX_HP;const RS=1.25,HID=2.8;
 const RT_DUR=60,RT_LIFE=1.5;          // Reaktionstest: Dauer, Standzeit eines Ziels (s)
 let mode='waves',rtLeft=0,rtNext=0;    // mode: 'waves' | 'reaction'
 let state='menu',wave=1,score=0,lives=maxLives,ammo=maxAmmo,combo=0,maxCombo=0;
@@ -1407,10 +1426,10 @@ function spawnRobot(opt={}){
   g.scale.setScalar(RS);g.position.set(baseX,-HID,c.z-1.0);scene.add(g);
   // Reaktionstest: fast sofort sichtbar (ab ~30 ms über der Kiste), Messung ab da
   const quick=mode==='reaction';
-  const e={type:'robot',g,head,eyeMat,eyeBase,weak,orb,crate:c,armorParts,wasArmored:armored,dmg:peek?0.5:1,shielded:shieldOn,state:'rise',t:0,riseT:quick?0.08:0.2,hp:passive?1:(armored?2:1)+D.hpBonus(),armored,shots:0,fired:false,alive:true,charge:0,reactStart:gameTime+(quick?0.03:0.08),wait:0,
+  const e={type:'robot',g,head,eyeMat,eyeBase,weak,orb,crate:c,armorParts,wasArmored:armored,dmg:peek?DMG.scout:DMG.robot,shielded:shieldOn,state:'rise',t:0,riseT:quick?0.08:0.2,hp:passive?1:(armored?2:1)+D.hpBonus(),armored,shots:0,fired:false,alive:true,charge:0,reactStart:gameTime+(quick?0.03:0.08),wait:0,
     passive,top:peek?-0.55:0,baseX,strafe:strafe?{amp:rand(0.6,1.0),sp:rand(1.2,2.2)*(Math.random()<0.5?-1:1),ph:rand(0,6)}:null,life:0};
   e.debris=[head,eye,ant,armL,armR];
-  if(pyro){e.pyro=true;e.dmg=1}
+  if(pyro){e.pyro=true;e.dmg=DMG.flame}
   const crits=weak==='tank'?[tank]:weak==='core'?[chest]:weak==='cell'?[cell]:[eye,eyeHit];
   tag(e,[body,chest,head,eye,armL,armR,...(cell?[cell]:[]),...(eyeHit?[eyeHit]:[]),...(tank?[tank]:[])],crits);
   if(shieldM){e.shieldM=shieldM;e.shieldUp=1;e.hitMeshes.push(shieldM);shieldM.userData={e,part:'shield'}}
@@ -1438,7 +1457,7 @@ function updSpray(e,dt){
     fx.push({k:'q',m,v,life:l,max:l});
   }
   flash.position.copy(from);flash.color.setHex(0xff7a20);flash.intensity=2.5;
-  if(!e.hitDone&&e.t>0.25&&Math.abs(camX-e.flameX)<0.75&&invuln<=0){e.hitDone=true;playerHit(false,1)}
+  if(!e.hitDone&&e.t>0.25&&Math.abs(camX-e.flameX)<0.75&&invuln<=0){e.hitDone=true;playerHit(false,DMG.flame)}
   if(e.t>=T){
     if(!e.hitDone){stats.dodged++;sfx.dodge();floatText(V(camX,BASE_Y-0.2,camZ-2.6),'DODGED!','c')}
     endSpray(e);e.shots++;e.state=e.shots>=2?'sink':'aim';e.t=0;e.wait=0.8;
@@ -1477,7 +1496,7 @@ function updTesla(e,dt){
     const o=e.orb.getWorldPosition(V()),tgt=V(camX,BASE_Y-0.1,camZ-0.6);
     for(let i=0;i<3;i++)lightning(o,tgt.clone().add(V(rand(-0.2,0.2),rand(-0.2,0.2),0)));
     sfx.thunder(panOf(p));flashScreen('#9fe8ff',0.3);shake=Math.max(shake,0.2);
-    if(duckT<0.55&&invuln<=0)playerHit(false,1);
+    if(duckT<0.55&&invuln<=0)playerHit(false,DMG.tesla);
     else{stats.dodged++;sfx.dodge();floatText(V(camX,BASE_Y-0.2,camZ-2.6),'DODGED!','c')}
     e.charge=0;e.state=e.strikes>=3?'sink':'cool';e.t=0;
   }
@@ -1524,7 +1543,7 @@ const droneWp=()=>V(rand(-7,7),rand(1.9,5),SZ+rand(-12,-1));
 function spawnDrone(){
   const d=buildDrone(false);const s=Math.random()<0.5?-1:1;
   d.g.scale.setScalar(1.3);d.g.position.set(s*rand(12,16),rand(4,6),SZ+rand(-20,-14));scene.add(d.g);
-  const e={type:'drone',...d,dmg:0.5,state:'patrol',t:0,hp:((wave>=6&&Math.random()<0.3)?2:1)+D.hpBonus(),shots:0,fired:false,alive:true,vel:V(),wp:droneWp(),cool:rand(1.4,2.8),charge:0};
+  const e={type:'drone',...d,dmg:DMG.drone,state:'patrol',t:0,hp:((wave>=6&&Math.random()<0.3)?2:1)+D.hpBonus(),shots:0,fired:false,alive:true,vel:V(),wp:droneWp(),cool:rand(1.4,2.8),charge:0};
   e.wasArmored=e.hp>1;e.debris=d.parts.slice(1).concat(d.rotors);
   if(e.hp>1){const ring=new THREE.Mesh(G.ring,M.plate);ring.rotation.x=Math.PI/2;d.g.add(ring);e.armorParts=[ring]}   // gepanzerte Drohne
   addPips(e,0.62);encounter(e.hp>1?'armoredDrone':'drone');
@@ -1557,7 +1576,7 @@ function updKamikaze(e,dt){
   if((e.beepT-=dt)<=0){sfx.beep(e.charge);e.beepT=0.08+0.45*(1-e.charge)}
   if(dist<0.6){                                   // Detonation an der Barriere
     explode(p,0xff6a3a,30,1.3);shockwave(p,0xff6a3a,1.6);sfx.bigBoom(panOf(p));shake=Math.max(shake,0.4);
-    if(Math.abs(p.x-camera.position.x)<1.0&&duckT<0.55)playerHit(false,1);
+    if(Math.abs(p.x-camera.position.x)<1.0&&duckT<0.55)playerHit(false,DMG.kamikaze);
     else{stats.dodged++;sfx.dodge();floatText(V(camX,BASE_Y-0.2,camZ-2.6),'DODGED!','c')}
     removeEnemy(e);
   }
@@ -1780,7 +1799,7 @@ function spawnBoss(kind){
   if(kind==='hive'){
     const b=buildHive();b.g.scale.setScalar(1.5);b.g.position.set(0,16,SZ-18);scene.add(b.g);
     const hp=HIVE.engineHp*4+HIVE.coreHp;
-    const e={type:'boss',kind,name:HIVE.name,...b,alive:true,t:0,bstate:'intro',hp,maxHp:hp,phase:1,charge:0,dmg:0.5,salvo:0,
+    const e={type:'boss',kind,name:HIVE.name,...b,alive:true,t:0,bstate:'intro',hp,maxHp:hp,phase:1,charge:0,dmg:DMG.boss,salvo:0,
       trackSp:3.4,noticeSp:0.25,cyc:'closed',cycT:0,openK:0,debris:[b.dome,b.bay,...b.engines.map(x=>x.pod)]};
     hiveZones(e);enemies.push(e);boss=e;stats.spawned++;
     showBossBar(e);banner(e.name,'Sector boss · Mothership');announcer.say('boss_warning');showLine('WARNING – BOSS INCOMING','warn');music.setBoss(true);sfx.bossRise();sfx.alarm();
@@ -1788,7 +1807,7 @@ function spawnBoss(kind){
   }
   const b=buildBulwark();b.g.position.set(0,-9,SZ-16);scene.add(b.g);   // hinter dem Kistenfeld
   const e={type:'boss',kind,name:BULWARK.name,...b,alive:true,t:0,bstate:'intro',hp:BULWARK.hp,maxHp:BULWARK.hp,phase:1,
-    charge:0,dmg:0.5,atkT:2.2,salvo:0,shotT:0,cannonI:0,spinDir:1,flipT:2.5,addT:5,trackSp:3.2,noticeSp:0.25,debris:[b.head,b.visor,...b.cannons]};
+    charge:0,dmg:DMG.boss,atkT:2.2,salvo:0,shotT:0,cannonI:0,spinDir:1,flipT:2.5,addT:5,trackSp:3.2,noticeSp:0.25,debris:[b.head,b.visor,...b.cannons]};
   setPlates(e,BULWARK.phases[0].plates);enemies.push(e);boss=e;stats.spawned++;
   showBossBar(e);banner(e.name,'Sector boss');announcer.say('boss_warning');showLine('WARNING – BOSS INCOMING','warn');music.setBoss(true);sfx.bossRise();sfx.alarm();
 }
@@ -1919,7 +1938,7 @@ function killFx(e,pos,crit){
 }
 function speedlines(){if(opts.calm)return;const s=$('speed');s.classList.remove('on');void s.offsetWidth;s.classList.add('on')}
 function dodgeFx(dir){if(opts.calm)return;const d=$('dodgeFx');d.className='';void d.offsetWidth;d.className=dir<0?'l':dir>0?'r':'u'}
-function heartBreak(){
+function heartBreak(){const r=document.querySelector('#lives .hpRow');if(r){r.classList.remove('hit');void r.offsetWidth;r.classList.add('hit')}return;
   const h=document.createElement('span');h.className='hbreak';h.textContent='♥';
   h.style.left=(20+Math.floor(Math.max(0,lives))*31)+'px';$('hud').append(h);setTimeout(()=>h.remove(),700);
 }
@@ -1945,7 +1964,7 @@ function fireBullet(from,shooter,o={}){
   const halo=new THREE.Mesh(G.bullet,M.halo);halo.scale.setScalar(2.3);m.add(halo);
   if(o.size)m.scale.setScalar(o.size);
   m.position.copy(from);scene.add(m,trail);
-  fx.push({k:'b',m,trail,from:from.clone(),dir,dist,speed:dist/(o.time||D.bulletT()),d:0,resolved:false,life:99,max:99,aimX:to.x,shooter,dmg:(shooter&&shooter.dmg)||1});
+  fx.push({k:'b',m,trail,from:from.clone(),dir,dist,speed:dist/(o.time||D.bulletT()),d:0,resolved:false,life:99,max:99,aimX:to.x,shooter,dmg:(shooter&&shooter.dmg)||DMG.robot});
 }
 function updBullet(f,dt){
   f.d+=f.speed*dt;
@@ -2019,8 +2038,10 @@ function hudAll(){
   $('lives').classList.toggle('hidden',rt);$('ammo').classList.toggle('hidden',rt);
   $('combo').textContent='';$('csmall').textContent=combo>=3?`COMBO ${combo} · x${mult().toFixed(1)}`:'';
   // Herzen: voll / halb / leer bis zum Maximum
-  let hs='';for(let i=0;i<maxLives;i++)hs+=lives>=i+1?'<span class="hf">♥</span>':lives>=i+0.5?'<span class="hh">♥</span>':'<span class="he">♥</span>';
-  $('lives').innerHTML=hs+'<span class="sh">'+'⛨'.repeat(Math.max(0,shield))+'</span>'+(secondChance?'<span class="sc" title="Second Chance">✚</span>':'');
+  const hp=Math.ceil(lives),low=hp<=25;
+  $('lives').innerHTML=`<div class="hpRow${low?' low':''}"><div class="hpBar"><i style="width:${Math.min(100,lives)}%"></i>${lives>MAX_HP?`<b style="width:${(lives-MAX_HP)*4}%"></b>`:''}</div><span>${hp}</span></div>`+
+    `<div class="gRow"><span class="shp" title="Energy Shield – each charge blocks one whole hit"><small>SHIELD</small>${'◆'.repeat(Math.max(0,shield))}<em>${'◇'.repeat(Math.max(0,shieldMax-shield))}</em></span>`+
+    `<span class="plp" title="Armor plates – each reduces one hit by ${SUIT.cut[meta.gear.suit-1]}"><small>ARMOR −${SUIT.cut[meta.gear.suit-1]}</small>${'▰'.repeat(Math.max(0,plates))}<em>${'▱'.repeat(Math.max(0,maxPlates-plates))}</em></span></div>`;
   $('chipsHud').classList.toggle('hidden',rt);
   updAmmoUI();
 }
@@ -2177,21 +2198,7 @@ function showRT(ms){
 // Designregel: Upgrades verstärken Treffsicherheit und Tempo, ersetzen das Zielen nicht.
 // Seltenheit r: 0 gewöhnlich, 1 selten, 2 episch, 3 legendär. max = höchste Stufe, cursed = verfluchte Karte.
 const RARITY=[{n:'Common',c:'#35e0ff',w:60},{n:'Rare',c:'#4a7dff',w:28},{n:'Epic',c:'#b06bff',w:10},{n:'Legendary',c:'#ffc93a',w:2}];
-const CARDS=[
-  {id:'heart',name:'Extra Heart',r:0,ic:'❤️',d:l=>`+${l} heart (max and instantly)`},
-  {id:'early',name:'Early Warning',r:0,ic:'📡',d:l=>`Enemies charge ${15*l} % slower`},
-  {id:'barrier',name:'Barrier',r:1,ic:'🛡️',d:l=>`Shield blocks ${l} hit${l>1?'s':''} per wave`},
-  {id:'deflect',name:'Deflect',r:3,ic:'↩️',d:l=>`Ducking in the last ${[0,150,220,300][l]} ms before impact reflects the shot`},
-  {id:'quickdraw',name:'Quickdraw',r:0,ic:'🎯',d:l=>`Kills under ${[0,400,500,600][l]} ms: double points`},
-  {id:'steady',name:'Steady Hands',r:1,ic:'✋',d:l=>`One miss every ${[0,10,7,5][l]} s doesn’t break the combo`},
-  {id:'focus',name:'Focus',r:2,ic:'👁️',d:l=>`Kill under 300 ms: ${1+0.5*l} s slow motion`},
-  {id:'timewarp',name:'Time Warp',r:3,ic:'⏳',d:l=>`Crit streak 5, 10, …: ${2+l} s slow motion for everything but you`,crit:true},
-  {id:'goldrush',name:'Gold Rush',r:0,ic:'💰',d:l=>`Gold crystals ${l+1}× as often`},
-  {id:'medkit',name:'Medkit',r:0,ic:'💊',d:l=>`Heals ${l} heart${l>1?'s':''} instantly · heart drones ${50*l} % more often`},
-  {id:'bounty',name:'Bounty',r:1,ic:'💎',d:l=>`+${50*l} % chips this run`},
-  {id:'glass',name:'Glass Cannon',r:2,ic:'🔮',d:()=>`Double points and double damage, but −2 hearts`,cursed:true,max:1},
-  {id:'allin',name:'All In',r:2,ic:'🎲',d:()=>`Crits give triple points, every miss costs 100`,cursed:true,max:1}
-];
+const CARDS=[];   // Spieler-Karten entfernt (v0.33) – nach Wellen gibt es 2 Mods + 1 Versorgung
 for(const c of CARDS)if(!c.t)c.t='player';
 const CARD=Object.fromEntries(CARDS.map(c=>[c.id,c]));
 // Set-Boni: 3 Karten eines Sets (egal ob Mod oder Spieler-Karte) aktivieren den Bonus
@@ -2281,7 +2288,7 @@ function switchWeapon(dir=1){
 const CRIT_SET=['recycler','ricochet','vampire','chain','timewarp'];
 
 // ---- Meta (dauerhaft): Chips, Werkstatt-Stufen, freigeschaltete Karten
-let meta={chips:0,earned:0,up:{heart:0,mag:0,reroll:0,luck:0,start:0,second:0},unlocked:START_UNLOCKED.slice(),sectorMax:1,bestiary:{},weapons:['pistol'],loadout:['pistol'],grenades:['frag'],grenade:'frag',items:[],equip:{},uid:0,frags:0};
+let meta={chips:0,earned:0,up:{heart:0,mag:0,reroll:0,luck:0,start:0,second:0},unlocked:START_UNLOCKED.slice(),sectorMax:1,bestiary:{},weapons:['pistol'],loadout:['pistol'],grenades:['frag'],grenade:'frag',items:[],equip:{},uid:0,frags:0,gear:{suit:1,shield:1}};
 try{
   const m=JSON.parse(localStorage.getItem(META_KEY)||'null');
   if(m){meta.chips=m.chips|0;meta.earned=m.earned|0;Object.assign(meta.up,m.up||{});meta.sectorMax=Math.max(1,m.sectorMax|0);
@@ -2290,9 +2297,17 @@ try{
     if(Array.isArray(m.loadout))meta.loadout=m.loadout.filter(w=>WEAPONS[w]).slice(0,2);
     if(Array.isArray(m.grenades))meta.grenades=[...new Set(['frag',...m.grenades.filter(g=>GRENADES[g])])];if(GRENADES[m.grenade])meta.grenade=m.grenade;
     // UPG ist hier noch nicht definiert → nur grob filtern, Typprüfung weiter unten
-    if(Array.isArray(m.items))meta.items=m.items.filter(x=>x&&typeof x.t==='string');if(m.equip&&typeof m.equip==='object')meta.equip=m.equip;meta.uid=m.uid|0;meta.frags=m.frags|0;
+    if(Array.isArray(m.items))meta.items=m.items.filter(x=>x&&typeof x.t==='string');if(m.equip&&typeof m.equip==='object')meta.equip=m.equip;meta.uid=m.uid|0;meta.frags=m.frags|0;if(m.gear)meta.gear={suit:clamp(m.gear.suit|0,1,5),shield:clamp(m.gear.shield|0,1,5)};meta.refund=m.refund;
+    if(m.refund===undefined&&!DEV){                 // v0.33: Perks und Spieler-Karten entfernt → Chips einmalig erstatten
+      const PC={heart:[40,120],mag:[30,70,150],reroll:[50,150],luck:[60,140,300],start:[100],second:[150]},UC={steady:40,bounty:40,focus:90,glass:90,allin:90,deflect:200,timewarp:200};
+      let r=0;for(const k in PC)for(let i=0;i<Math.min(PC[k].length,(m.up&&m.up[k])|0);i++)r+=PC[k][i];
+      for(const id of(m.unlocked||[]))r+=UC[id]||0;
+      meta.refund=r;meta.chips+=r;meta.refundNew=r>0;
+    }
     if(Array.isArray(m.unlocked))meta.unlocked=[...new Set([...START_UNLOCKED,...m.unlocked.filter(id=>CARD[id])])]}
 }catch(e){}
+if(meta.refund===undefined)meta.refund=0;
+meta.up={heart:0,mag:0,reroll:0,luck:0,start:0,second:0};   // Perks entfallen (v0.33)
 if(DEV){meta.unlocked=CARDS.map(c=>c.id);meta.sectorMax=SECTORS.length}   // Testmodus: alles frei
 const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(meta))}catch(e){}};
 const canPay=c=>DEV||meta.chips>=c,pay=c=>{if(!DEV)meta.chips-=c};
@@ -2342,15 +2357,15 @@ const reloadTime=()=>WEAPONS[curW].reload*tv(curW,'reload',[0.85,0.75,0.65,0.55,
 const timeScale=()=>slowT>0?slowF:1;
 function recalcRun(){
   maxAmmo=magFor(curW);
-  maxLives=Math.max(1,(mode==='waves'?BASE_HEARTS+meta.up.heart:5)+L('heart')-(L('glass')?2:0));
-  lives=Math.min(lives,maxLives);ammo=Math.min(ammo,maxAmmo);
+  maxLives=MAX_HP;
+  const sl=meta.gear.suit-1,hl=meta.gear.shield-1;maxPlates=SUIT.plates[sl];shieldMax=ESHIELD.charges[hl];ammo=Math.min(ammo,maxAmmo);
 }
 function resetRun(){
   ups={};upOrder=[];rerolls=1+meta.up.reroll;shield=0;vampN=0;shotN=0;slowT=0;slowF=1;lastSteadyT=-99;
   chipsRun=0;runAwarded=mode!=='waves';setActive=false;M.weak.color.setHex(0xff2a3a);setOn={};wShot={};lootLuck=0;for(const w of W_ORDER)updModVisuals(w);
   $('slow').style.opacity=0;
-  curW=carried()[0];bloom=kickY=0;switchT=0;burstLeft=0;heat=0;overheated=false;railCancel();gCharges=G_PER_WAVE;gKillN=0;hudGren();recalcRun();lives=maxLives;ammo=maxAmmo;
-  wAmmo={};for(const w of W_ORDER)wAmmo[w]=magFor(w);showWeapon();secondChance=mode==='waves'&&meta.up.second?1:0;
+  curW=carried()[0];bloom=kickY=0;switchT=0;burstLeft=0;heat=0;overheated=false;railCancel();gCharges=G_PER_WAVE;gKillN=0;hudGren();recalcRun();lives=MAX_HP;plates=maxPlates;shield=shieldMax;shieldT=0;ammo=maxAmmo;
+  wAmmo={};for(const w of W_ORDER)wAmmo[w]=magFor(w);showWeapon();secondChance=0;
   let start=null;
   if(mode==='waves'&&meta.up.start){
     const pool=CARDS.filter(c=>c.r===0&&meta.unlocked.includes(c.id));
@@ -2411,7 +2426,7 @@ function onCritHit(){
   const va=eqItem(curW,'ammo');if(va&&va.t==='vampire'&&va.tier===4)vampHeal(0.3);   // Mythische Vampir-Munition: jeder Krit
   if(L('timewarp')&&critStreak%5===0)slowMo(2+L('timewarp'),0.35);
 }
-function vampHeal(ch){if(Math.random()<ch&&lives<maxLives){lives=Math.min(maxLives,lives+0.5);floatText(V(camX,BASE_Y+0.3,camZ-3),'+½ ♥','g');hudAll()}}
+function vampHeal(ch){if(Math.random()<ch)heal(5)}
 function slowMo(dur,f){
   if(slowT<=0)pauseChargeTones();
   slowT=Math.max(slowT,dur);slowF=Math.min(slowT>dur?slowF:1,f);
@@ -2430,23 +2445,28 @@ function rollTier(chest){
   if(chest){w[0]=0;w[1]=0;w[2]=Math.max(w[2],20)*2.5;w[3]=Math.max(w[3],3)*2.5;if(s>=6)w[4]=3+s}
   return rollRarity(w);
 }
+// Versorgung nach der Welle (Stufe wie Loot): Health Pack, Armor Repair, Shield Repair
+const SUPPLY={
+  health:{name:'Health Pack',ic:'➕',d:t=>t===4?'Full health + overheal to 125':`+${[15,25,40,60][t]} health`},
+  armor:{name:'Armor Repair',ic:'🛡️',d:t=>['Restores 1 armor plate','Restores 2 armor plates','Restores 3 armor plates','Restores all armor plates','All plates + 2 extra plates'][t]},
+  shield:{name:'Shield Repair',ic:'🔷',d:t=>['+1 shield charge','+2 shield charges','Full shield','Full shield + 1 extra charge','Full shield + 2 extra charges'][t]}
+};
+function supplyCard(kind,tier){const s=SUPPLY[kind];return{supply:true,kind,tier,id:'sup_'+kind,r:Math.min(3,tier),ic:s.ic,name:s.name,d:()=>s.d(tier),cursed:false}}
+function applySupply(c){
+  const T=c.tier;
+  if(c.kind==='health'){if(T===4){lives=Math.max(lives,OVERHEAL);floatText(V(camX,BASE_Y+0.3,camZ-3),'FULL + OVERHEAL','g')}else heal([15,25,40,60][T])}
+  else if(c.kind==='armor')plates=T===4?maxPlates+2:T===3?Math.max(plates,maxPlates):Math.min(maxPlates,plates+[1,2,3][T]);
+  else shield=T>=3?Math.max(shield,shieldMax+(T-2)):T===2?Math.max(shield,shieldMax):Math.min(shieldMax,shield+[1,2][T]);
+  if(c.kind==='health')announcer.say('liferestored');hudAll();
+}
 function lootCard(item){const u=UPG[item.t];return{loot:true,item,tier:item.tier,id:'loot_'+item.t,r:Math.min(3,item.tier),ic:u.ic,name:u.name,d:()=>u.d(item.tier),cursed:false}}
 function makeLoot(chest){
   const ids=Object.keys(UPG).filter(id=>!UPG[id].wpn||owned().includes(UPG[id].wpn));
   return lootCard({t:ids[Math.floor(Math.random()*ids.length)],tier:rollTier(chest)});
 }
-// Hand: meist Loot (Waffen-Upgrades), dazu Spieler-Karten; Kiste: erste Karte Loot ab Episch
+// Hand nach der Welle: 2 Mods + 1 Versorgung (zufällig Health/Armor/Shield); Kiste: erste Mod mind. Episch
 function drawHand(chest){
-  const avail=CARDS.filter(c=>meta.unlocked.includes(c.id)&&L(c.id)<cardMax(c)),hand=[];
-  const w=rarityWeights();
-  for(let i=0;i<3;i++){
-    if((chest&&i===0)||Math.random()<0.6||!avail.filter(c=>!hand.includes(c)).length){hand.push(makeLoot(chest&&i===0));continue}
-    let r=rollRarity(w);
-    let opts=avail.filter(c=>c.r===r&&!hand.includes(c));
-    for(let d=1;!opts.length&&d<4;d++)opts=avail.filter(c=>(c.r===r-d||c.r===r+d)&&!hand.includes(c));
-    if(!opts.length)opts=avail.filter(c=>!hand.includes(c));
-    hand.push(opts[Math.floor(Math.random()*opts.length)]);
-  }
+  const kinds=Object.keys(SUPPLY),hand=[makeLoot(chest),makeLoot(false),supplyCard(kinds[Math.floor(Math.random()*kinds.length)],rollTier(false))];
   return hand.sort(()=>Math.random()-0.5);
 }
 let pickKind='wave',hand=[],pickChest=false,pickReady=false,pickTimers=[],pickDone=false;
@@ -2475,14 +2495,15 @@ function dealHand(){
 
 }
 function cardEl(c,i){
-  const lvl=c.loot?0:L(c.id)+1,col=c.loot?TIERS[c.tier].c:c.cursed?'#ff3344':RARITY[c.r].c;
-  const card=document.createElement('div');card.className='pcard r'+c.r+(c.cursed?' cursed':'')+(c.loot&&c.tier===4?' myth':'');card.dataset.i=i;
+  const lvl=c.loot||c.supply?0:L(c.id)+1,col=c.loot||c.supply?TIERS[c.tier].c:c.cursed?'#ff3344':RARITY[c.r].c;
+  const card=document.createElement('div');card.className='pcard r'+c.r+(c.cursed?' cursed':'')+((c.loot||c.supply)&&c.tier===4?' myth':'');card.dataset.i=i;
   card.style.setProperty('--rc',col);card.style.animationDelay=(i*0.12)+'s';
   const inner=document.createElement('div');inner.className='in';
   const back=document.createElement('div');back.className='b';
   const front=document.createElement('div');front.className='f';
   const mk=(cls,txt)=>{const d=document.createElement('div');d.className=cls;d.textContent=txt;front.append(d)};
-  if(c.loot){const u=UPG[c.item.t];mk('r',TIERS[c.tier].n);mk('ic',c.ic);mk('n',c.name);mk('ty',UCAT[u.cat].toUpperCase()+' MOD'+(u.wpn?' · '+WEAPONS[u.wpn].name.toUpperCase()+' ONLY':''));mk('d',c.d())}
+  if(c.supply){mk('r',TIERS[c.tier].n);mk('ic',c.ic);mk('n',c.name);mk('ty','SUPPLY');mk('d',c.d())}
+  else if(c.loot){const u=UPG[c.item.t];mk('r',TIERS[c.tier].n);mk('ic',c.ic);mk('n',c.name);mk('ty',UCAT[u.cat].toUpperCase()+' MOD'+(u.wpn?' · '+WEAPONS[u.wpn].name.toUpperCase()+' ONLY':''));mk('d',c.d())}
   else{mk('r',(c.cursed?'Cursed · ':'')+RARITY[c.r].n);mk('ic',c.ic);mk('n',c.name);mk('ty','PLAYER CARD');
   mk('lv',lvl>1?'Level '+['','I','II','III'][lvl]:'NEW');mk('d',c.d(lvl))}
   const st=setOf(c.id);if(st)mk('set',`Set ${st.name.replace(' BUILD','')}: ${setCount(st)}/3`);mk('k','Key '+keyLabel(binds['card'+(i+1)][0]));
@@ -2499,7 +2520,7 @@ function renderPick(){
   const row=document.createElement('div');row.className='cards';
   hand.forEach((c,i)=>row.append(cardEl(c,i)));
   const foot=document.createElement('div');foot.id='pickFoot';
-  const rr=document.createElement('button');rr.className='rr sec';rr.textContent=`Reroll (${rerolls})`;rr.disabled=rerolls<=0;
+  const rr=document.createElement('button');rr.className='rr sec';rr.style.display='';rr.textContent=`Reroll (${rerolls})`;rr.disabled=rerolls<=0;
   const hint=document.createElement('span');hint.textContent=`Click or ${[1,2,3].map(n=>keyLabel(binds['card'+n][0])).join(' / ')} · ${keyLabel(binds.reroll[0])} = reroll`;
   foot.append(rr,hint);el.append(title,row,foot);
   sfx.cardIn();
@@ -2526,7 +2547,7 @@ function choosePick(i){
   const c=hand[i];
   if(c.loot){openTargets(i);return}            // Loot: einbauen (welche Waffe?) oder einlagern
   pickDone=true;clearPickTimers();
-  applyCard(c.id);sfx.choose();
+  if(c.supply)applySupply(c);else applyCard(c.id);sfx.choose();
   // gewählte Karte fliegt in die Upgrade-Leiste, die anderen zerfallen
   const r=el.getBoundingClientRect(),bar=$('upbar').getBoundingClientRect();
   el.style.setProperty('--tx',(bar.right+10-(r.left+r.width/2))+'px');el.style.setProperty('--ty',(bar.top+15-(r.top+r.height/2))+'px');
@@ -2604,7 +2625,8 @@ function renderUpbar(){
   // Liste in der Pause: Spieler-Karten, Mods je Waffe, aktive Sets
   const pl=$('pauseUps');pl.innerHTML='';if(mode!=='waves')return;
   const line=(txt,col)=>{const li=document.createElement('div');li.style.setProperty('--rc',col);li.textContent=txt;pl.append(li)};
-  for(const id of upOrder.filter(id=>CARD[id].t!=='mod')){const c=CARD[id];line(`${c.ic} ${c.name} ${['','I','II','III'][L(id)]} – ${c.d(L(id))}`,c.cursed?'#ff3344':RARITY[c.r].c)}
+  line(`🦺 Combat Suit L${meta.gear.suit}: ${plates}/${maxPlates} plates (−${SUIT.cut[meta.gear.suit-1]}) · 🔷 Energy Shield L${meta.gear.shield}: ${shield}/${shieldMax} charges`,'#ffc93a');
+  for(const id of upOrder.filter(id=>CARD[id]&&CARD[id].t!=='mod')){const c=CARD[id];line(`${c.ic} ${c.name} ${['','I','II','III'][L(id)]} – ${c.d(L(id))}`,c.cursed?'#ff3344':RARITY[c.r].c)}
   for(const w of carried()){const x=WEAPONS[w],its=Object.keys(UCAT).map(c=>eqItem(w,c)).filter(Boolean);if(!its.length)continue;
     line(`${x.ic} ${x.name}: `+its.map(it=>`${UPG[it.t].ic} ${UPG[it.t].name} (${TIERS[it.tier].n})`).join(' · '),'#'+x.col.toString(16).padStart(6,'0'))}
   for(const s of SETS)if(setOn[s.id])line(`★ ${s.name} – ${s.d}`,'#ffc93a');
@@ -2746,40 +2768,30 @@ function gearCard(kind,id,buy){
   else st.textContent='In the Shop: '+x.cost+' ◆';
   d.append(st);return d;
 }
+// Shop › Gear: Combat Suit und Energy Shield mit genauen Werten je Stufe
+function renderGearShop(){
+  const box=$('gearShop');box.innerHTML='';
+  const mk=(key,title,ic,lines,data,expl)=>{
+    const lv=meta.gear[key],max=5,c=document.createElement('div');c.className='gearCard';
+    const rows=Array.from({length:max},(_,i)=>`<tr class="${i+1===lv?'cur':i+1<lv?'own':''}"><td>L${i+1}</td>${lines.map(f=>`<td>${f(i)}</td>`).join('')}<td>${i===0?'start':data.cost[i]+' ◆'}</td></tr>`).join('');
+    c.innerHTML=`<b>${ic} ${title} <span>Level ${lv}/5</span></b><p>${expl}</p><table><tr><th></th>${lines.map(f=>`<th>${f.h}</th>`).join('')}<th>Cost</th></tr>${rows}</table>`;
+    const btn=document.createElement('button');btn.className='buy';
+    if(lv>=max){btn.textContent='Maxed';btn.disabled=true}
+    else{const cost=data.cost[lv];btn.textContent=`Upgrade to level ${lv+1} · ${cost} ◆`;btn.disabled=!canPay(cost);btn.onclick=()=>{if(!canPay(cost))return;pay(cost);meta.gear[key]=lv+1;saveMeta();sfx.legend();renderShop()}}
+    c.append(btn);box.append(c);
+  };
+  const f=(h,fn)=>{fn.h=h;return fn};
+  mk('suit','Combat Suit','🦺',[f('Plates',i=>SUIT.plates[i]),f('Damage cut per plate',i=>'−'+SUIT.cut[i]),f('Critical hit chance',i=>SUIT.crit[i]+' %')],SUIT,
+    `Each <b>armor plate</b> reduces <b>one hit</b> by a fixed amount, then breaks. Example at level ${meta.gear.suit}: a robot shot (25) with a plate deals <b>${25-SUIT.cut[meta.gear.suit-1]}</b>. Enemies sometimes land a <b>critical hit (×1.5)</b> – the suit lowers that chance. Plates are repaired with Armor Repair loot.`);
+  mk('shield','Energy Shield','🔷',[f('Charges',i=>ESHIELD.charges[i]),f('Recharge',i=>ESHIELD.recharge[i]+' s')],ESHIELD,
+    `Each <b>shield charge</b> blocks <b>one whole hit</b> (no damage at all). One charge recharges after <b>${ESHIELD.recharge[meta.gear.shield-1]} s</b> without taking a hit. Shield Repair loot refills it instantly.`);
+}
 function renderShop(){
   $('shopChips').textContent=DEV?'◆ ∞ Chips (Testmodus)':'◆ '+meta.chips+' Chips';
-  const g=$('shopGrid');g.innerHTML='';
   renderFragShop();
   const wg=$('shopWeapons');wg.innerHTML='';for(const id of W_ORDER)wg.append(gearCard('w',id,true));
   const gg=$('shopGren');gg.innerHTML='';for(const id of G_ORDER)gg.append(gearCard('g',id,true));
-  for(const s of SHOP){
-    const lv=meta.up[s.id]||0,max=s.costs.length,cost=s.costs[lv];
-    const d=document.createElement('div');d.className='shopItem';
-    const h=document.createElement('b');h.textContent=s.name;
-    const p=document.createElement('span');p.textContent=s.d;
-    const pips=document.createElement('div');pips.className='pips';for(let i=0;i<max;i++){const x=document.createElement('i');if(i<lv)x.className='on';pips.append(x)}
-    const btn=document.createElement('button');btn.className='buy';
-    if(lv>=max){btn.textContent='Maxed';btn.disabled=true}
-    else{btn.textContent=cost+' ◆';btn.disabled=!canPay(cost);btn.onclick=()=>{if(!canPay(cost))return;pay(cost);meta.up[s.id]=lv+1;saveMeta();sfx.choose();renderShop()}}
-    d.append(h,p,pips,btn);g.append(d);
-  }
-  const cg=$('cardGrid');cg.innerHTML='';
-  const order=c=>c.cursed?4:c.r;   // gewöhnlich → selten → episch → legendär → verflucht
-  let lastO=-1;
-  for(const c of CARDS.slice().sort((a,b)=>order(a)-order(b))){
-    if(order(c)!==lastO){lastO=order(c);const h=document.createElement('h4');h.className='rhead';h.style.setProperty('--rc',lastO===4?'#ff3344':RARITY[lastO].c);
-      const all=CARDS.filter(x=>order(x)===lastO),un=all.filter(x=>meta.unlocked.includes(x.id)).length;h.textContent=(lastO===4?'Cursed':RARITY[lastO].n)+` · ${un}/${all.length}`;cg.append(h)}
-    const un=meta.unlocked.includes(c.id),d=document.createElement('div');
-    d.className='mini'+(un?'':' locked');d.style.setProperty('--rc',c.cursed?'#ff3344':RARITY[c.r].c);
-    const ic=document.createElement('div');ic.className='ic';ic.textContent=un?c.ic:'🔒';
-    const n=document.createElement('b');n.textContent=c.name;
-    const r=document.createElement('span');r.textContent=(c.cursed?'Cursed · ':'')+RARITY[c.r].n+' · player card';
-    d.append(ic,n,r);
-    if(un){const ds=document.createElement('p');ds.textContent=c.d(1);d.append(ds)}
-    else{const cost=UNLOCK_COST[c.r],btn=document.createElement('button');btn.className='buy';btn.textContent='Unlock '+cost+' ◆';btn.disabled=!canPay(cost);
-      btn.onclick=()=>{if(!canPay(cost))return;pay(cost);meta.unlocked.push(c.id);saveMeta();sfx.legend();renderShop()};d.append(btn)}
-    cg.append(d);
-  }
+  renderGearShop();
 }
 
 // ---------- Schießen ----------
@@ -2975,7 +2987,7 @@ const dmgFor=(crit,o)=>((crit?(o.critX||2):1)*(L('glass')?2:1)*(o.mul||1));   //
 function hitEnemy(e,part,point,o={}){
   if(e.type==='friendly'){
     stats.friendly++;sfx.bad();explode(point,0x3dff8a,16,1);removeEnemy(e);breakCritStreak();killed('friendly');announcer.say('friendlyfire');showLine('FRIENDLY FIRE','warn');
-    floatText(point,'DON’T SHOOT!','r');score=Math.max(0,score-250);playerHit(true);return;
+    floatText(point,'DON’T SHOOT!','r');score=Math.max(0,score-250);playerHit(true,DMG.friendly);return;
   }
   const bonus=!!o.bonus,crit=!bonus&&part==='crit';
   if(!bonus){stats.hits++;hmT=0.12}
@@ -2984,7 +2996,7 @@ function hitEnemy(e,part,point,o={}){
     addScore(300,point,'BONUS · ◆5','g');addChips(5);
   }else if(e.type==='heart'){                  // Herz-Drohne heilt
     stats.hearts=(stats.hearts||0)+1;sfx.gold();explode(point,0xff5fa2,22,1);removeEnemy(e);comboUp();killed('heart');announcer.say('liferestored');showLine('LIFE RESTORED','good');
-    addScore(100,point,lives<maxLives?'+1 ♥':'BONUS','g');lives=Math.min(maxLives,lives+1);
+    addScore(100,point,lives<MAX_HP?'+25 HP':'BONUS','g');heal(25);
   }else{
     if(!bonus){critHit(crit);if(crit)onCritHit()}else sfx.hit();
     if(!bonus)comboUp();
@@ -3099,22 +3111,30 @@ function enemyFire(from,shooter){
   flash.position.copy(from);flash.color.setHex(0xff3344);flash.intensity=3;
 }
 const panOf=pos=>pos.clone().project(camera).x;
-function playerHit(force,dmg=1){
+// Treffer: 1) Shield-Ladung blockt den ganzen Treffer · 2) Volltreffer-Chance ×1,5 (Combat Suit senkt sie) ·
+// 3) eine Armor-Platte senkt den Treffer um SUIT.cut und bricht · 4) Rest geht von Health ab. force = Friendly Fire (ignoriert Gear)
+function playerHit(force,dmg=DMG.robot){
   if(DEV&&devGod)return;                       // Testmodus: unverwundbar
   if(state!=='play')return;
   if(invuln>0&&!force)return;
-  if(!force&&shield>0){shield--;invuln=0.5;sfx.clang();floatText(V(camX,BASE_Y,camZ-2.5),'BLOCKED','c');hudAll();return}
-  const livesBefore=lives;lives=Math.max(0,lives-dmg);invuln=setOn.bastion?1.2:0.8;breakCombo();shake=0.35;stats.damage++;waveDamage++;sfx.hurt();sfx.crack();   // dmg 1 oder ½ Herz
-  heartBreak();music.duck(0.5);fovPunch(1.2);
+  shieldT=0;
+  if(!force&&shield>0){shield--;invuln=0.5;sfx.clang();floatText(V(camX,BASE_Y,camZ-2.5),'SHIELD BLOCK','c');flashScreen('#35e0ff',0.18);hudAll();return}
+  const sl=meta.gear.suit-1;let d=Math.round(dmg*(force?1:dmgScale())),crit=false,cut=0;
+  if(!force&&Math.random()<SUIT.crit[sl]/100){d=Math.round(d*1.5);crit=true}
+  if(!force&&plates>0){cut=Math.min(d,SUIT.cut[sl]);plates--;d-=cut}
+  const before=lives;lives=Math.max(0,lives-d);invuln=0.8;breakCombo();shake=crit?0.5:0.35;stats.damage++;waveDamage++;sfx.hurt();sfx.crack();
+  floatText(V(camX,BASE_Y-0.15,camZ-2.4),(crit?'CRITICAL ':'')+'−'+d+(cut?'  (plate −'+cut+')':''),'r');
+  heartBreak();music.duck(0.5);fovPunch(crit?1.8:1.2);
   if(!opts.calm){const c=$('crack');c.classList.remove('on');void c.offsetWidth;c.classList.add('on')}
-  // Zweite Chance (Werkstatt): einmal pro Run einen tödlichen Treffer überleben
-  if(lives<=0&&secondChance>0){secondChance=0;lives=1;invuln=2;callout('SECOND CHANCE','special');flashScreen('#ff3a8a',0.5);sfx.sting(8);announcer.say('secondchance')}
-  if(lives>0&&lives<=1&&livesBefore>1){announcer.say('critical');showLine('CRITICAL DAMAGE','warn')}
-  const d=$('dmg');d.style.transition='none';d.style.opacity=1;void d.offsetWidth;d.style.transition='opacity .45s';d.style.opacity=0;
+  if(lives>0&&lives<=25&&before>25){announcer.say('critical');showLine('CRITICAL DAMAGE','warn')}
+  const dm=$('dmg');dm.style.transition='none';dm.style.opacity=1;void dm.offsetWidth;dm.style.transition='opacity .45s';dm.style.opacity=0;
   hudAll();
   if(lives<=0)gameOver();
 }
-
+function heal(n,label){
+  if(lives>=MAX_HP&&n<OVERHEAL)return false;const cap=Math.max(MAX_HP,lives);lives=Math.min(cap,lives+n);
+  floatText(V(camX,BASE_Y+0.3,camZ-3),'+'+Math.round(n)+' HP'+(label?' '+label:''),'g');hudAll();return true;
+}
 // ---------- Gegner-Update ----------
 function updRobot(e,dt){
   e.t+=dt;e.life+=dt;const p=e.g.position;
@@ -3233,7 +3253,7 @@ function startWave(n,afterCd){
     startCountdown(()=>startWave(n,true),n===runStartWave&&gameTime<1?1.1:0);return;
   }
   lastOneSaid=false;ws0={shots:stats.shots,hits:stats.hits,chits:stats.chits||0,kills:stats.kills};
-  wave=n;toSpawn=D.count();spawnT=0.8;fodderT=0.5;kamiT=rand(3,6);teslaT=rand(4,8);waveState='active';waveDamage=0;shield=L('barrier')+(setOn.bastion?1:0);
+  wave=n;toSpawn=D.count();spawnT=0.8;fodderT=0.5;kamiT=rand(3,6);teslaT=rand(4,8);waveState='active';waveDamage=0;
   music.setIntensity(n);music.setBreak(false);
   if(!afterCd){banner('WAVE '+waveIn(n),'Level '+n+' · '+(n%WAVES_PER_SECTOR===0?'Sector finale':'Enemies get faster'));
     if(!bossFor(n))announcer.say(['wave','n'+waveIn(n),'engage'])}
@@ -3249,7 +3269,7 @@ function waveCleared(){
   // Sektor geschafft: +1 Herz und neuer Speicherpunkt
   if(wave%WAVES_PER_SECTOR===0){
     const s=sectorOf(wave)+1;
-    if(lives<maxLives){lives++;small+=' · +1 ♥'}
+    if(lives<MAX_HP){heal(25);small+=' · +25 HP'}
     if(s<SECTORS.length&&s+1>meta.sectorMax){meta.sectorMax=s+1;saveMeta();small+=' · checkpoint sector '+(s+1)}
     score+=bonus;banner('SECTOR '+s+' CLEARED',small);announcer.say('sectorclear');
   }else{score+=bonus;banner('WAVE '+waveIn(wave)+' CLEARED',small);announcer.say(waveDamage===0?'perfectwave':'waveclear')}
@@ -3329,6 +3349,7 @@ function update(rdt){
   }
   const waves=mode==='waves';
   if(waveState==='countdown'&&cd){updCountdown(rdt)}
+  if(waves&&waveState==='active'&&shield<shieldMax){shieldT+=dt;if(shieldT>=ESHIELD.recharge[meta.gear.shield-1]){shield++;shieldT=0;sfx.vent();hudAll()}}
   if(waves&&waveState==='active'&&toSpawn===0&&!boss&&!lastOneSaid&&hostiles()===1){lastOneSaid=true;announcer.say('lastone');showLine('LAST ONE','info')}
   if(waves&&waveState==='active'){
     if(toSpawn>0){
@@ -3709,7 +3730,7 @@ function gameOver(){
     ['Max multikill',stats.maxMulti||0],
     ...(Object.keys(stats.wk||{}).length>1?[['Kills per weapon',W_ORDER.filter(w=>stats.wk[w]).map(w=>WEAPONS[w].name+' '+stats.wk[w]).join(' · ')]]:[]),
     ['Green drones hit',stats.friendly],
-    ['Cards',upOrder.length],
+    ['Damage hits taken',stats.damage],
     ['Chips earned','◆ '+chipsRun,true]
   ];
   showOver(cells);
@@ -3884,19 +3905,22 @@ function refreshKeyTexts(){
     ['','Red weak spots',' = critical hit (double damage, hand cannon triple), streaks give bonus points'],
     ['','Spread',' = the dashed circle around the crosshair: grows with rapid fire, pauses make you accurate again. Recoil pushes the crosshair up'],
     ['','Range',' = every weapon loses damage at range (scattergun a lot, scout rifle barely)'],
-    ['x','Green drones',' don’t shoot them (costs a heart)'],
-    ['w','Gold crystals',' = points + chips · <b style="color:#ff5fa2">pink heart drones</b> = +1 heart'],
+    ['x','Green drones',' don’t shoot them (costs 20 health)'],
+    ['w','Gold crystals',' = points + chips · <b style="color:#ff5fa2">pink heart drones</b> = +25 health'],
     ['','Cyan eyes & runners',' don’t shoot: quick points, but gone fast'],
     ['d','Escaped enemies',' break your combo'],
     ['h','Gear',''],
     ['','Arcade',' = main menu › Arcade: pick a sector (reached sectors are checkpoints) and your loadout – slot 1 sidearm, slot 2 rifle, plus a grenade type'],
+    ['','Health',' = 100 HP, no regeneration. Enemy damage: robot 25, scout/drone 15, kamikaze 40, flame 35, lightning 30, boss shots 12 (+1 % per level)'],
+    ['','Energy Shield',' = each charge blocks <b>one whole hit</b>; one charge recharges after a few seconds without being hit (level 1: 10 s)'],
+    ['','Armor plates',' = each plate reduces <b>one hit</b> by a fixed amount, then breaks (level 1: −8, so a robot shot deals 17). Enemies sometimes land a critical hit ×1.5 – better armor lowers that chance'],
     ['','Grenades',' = 2 charges per wave (max 3), +1 every 10 kills: Frag, EMP (robots reboot), Mortar (hits behind cover)'],
     ['','Mods',' = loot after waves in 5 rarities (Standard to Mythic) and 6 slots: ammo, sight, barrel, generator, chip, power cell. One per slot per weapon – install or store, they’re permanent. High accuracy and crit rate raise your loot luck'],
     ['','Special ammo',' = colored segments in the ammo ring: at first only the first round of each magazine, higher rarities more'],
     ['','Workshop',' = Weapons: install mods (only fitting ones are shown) · Mods: combine 2 identical mods into the next rarity (chips), salvage spares into Mod Fragments'],
-    ['','Shop',' = spend chips on weapons, grenades, cards and perks; buy specific mods with Mod Fragments'],
+    ['','Shop',' = spend chips on weapons, grenades and gear (Combat Suit, Energy Shield); buy specific mods with Mod Fragments'],
     ['h','Flow',''],
-    ['','After each wave',' pick 1 of 3 (mods and player cards) · after each sector: +1 heart, a chest, a checkpoint and the armory (change loadout)'],
+    ['','After each wave',' pick 1 of 3: two mods and one supply (Health Pack, Armor Repair or Shield Repair) · after each sector: +25 health, a chest, a checkpoint and the armory'],
     ['','Sectors',' = 10 sectors with 5 waves each, every 5th wave is a boss · reached sectors are checkpoints'],
   ];
   const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
@@ -3921,6 +3945,7 @@ $('openSettings').addEventListener('click',()=>openSettings('menu'));
 $('openSettingsP').addEventListener('click',()=>openSettings('pause'));
 $('settingsBack').addEventListener('click',closeSettings);
 try{if(localStorage.getItem('reflexArenaSeenHelp'))$('newHint').classList.add('hidden')}catch(e){}
+if(meta.refundNew){meta.refundNew=false;saveMeta();$('newHint').classList.remove('hidden');$('newHint').innerHTML=`Cards and perks were removed – you got <b>◆ ${meta.refund} chips</b> back. New: <b>Shop › Gear</b> (armor plates and energy shield).`}
 renderKeys();refreshKeyTexts();
 
 // Browser erlauben Audio erst nach einer Nutzeraktion → Musik startet beim ersten Klick/Tastendruck
@@ -4029,41 +4054,41 @@ resetStats();hudAll();
 // Gegner/Bosse werden mit dem ersten Abschuss sichtbar, Sonderziele (grün, pink, gold) schon beim ersten Sichten.
 // Zähler: meta.bestiary[id] = {k: Abschüsse/Treffer, s: gesichtet}. Geplante Gegner/Bosse stehen als „???“ drin.
 const BESTIARY=[
-  {id:'robot',cat:'enemy',name:'Robot',model:'robot',dmg:'1 heart',hp:'1 · +1 from level 16, then +1 every 10 levels',weak:'Eye, chest core or shoulder cell (red)',from:1,pts:'100 · crit +50 · speed bonus up to +100',
+  {id:'robot',cat:'enemy',name:'Robot',model:'robot',dmg:'25',hp:'1 · +1 from level 16, then +1 every 10 levels',weak:'Eye, chest core or shoulder cell (red)',from:1,pts:'100 · crit +50 · speed bonus up to +100',
     info:'Pops up behind crates, aims with a laser, charges and fires up to 2×. Some strafe sideways.',tip:'Hit the weak spot before it fires – otherwise dodge just before the shot.'},
-  {id:'armored',cat:'enemy',name:'Armored Robot',model:'armored',dmg:'1 heart',hp:'2 · plus extra HP from level 16',weak:'like the robot – a crit cracks the armor instantly',from:6,pts:'100 · crit +50',
+  {id:'armored',cat:'enemy',name:'Armored Robot',model:'armored',dmg:'25',hp:'2 · plus extra HP from level 16',weak:'like the robot – a crit cracks the armor instantly',from:6,pts:'100 · crit +50',
     info:'Gold edges and shoulder plates. Body shots only tear off the armor.',tip:'Crits save you a shot – or use piercing rounds.'},
-  {id:'peeker',cat:'enemy',name:'Scout',model:'robot',dmg:'½ heart',hp:'1 · plus extra HP from level 16',weak:'Eye',from:4,pts:'100 · crit +50',
+  {id:'peeker',cat:'enemy',name:'Scout',model:'robot',dmg:'15',hp:'1 · plus extra HP from level 16',weak:'Eye',from:4,pts:'100 · crit +50',
     info:'Only shows its head above the crate and fires from there.',tip:'Small target: aim calmly instead of clicking frantically.'},
   {id:'popup',cat:'enemy',name:'Pop-up Target',model:'popup',dmg:'–',hp:'1',weak:'cyan eye',from:1,pts:'100 · speed bonus',
     info:'Bright robot, doesn’t shoot and is only visible for about 1 s. Your reaction time is measured.',tip:'Pure reflex – hit it before it ducks away.'},
   {id:'runner',cat:'enemy',name:'Runner',model:'runner',dmg:'–',hp:'1',weak:'cyan visor',from:1,pts:'80 · crit 120',
     info:'Spider robot, runs across the screen and doesn’t shoot.',tip:'Lead it slightly – it’s gone in about 3 s.'},
-  {id:'drone',cat:'enemy',name:'Drone',model:'drone',dmg:'½ heart',hp:'1 · plus extra HP from level 16',weak:'front light',from:1,pts:'150 · crit 220',
+  {id:'drone',cat:'enemy',name:'Drone',model:'drone',dmg:'15',hp:'1 · plus extra HP from level 16',weak:'front light',from:1,pts:'150 · crit 220',
     info:'Flies between waypoints, charges, fires up to 3× and then flies off.',tip:'It slows down while charging – hit the light then.'},
-  {id:'armoredDrone',cat:'enemy',name:'Armored Drone',model:'armoredDrone',dmg:'½ heart',hp:'2 or more',weak:'front light',from:6,pts:'150 · crit 220',
+  {id:'armoredDrone',cat:'enemy',name:'Armored Drone',model:'armoredDrone',dmg:'15',hp:'2 or more',weak:'front light',from:6,pts:'150 · crit 220',
     info:'Drone with a gold ring and more HP.',tip:'Crits halve the hits you need.'},
-  {id:'shieldbot',cat:'enemy',name:'Shield Robot',model:'shieldbot',hp:'1 · plus extra HP from level 16',weak:'eye – only exposed while it lowers the shield to fire',from:6,pts:'150 · crit +50',dmg:'1 heart',
+  {id:'shieldbot',cat:'enemy',name:'Shield Robot',model:'shieldbot',hp:'1 · plus extra HP from level 16',weak:'eye – only exposed while it lowers the shield to fire',from:6,pts:'150 · crit +50',dmg:'25',
     info:'Carries an energy shield that blocks hits. It lowers it to charge.',tip:'Patience: shoot the moment it charges – then dodge.'},
-  {id:'kamikaze',cat:'enemy',name:'Kamikaze Drone',model:'kamikaze',hp:'1',weak:'front light',from:11,pts:'120 · crit 180',dmg:'1 heart',
+  {id:'kamikaze',cat:'enemy',name:'Kamikaze Drone',model:'kamikaze',hp:'1',weak:'front light',from:11,pts:'120 · crit 180',dmg:'40 (explosion)',
     info:'Races beeping toward your position, follows you with a short delay and explodes at the barrier.',tip:'Shoot it down (the blast takes enemies with it), dodge late or take cover.'},
-  {id:'pyro',cat:'enemy',name:'Flamethrower Bot',model:'pyro',dmg:'1 heart',hp:'2 · plus extra HP from level 16',weak:'fuel tank on the left shoulder',from:16,pts:'150 · crit +50',
+  {id:'pyro',cat:'enemy',name:'Flamethrower Bot',model:'pyro',dmg:'35 (flame jet)',hp:'2 · plus extra HP from level 16',weak:'fuel tank on the left shoulder',from:16,pts:'150 · crit +50',
     info:'Charges without a laser – instead the floor in front of you glows orange. Then a 1.4 s flame jet that slowly follows you.',tip:'Orange floor = change lanes. Ducking doesn’t protect you from flames.'},
-  {id:'tesla',cat:'enemy',name:'Tesla Coil',model:'tesla',dmg:'1 heart',hp:'3 · plus extra HP from level 16',weak:'orb on top',from:21,pts:'200 · crit 280',
+  {id:'tesla',cat:'enemy',name:'Tesla Coil',model:'tesla',dmg:'30 (lightning)',hp:'3 · plus extra HP from level 16',weak:'orb on top',from:21,pts:'200 · crit 280',
     info:'Rises from the floor, charges with crackling arcs and strikes with lightning that follows you anywhere. Sinks after 3 strikes. When destroyed, the discharge jumps to nearby enemies.',
     tip:'When it flashes: duck – side-stepping doesn’t help. An EMP grenade discharges it instantly.'},
   {id:'dog',cat:'enemy',future:true},{id:'hopper',cat:'enemy',future:true},{id:'grenade',cat:'enemy',future:true},{id:'repair',cat:'enemy',future:true},{id:'sniper',cat:'enemy',future:true},
   {id:'splitter',cat:'enemy',future:true},{id:'medic',cat:'enemy',future:true},{id:'mortar',cat:'enemy',future:true},{id:'cloak',cat:'enemy',future:true},
-  {id:'bulwark',cat:'boss',name:'Bulwark',model:'bulwark',dmg:'½ heart per shot',hp:'50 · phases at 66 % and 33 %',weak:'chest core – only reachable between the rotating shield plates',from:5,pts:'2500 · +30 chips',
+  {id:'bulwark',cat:'boss',name:'Bulwark',model:'bulwark',dmg:'12 per shot',hp:'50 · phases at 66 % and 33 %',weak:'chest core – only reachable between the rotating shield plates',from:5,pts:'2500 · +30 chips',
     info:'Shield mech, boss of sector 1. Fires salvos from two shoulder cannons whose lasers track you. From phase 2 more and faster shields plus reinforcements; in phase 3 the shields switch direction.',
-    tip:'Step aside for each shot of a salvo. Wait for gaps in the shields – shield hits break your crit streak.'},{id:'hive',cat:'boss',name:'Hive',model:'hive',dmg:'kamikaze 1 heart · core salvo ½ heart per shot',hp:'4 engines × 10 + core 30',weak:'glowing engine intakes, then the core under the hull (only while the hatch is open)',from:10,pts:'3000 · +40 chips',
+    tip:'Step aside for each shot of a salvo. Wait for gaps in the shields – shield hits break your crit streak.'},{id:'hive',cat:'boss',name:'Hive',model:'hive',dmg:'kamikaze 40 · core salvo 12 per shot',hp:'4 engines × 10 + core 30',weak:'glowing engine intakes, then the core under the hull (only while the hatch is open)',from:10,pts:'3000 · +40 chips',
     info:'Mothership, boss of sector 2. Launches kamikaze drones from its hangar. After two engines are destroyed it gets faster and adds drone reinforcements. Without engines the core is exposed: it opens up to attack and fires salvos.',
     tip:'Shoot the kamikaze drones first and hit the engine intakes in between. You can only hit the core while it fires – dodge and keep shooting.'},{id:'b15',cat:'boss',future:true,hint:'Boss · level 15'},
   {id:'b20',cat:'boss',future:true,hint:'Boss · level 20'},{id:'b25',cat:'boss',future:true,hint:'Boss · level 25'},{id:'b50',cat:'boss',future:true,hint:'Final Boss · level 50'},
-  {id:'friendly',cat:'special',name:'Green Drone',model:'friendly',dmg:'1 heart (if you hit it)',seen:true,hp:'1',weak:'–',from:2,pts:'−250 if hit',
-    info:'Allied drone. Hitting it costs a heart and 250 points.',tip:'Impulse control: green = hands off.'},
-  {id:'heart',cat:'special',name:'Heart Drone',model:'heart',dmg:'–',seen:true,hp:'1',weak:'–',from:1,pts:'100 · +1 heart',
-    info:'Rare, fast and pink. Shooting it heals one heart.',tip:'Keep an eye on the sky – it’s gone quickly.'},
+  {id:'friendly',cat:'special',name:'Green Drone',model:'friendly',dmg:'20 (if you hit it)',seen:true,hp:'1',weak:'–',from:2,pts:'−250 if hit',
+    info:'Allied drone. Hitting it costs 20 health and 250 points.',tip:'Impulse control: green = hands off.'},
+  {id:'heart',cat:'special',name:'Heart Drone',model:'heart',dmg:'–',seen:true,hp:'1',weak:'–',from:1,pts:'100 · +25 health',
+    info:'Rare, fast and pink. Shooting it heals 25 health.',tip:'Keep an eye on the sky – it’s gone quickly.'},
   {id:'gold',cat:'special',name:'Gold Crystal',model:'gold',dmg:'–',seen:true,hp:'1',weak:'–',from:1,pts:'300 · +5 chips',
     info:'Flies across the screen very fast.',tip:'Track it and fire early.'}
 ];
@@ -4188,6 +4213,8 @@ function renderArcade(){
   slot('s1','Slot 1 · Sidearm',cur[0],WEAPONS,'w');
   if(slotW(2).length)slot('s2','Slot 2 · Rifle',cur[1],WEAPONS,'w');
   slot('g','Grenade',gType(),GRENADES,'g');
+  const gs=document.createElement('button');gs.className='slotCard gearSlot';gs.innerHTML=`<i>Gear</i><b>🦺 Suit L${meta.gear.suit} · 🔷 Shield L${meta.gear.shield}</b><span>${SUIT.plates[meta.gear.suit-1]} plate${SUIT.plates[meta.gear.suit-1]>1?'s':''} (−${SUIT.cut[meta.gear.suit-1]} each) · ${ESHIELD.charges[meta.gear.shield-1]} shield charge${ESHIELD.charges[meta.gear.shield-1]>1?'s':''}</span><small>upgrade in Shop › Gear</small>`;
+  gs.addEventListener('click',()=>{closeArcade();openShop();document.querySelector('.wtab[data-w="gear"]').click()});cs.append(gs);
   // Auswahl für den geöffneten Slot
   const sp=$('slotPick');sp.innerHTML='';sp.classList.toggle('hidden',!slotOpen);
   if(slotOpen){
@@ -4276,10 +4303,10 @@ if(/[?&]test\b/.test(location.search))window.__ra={
     return{kind:boss.kind,hp:boss.hp,maxHp:boss.maxHp,phase:boss.phase,state:boss.bstate,plates:boss.plates?boss.plates.length:0,
       engines:boss.engines?boss.engines.filter(x=>x.alive).length:0,open:boss.openK||0,
       aims:boss.engines?(boss.engines.some(x=>x.alive)?boss.engines.filter(x=>x.alive&&!x.shielded).map(x=>scr(x.intake)):(boss.openK>0.8?[scr(boss.core)]:[])):[]}},
-  info:()=>({state,mode,wave,lives,score,ammo,rtLeft,stats,critStreak,reloading,waveState,maxAmmo,maxLives,shield,chipsRun,slowT,hitStop,fov:camera.fov,parts:partActive,fx:fx.length,version:VERSION}),
+  info:()=>({state,mode,wave,lives,plates,score,ammo,rtLeft,stats,critStreak,reloading,waveState,maxAmmo,maxLives,shield,chipsRun,slowT,hitStop,fov:camera.fov,parts:partActive,fx:fx.length,version:VERSION}),
   bestiary:()=>JSON.parse(JSON.stringify(meta.bestiary)),
   ups:()=>({ups:{...ups},order:upOrder.slice(),rerolls,hand:hand.map(c=>c&&c.id),pickReady,setActive,meta:JSON.parse(JSON.stringify(meta))}),
-  give:id=>applyCard(id),
+  give:id=>{if(id==='heart')heal(25)},heal:n=>heal(n),gear:()=>({hp:lives,plates,maxPlates,shield,shieldMax,suit:meta.gear.suit,es:meta.gear.shield}),
   setWave:n=>{wave=n},
   choose:i=>choosePick(i),
   flipAll:()=>hand.forEach((_,i)=>flipCard(i)),
@@ -4291,7 +4318,8 @@ if(/[?&]test\b/.test(location.search))window.__ra={
   heat:()=>({heat,overheated}),
   loot:()=>({items:meta.items.slice(),equip:JSON.parse(JSON.stringify(meta.equip)),luck:lootLuck,info:lootInfo,targets:!!pickTargets,vis:Object.fromEntries(W_ORDER.map(w=>[w,wModels[w].userData.mods?wModels[w].userData.mods.children.length:0]))}),
   giveItem:(t,tier,w)=>addItem({t,tier},w||null),forgeTab:x=>{fgTab=x;renderForge()},forge:{fuse,salvage,buyFrag,equipTo,unequip,sel:s=>{forgeSel=s;renderShop()}},frags:()=>meta.frags,rollTier:c=>rollTier(c),
-  setHand:ids=>{hand=ids.map(id=>id.startsWith('loot:')?lootCard({t:id.split(':')[1],tier:+id.split(':')[2]}):CARD[id]);renderPick()},chooseTarget:k=>chooseTarget(k),
+  setHand:ids=>{hand=ids.map(id=>{const q=id.split(':');return q[0]==='loot'?lootCard({t:q[1],tier:+q[2]}):q[0]==='sup'?supplyCard(q[1],+q[2]):CARD[id]});renderPick()},
+  setGear:(s,pl,hp)=>{if(s!=null){shield=s;shieldT=0}if(pl!=null)plates=pl;if(hp!=null)lives=hp;hudAll()},chooseTarget:k=>chooseTarget(k),
   setLoadout:(a,b,g)=>{meta.loadout=[a,b];if(g)meta.grenade=g;saveMeta();renderLoadout()},
   gren:()=>({charges:gCharges,type:gType(),owned:ownedG()}),throwG:()=>throwGrenade(),armory:()=>armoryOpen(),closeArmory:()=>closeArmory(),
   stunned:()=>enemies.filter(e=>e.alive&&e.stun>0).length,
