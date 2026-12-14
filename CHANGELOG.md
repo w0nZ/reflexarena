@@ -3,6 +3,19 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## 0.31.0 – 14.12.2026
+Menü & Werkstatt:
+- **Startbildschirm aufgeräumt:** zwei Kacheln **ARCADE** und **AIM TRAINER**, darunter Shop · Werkstatt · Handbuch ·
+  Statistik · Einstellungen. Loadout, „Start ab“ und Tasten-Hinweise sind vom Startbildschirm verschwunden
+  (Tasten stehen im Handbuch)
+- **Arcade-Einsatzvorbereitung:** Sektor-Karten (Name, Level, Neues, Boss, Startpaket; nicht erreichte verdeckt) und
+  Slot-Karten für Einhandwaffe, Gewehr und Granate mit Bild und eingebauten Upgrades – Klick öffnet die Auswahl als Karten
+- **Aim Trainer:** Auswahl als Karten mit Rekord; „Reaktion Pro“ und „Aimtest“ als „bald“ markiert
+- **Shop** (kaufen): Waffen · Granaten · Karten · Verbesserungen (vorher „Upgrades“) · Teile (gegen Fragmente)
+- **Werkstatt** (umbauen) neu: Waffe wählen → Platz anklicken (filtert das Lager) → Teil einbauen. Gleiche Teile
+  gestapelt (×2), direkte Knöpfe für Einbauen, Kombinieren und Zerlegen, Ausbauen am Platz
+- „Wellen“ heißt überall **Arcade**
+
 ## 0.30.0 – 14.12.2026
 Werkstatt-Schmiede:
 - Reiter **Schmiede** (vorher „Ausrüstung“): Platz an einer Waffe oder Teil im Lager anklicken → Aktionen im Detailfeld

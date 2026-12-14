@@ -41,7 +41,7 @@ async def main():
             problems.append(f'Menümusik falsch: {m}')
 
         # --- Wellenmodus: 6 s ohne Gegenwehr, wie viele Leben gehen verloren?
-        await pg.click('#start')
+        await pg.click('#openArcade'); await pg.click('#start')
         await pg.mouse.move(640, 330)
         for _ in range(60):   # Start-Countdown (3 s) abwarten
             if (await pg.evaluate('__ra.info()'))['waveState'] == 'active': break
@@ -141,7 +141,7 @@ async def main():
         await pg.click('#settingsBack')
 
         # --- Reaktionstest per Auto-Aim komplett durchspielen
-        await pg.click('#startRT')
+        await pg.click('#openAim'); await pg.click('#startRT')
         info = await pg.evaluate('__ra.info()')
         if info['mode'] != 'reaction':
             problems.append('Reaktionsmodus startet nicht')

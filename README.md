@@ -89,7 +89,7 @@ und Reichweite – gezielte Schüsse schlagen Dauerfeuer.
 **Waffen-Upgrades:** Nach jeder Welle gibt es Loot in 5 Stufen (Standard bis Mythisch) aus 6 Kategorien – Munition,
 Visier, Lauf, Generator, Chip, Energiezelle. Pro Waffe ein Upgrade je Kategorie, einbauen oder einlagern; alles bleibt
 dauerhaft erhalten. Gute Treffer- und Krit-Quoten erhöhen das Fundglück.
-In der **Schmiede** (Werkstatt) baust du Teile um, kombinierst 2 gleiche zur nächsten Stufe und zerlegst überzählige
+In der **Werkstatt** baust du Teile um (Waffe → Platz → Teil), kombinierst 2 gleiche zur nächsten Stufe und zerlegst überzählige
 in Fragmente, mit denen du gezielt Standard-Teile kaufst.
 
 - **Munition:** Ring ums Fadenkreuz, Display auf der Waffe und Zahl unten rechts; die letzten 3 Schuss

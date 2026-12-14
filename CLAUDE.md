@@ -46,7 +46,8 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Neue Gegner (v0.28): Flammenwerfer-Bot (L16, Positionswechsel), Tesla-Spule (L21, Ducken)
 - Waffen-Upgrades 2.0 (v0.29): Loot in 5 Stufen, 6 Kategorien, dauerhaftes Inventar, Spezialmunition, Fundglück
 - Schmiede (v0.30): Einbauen/Ausbauen, Fusion 2:1 + Chips, Zerlegen in Fragmente, Fragment-Shop
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.30.0**, Details in `CHANGELOG.md`)
+- Menü & Werkstatt (v0.31): Startbildschirm Arcade/Aim Trainer, Arcade-Einsatzvorbereitung, Shop vs. Werkstatt
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.31.0**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -93,6 +94,18 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 Renderer/Szene → Audio (`sfx`) → Musik (`music`) → Zustand + Schwierigkeit (`D`) → Gegner (spawn/build) →
 Effekte (Partikel, Tracer, schwebender Text) → HUD → Schießen/Treffer → Gegner-Update →
 Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm) → Eingaben
+
+### Menü & Werkstatt (v0.31)
+- Startbildschirm `#menu`: `#openArcade`, `#openAim`, Navigation `#openShop`, `#openForge`, `#openBest`, `#openStats`, `#openSettings`.
+  Testmodus-Panel bleibt im Menü (nur `?dev`).
+- Arcade `#arcade`: `renderArcade()` – Sektor-Karten `.secCard` (`arcSector`, gesperrt ab `meta.sectorMax+1`, Texte `SECTOR_INFO`,
+  Boss aus `BOSSES`), Slot-Karten `.slotCard` (`slotOpen` = s1/s2/g → Auswahl `#slotPick` mit `gearCard`), `#start` startet.
+  `startGame` nimmt `arcSector` statt der alten Auswahlliste. `renderLoadout`/`renderSectorSel` rendern nur noch die Arcade-Seite.
+- Aim Trainer `#aim`: `#startRT`, Rekord `#aimBest`, Platzhalter-Karten.
+- Shop `#shop`: Reiter weapons, gren, cards, ups („Verbesserungen“), parts (`renderFragShop`, `#shopMsg`).
+- Werkstatt `#forge`: `renderForge()` mit `fgW` (Waffe), `fgCat` (Platz-Filter); Spalten `#fgWeapons`, `#fgCenter` (Vorschau +
+  `.fgSlot`), `#fgStore` (Filter-Chips, Stapel `.fgItem` nach Typ+Stufe). Aktionen wie v0.30 (`equipTo` prüft `fits`).
+- Tests: Start über `#openArcade` → `#start` bzw. `#openAim` → `#startRT`.
 
 ### Schmiede (v0.30)
 - Werkstatt-Reiter `gear` = „Schmiede“: `renderForge()` (aus `renderShop`) baut Waffen × 6 Plätze (`slotEl`, Buttons `.gslot`),
@@ -621,8 +634,9 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     | v0.28 | (erledigt, v0.28.0) **Flammenwerfer-Bot + Tesla-Bot** (Angriffsarten Flamme = Dauerstrahl, nur Positionswechsel; Blitz = springt über, Ducken) – nutzen das Robotermodell |
     | v0.29 | (erledigt, v0.29.0) **Waffen-Upgrades 2.0:** Loot in 5 Stufen, 6 Kategorien, Spezialmunition, Fundglück, dauerhaftes Inventar |
     | v0.30 | (erledigt, v0.30.0) **Werkstatt-Schmiede:** Inventar, Waffen umbauen, Fusion (2:1 + Chips), Zerlegen in Fragmente |
-    | v0.31 | **Elemente:** Eis und Feuer (Zustände an Gegnern), Element-Kombos statt Sets |
-    | v0.32 | **Sektoren mit eigenem Spielgefühl** (Mechanik statt Grafik): Gegner-Schwerpunkt, Modifikator/Gefahr und Musik-Variante pro Sektor, günstige Optik (Licht, Nebel, Partikel) |
+    | v0.31 | (erledigt, v0.31.0) **Menü & Werkstatt:** Startbildschirm Arcade/Aim Trainer, Einsatzvorbereitung mit Sektor-/Slot-Karten, Shop (kaufen) und Werkstatt (umbauen) getrennt |
+    | v0.32 | **Elemente:** Eis und Feuer (Zustände an Gegnern), Element-Kombos statt Sets |
+    | v0.33 | **Sektoren mit eigenem Spielgefühl** (Mechanik statt Grafik): Gegner-Schwerpunkt, Modifikator/Gefahr und Musik-Variante pro Sektor, günstige Optik (Licht, Nebel, Partikel) |
     | → | **Godot-Entscheidung** (spätestens hier; vorher optional ein kleiner Godot-Prototyp zum Vergleich) |
     | danach | Je nach Entscheidung in Godot oder weiter im Web: Bosse Twin Sentinels, Juggernaut, Phantom, Mk II, **Overmind** (W50); Gegner Roboterhund, Frösche, Granaten-Bot, Self-Repair-Bot, Scharfschütze, Mörser, Tarn; echte 3D-Modelle; Sektor-Optik komplett; Karten mit sichtbarer Wirkung; Jahreszeiten/Events; Spielernamen + Rangliste (Steam); neues Menü-Design |
   - **Feedback Raphael (12.12.2026, 20:44), für später einplanen:**
