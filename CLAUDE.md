@@ -108,6 +108,7 @@ Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm
 - Tests: Start über `#openArcade` → `#start` bzw. `#openAim` → `#startRT`.
 - v0.31.1: Werkstatt-Lager = alle Items außer denen der gewählten Waffe (verbaute einzeln mit „Hierher umbauen“, freie gestapelt).
   Kein Startpaket mehr (`startPicks = 0`). Spinne: `addSpiderLegs(g)` (8 Beine, `userData.ph` für Dreibein-Gang).
+  Mörser ohne direkten Gegner-Treffer: landet beim ersten Gegner mit ≤ 1,8 m seitlichem Abstand zur Ziellinie, sonst 2,5 m hinter dem Hindernis.
   Waffen-Namen englisch (eigene, an Destiny/Halo angelehnt). Balancing-Messung immer auch ab Level 26 (`START=26` im Bot):
   bei Level 6–8 haben Gegner 1–2 HP, dort gewinnt nur die Feuerrate.
 

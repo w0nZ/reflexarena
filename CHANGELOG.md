@@ -11,6 +11,8 @@ Fixes & Balancing (Feedback Fabian):
 - **Kein Startpaket mehr** beim Einstieg in späteren Sektoren – Karten und Loot gibt es nur nach geschafften Wellen
   (späterer Einstieg weiterhin −25 % Chips)
 - **Spinne (Läufer) mit 8 Beinen**, Gang im Dreibein-Wechsel
+- **Mortar Shell trifft zuverlässiger hinter Deckung:** landet beim ersten Gegner, an dem die Ziellinie vorbeiläuft – auch hinter
+  mehreren Kisten (vorher oft zu kurz hinter der ersten Kiste)
 - **Englische Waffennamen:** Spark Sidearm, Verdict Hand Cannon, Helix Pulse Rifle, Magma Auto Rifle, Horizon Scout Rifle,
   Havoc Scattergun, Comet Railgun; Granaten Frag Grenade, EMP Grenade, Mortar Shell
 - **Balancing:** Einhandwaffen sind Einstiegswaffen, Gewehre machen deutlich mehr Schaden. Spark Sidearm 0,8 · Hand Cannon

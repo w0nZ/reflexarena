@@ -2796,8 +2796,16 @@ function throwGrenade(){
   if(gCharges<=0){sfx.empty();showLine('KEINE GRANATEN','info');return}
   gCharges--;const type=gType(),g=GRENADES[type];
   // Mörser fliegt über Deckung: Ziel = erster Gegner auf der Ziellinie (auch hinter Kisten); sonst erstes Hindernis
-  const hs=castAt(cx,cy-kickY),he=type==='mortar'&&hs.find(x=>x.object.userData.e),h=he||hs[0],to=h?h.point.clone():ray.ray.at(25,V());
-  if(type==='mortar'&&!he&&h){const d=ray.ray.direction.clone();d.y=0;d.normalize();to.addScaledVector(d,2.5);to.y=0.6}   // landet hinter der Deckung
+  const hs=castAt(cx,cy-kickY),he=type==='mortar'&&hs.find(x=>x.object.userData.e),h=he||hs[0];let to=h?h.point.clone():ray.ray.at(25,V());
+  if(type==='mortar'&&!he){
+    // kein Gegner direkt getroffen: erster Gegner, an dem die Ziellinie seitlich ≤ 1,8 m vorbeiläuft (auch hinter mehreren Kisten),
+    // sonst 2,5 m hinter dem ersten Hindernis
+    const o=ray.ray.origin,d=ray.ray.direction.clone();d.y=0;d.normalize();let best=null;
+    for(const e of enemies){if(!e.alive||!['robot','tesla','drone','runner','kamikaze'].includes(e.type))continue;
+      const c=centerOf(e),vx=c.x-o.x,vz=c.z-o.z,al=vx*d.x+vz*d.z,lat=Math.hypot(vx-d.x*al,vz-d.z*al);
+      if(al>2&&lat<1.8&&(!best||al<best))best=al}
+    if(best)to=V(o.x+d.x*best,0.6,o.z+d.z*best);else if(h){to.addScaledVector(d,2.5);to.y=0.6}
+  }
   updRay();
   const from=muzzle.getWorldPosition(V()).add(V(0,-0.1,0));
   const m=new THREE.Mesh(G.orb,new THREE.MeshBasicMaterial({color:g.col}));m.scale.setScalar(1.3);m.position.copy(from);scene.add(m);
