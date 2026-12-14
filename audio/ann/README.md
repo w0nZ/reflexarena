@@ -92,6 +92,8 @@ Multikill 4 > Reaktion 3 > Combo 2 > Krit 1.
 | `newenemy_friendly` | Friendly units in the area. Hold your fire | Ablauf (5) | erste grüne Drohne |  |
 | `newenemy_peeker` | Scouts in cover | Ablauf (5) | erster Späher |  |
 | `newenemy_armoredDrone` | Armored drones detected | Ablauf (5) | erste gepanzerte Drohne |  |
+| `newenemy_pyro` | Flamethrower units detected | Ablauf (5) | erster Flammenwerfer-Bot | |
+| `newenemy_tesla` | Tesla coil detected. Take cover | Ablauf (5) | erste Tesla-Spule | |
 | `critical` | Critical damage | Warnung (6) | nur noch 1 Herz |  |
 | `friendlyfire` | Friendly fire | Warnung (6) | grüne Drohne getroffen |  |
 | `liferestored` | Life restored | Warnung (6) | Herz zurück | 2–3 |

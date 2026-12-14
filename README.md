@@ -118,6 +118,7 @@ Die aktuellen Aufnahmen sind mit Kokoro TTS generiert (`tools/ann_voice.py`, Kok
 - **Grüne Drohnen** nicht treffen → Impulskontrolle
 - **Goldene Kristalle** → Bonus und Extraleben
 - **Schild-Roboter** (ab Welle 6) und **Kamikaze-Drohnen** (ab Welle 11)
+- **Flammenwerfer-Bots** (ab Level 16): orange Boden = Position wechseln · **Tesla-Spulen** (ab Level 21): Blitz = abtauchen
 
 ## Bosse
 
