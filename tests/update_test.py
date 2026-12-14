@@ -43,7 +43,7 @@ async def main():
         await pg.route('**/index.html*', lambda r: r.fulfill(body=NEW_HTML, content_type='text/html'))
 
         # 1) Ergebnisbildschirm: nur Hinweis, kein Reload
-        await pg.click('#startRT'); await pg.wait_for_timeout(300)
+        await pg.click('#openAim'); await pg.click('#startRT'); await pg.wait_for_timeout(300)
         await pg.evaluate('__ra.checkUpdate()'); await pg.wait_for_timeout(300)
         if not await pg.locator('#upd').is_hidden():
             problems.append('Hinweis erscheint mitten im Spiel')

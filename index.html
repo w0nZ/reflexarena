@@ -256,6 +256,47 @@ button.gslot{font:500 11px Inter;letter-spacing:0;text-transform:none;text-align
 .lcard.on{background:color-mix(in srgb,var(--wc) 22%,#0b1224);border-color:var(--wc);color:#fff;box-shadow:0 0 12px color-mix(in srgb,var(--wc) 40%,transparent)}
 #armory .loadout{max-width:760px}
 
+/* ---- Menü & Werkstatt (v0.31) ---- */
+.secCards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px}
+@media(max-width:900px){.secCards{grid-template-columns:repeat(2,1fr)}}
+.secCard{--sc:#35e0ff;font:500 11px Inter;text-align:left;display:flex;flex-direction:column;gap:3px;padding:9px;min-height:150px;border-radius:12px;background:linear-gradient(180deg,color-mix(in srgb,var(--sc) 16%,#0b1224),#090e1d);border:2px solid color-mix(in srgb,var(--sc) 45%,transparent);color:#c8d6f0;box-shadow:none;letter-spacing:0;text-transform:none}
+.secCard i{font:800 9px Inter;letter-spacing:1px;color:var(--sc);font-style:normal}.secCard b{font:400 14px 'Russo One';color:#fff}.secCard span{color:#9fb3d9}.secCard p{margin:2px 0;line-height:1.35}
+.secCard em{font-style:normal;color:#ffc93a}.secCard small{color:#7f93b8;font-size:10px;margin-top:auto}
+.secCard.on{border-color:var(--sc);box-shadow:0 0 18px color-mix(in srgb,var(--sc) 50%,transparent);transform:translateY(-2px)}
+.secCard.locked{background:#0a0f1e;border-style:dashed;border-color:#3a4766;cursor:default}.secCard.locked b{color:#56657f}
+.slotCards{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.slotCard{--wc:#35e0ff;width:200px;display:flex;flex-direction:column;gap:3px;align-items:center;padding:9px;border-radius:14px;background:linear-gradient(180deg,#121b33,#090e1d);border:2px solid color-mix(in srgb,var(--wc) 55%,transparent);box-shadow:none;font:500 12px Inter;color:#c8d6f0;letter-spacing:0;text-transform:none}
+.slotCard i{font:800 10px Inter;letter-spacing:1px;color:var(--wc);font-style:normal;text-transform:uppercase}.slotCard b{font:400 15px 'Russo One';color:#fff}.slotCard em{font-style:normal;font-size:15px}.slotCard small{color:#7f93b8}
+.slotCard.on{box-shadow:0 0 16px color-mix(in srgb,var(--wc) 45%,transparent);border-color:var(--wc)}
+.scPic{height:80px;width:100%;border-radius:9px;background:radial-gradient(circle at 50% 60%,#1b2a50,#0a0f1e);display:grid;place-items:center;overflow:hidden}.scPic img{max-width:100%;max-height:100%}
+.slotPick{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:10px;margin:6px 0 12px;text-align:left}
+.gcard.pickable{cursor:pointer}.gcard.pickable:hover{transform:translateY(-2px)}.gcard.chosen{outline:2px solid #fff}
+.arcGo{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:6px}
+.aimCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px;margin-bottom:16px;text-align:left}
+.aimCard{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:14px;border:2px solid rgba(255,58,138,.5);background:linear-gradient(180deg,#1b1230,#090e1d)}
+.aimCard b{font:400 18px 'Russo One';color:#fff}.aimCard p{margin:0;font-size:13px;color:#c8d6f0;line-height:1.4}.aimBest{font:700 12px Inter;color:#ffc93a}.aimCard button{margin-top:auto}
+.aimCard.soon{border-style:dashed;border-color:#3a4766;opacity:.6}
+.forgeGrid{display:grid;grid-template-columns:200px 1fr 340px;gap:14px;text-align:left;margin-bottom:10px;align-items:start}
+@media(max-width:1000px){.forgeGrid{grid-template-columns:1fr}}
+.fgCol{display:flex;flex-direction:column;gap:6px}.fgh{margin:0 0 4px;font:400 15px 'Russo One';color:#fff}
+.fgW{--wc:#35e0ff;display:flex;gap:8px;align-items:center;text-align:left;padding:7px 10px;min-height:0;border-radius:10px;background:rgba(20,30,55,.6);border:1px solid rgba(127,141,176,.3);box-shadow:none;font:600 13px Inter;color:#c8d6f0;letter-spacing:0;text-transform:none}
+.fgW i{font-style:normal;font-size:18px}.fgW small{display:block;font-size:10px;color:#7f93b8;font-weight:500}.fgW.on{border-color:var(--wc);background:color-mix(in srgb,var(--wc) 18%,#0b1224);color:#fff}
+.fgPic{height:150px;border-radius:12px;background:radial-gradient(circle at 50% 60%,#1b2a50,#0a0f1e);display:grid;place-items:center;overflow:hidden}.fgPic img{max-width:100%;max-height:100%}
+.fgSlots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.fgSlot{--tc:#3a4766;cursor:pointer;display:flex;flex-direction:column;gap:3px;padding:7px;border-radius:10px;border:1px solid var(--tc);background:rgba(10,15,30,.6);font-size:12px;color:#dbe6ff;min-height:74px}
+.fgSlot i{font:800 9px Inter;letter-spacing:.5px;text-transform:uppercase;color:var(--tc);font-style:normal}.fgSlot em{font-style:normal;color:var(--tc);font-size:11px}.fgSlot.on{outline:2px solid #fff}
+.fgFilter{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.fgFilter .fgh{width:100%}
+.chipF{font:600 11px Inter;padding:3px 8px;min-height:0;border-radius:7px;background:rgba(20,30,55,.6);color:#9fb3d9;border:1px solid rgba(127,141,176,.3);box-shadow:none;letter-spacing:0;text-transform:none}.chipF.on{background:var(--cy);color:#05070d}
+.fgItem{--tc:#35e0ff;padding:8px 10px;border-radius:10px;border:1px solid var(--tc);background:rgba(10,15,30,.7);display:flex;flex-direction:column;gap:3px}
+.fgItem b{font:400 13px 'Russo One';color:#fff}.fgItem .cnt{color:var(--tc)}.fgItem em{font-style:normal;font-size:11px;color:var(--tc)}.fgItem p{margin:0;font-size:12px;color:#c8d6f0}
+.fgBtns{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+button.mini2{font:600 11px Inter;padding:4px 9px;min-height:0;border-radius:7px;background:rgba(53,224,255,.12);color:#9fe8ff;border:1px solid rgba(53,224,255,.35);box-shadow:none;letter-spacing:0;text-transform:none}
+button.mini2.pri{background:var(--cy);color:#05070d}button.mini2:disabled{opacity:.4;cursor:default}
+.fgItem.myth,.fgSlot.myth{animation:myth 2.4s linear infinite}
+.secCard:hover,.slotCard:hover,.fgW:hover{background:linear-gradient(180deg,#1a2644,#0d1428);color:#dbe6ff;filter:brightness(1.12)}
+.secCard.locked:hover{background:#0a0f1e;filter:none}
+.chipF:hover{background:rgba(53,224,255,.2);color:#fff}button.mini2:hover:not(:disabled){filter:brightness(1.2)}
+
 /* ---- Enzyklopädie (v0.16) ---- */
 .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));grid-auto-rows:1fr;gap:12px;margin-bottom:16px;text-align:left}   /* alle Karten gleich groß */
 .bcard{border:2px solid rgba(53,224,255,.45);border-radius:14px;background:linear-gradient(180deg,#121b33,#090e1d);padding:10px;display:flex;flex-direction:column;gap:5px;box-shadow:0 0 16px rgba(53,224,255,.15)}
@@ -423,14 +464,13 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
       <span class="hint">Werkstatt: ∞ Chips · Im Spiel: K = Welle überspringen · Pause: Karten geben, Gegner spawnen</span>
       <div id="devSounds" class="devsnd"><b>Sound-Test</b></div>
     </div>
-    <div id="loadoutRow" class="loadout hidden"><div class="lhead">LOADOUT <span>Q / Mausrad wechselt · Rechtsklick wirft</span></div><div id="lpick"></div></div>
-    <div id="sectorRow" class="sens hidden"><label for="sectorSel">Start ab</label><select id="sectorSel"></select><span></span></div>
     <div class="modes">
-      <div><button id="start">WELLEN</button><p>Arcade-Modus mit Deckung, Gegenfeuer und steigendem Tempo</p></div>
-      <div><button id="startRT" class="alt">REAKTIONSTEST</button><p>60 Sekunden, nur Pop-up-Ziele, saubere Messung</p></div>
+      <div><button id="openArcade">ARCADE</button><p>10 Sektoren, Bosse, Loot – mit Deckung und Gegenfeuer</p></div>
+      <div><button id="openAim" class="alt">AIM TRAINER</button><p>Reaktionstest mit sauberer Messung (Aimtest folgt)</p></div>
     </div>
     <div class="nav">
-      <button class="sec" id="openShop">Werkstatt</button>
+      <button class="sec" id="openShop">Shop</button>
+      <button class="sec" id="openForge">Werkstatt</button>
       <button class="sec" id="openBest">Handbuch</button>
       <button class="sec" id="openStats">Statistik</button>
       <button class="sec" id="openSettings">Einstellungen</button>
@@ -438,6 +478,40 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
     <p class="newHint" id="newHint">Neu hier? Steuerung, Regeln, Gegner und Waffen findest du im <b>Handbuch</b>.</p>
     <div class="best" id="best"></div>
     <div class="ver" id="ver"></div>
+  </div>
+</div>
+<div id="arcade" class="screen hidden">
+  <div class="panel wide">
+    <h1 class="h2">ARCADE</h1>
+    <p class="sub small">Einsatzvorbereitung: Sektor und Loadout wählen.</p>
+    <h3 class="sh3">Sektor</h3>
+    <div id="secCards" class="secCards"></div>
+    <h3 class="sh3">Loadout</h3>
+    <div id="slotCards" class="slotCards"></div>
+    <div id="slotPick" class="slotPick hidden"></div>
+    <div class="arcGo"><button id="start">EINSATZ STARTEN</button><button class="sec" id="arcBack">Zurück</button></div>
+  </div>
+</div>
+<div id="aim" class="screen hidden">
+  <div class="panel wide">
+    <h1 class="h2">AIM TRAINER</h1>
+    <p class="sub small">Reine Messung ohne Upgrades – vergleichbar von Runde zu Runde.</p>
+    <div class="aimCards">
+      <div class="aimCard"><b>⏱️ Reaktionstest</b><p>60 Sekunden, immer genau ein Ziel. Gemessen wird die Zeit vom Auftauchen bis zum Treffer.</p><span id="aimBest" class="aimBest"></span><button id="startRT" class="alt">STARTEN</button></div>
+      <div class="aimCard soon"><b>⚡ Reaktion Pro</b><p>Reine Reaktionsmessung über viele Durchgänge (Signal → Klick), Ø, Median, Streuung.</p><span class="aimBest">Bald</span></div>
+      <div class="aimCard soon"><b>🎯 Aimtest</b><p>Flicks und Tracking: Ziele pro Minute, Genauigkeit, Zeit pro Ziel.</p><span class="aimBest">Bald</span></div>
+    </div>
+    <button class="sec" id="aimBack">Zurück</button>
+  </div>
+</div>
+<div id="forge" class="screen hidden">
+  <div class="panel wide">
+    <h1 class="h2">WERKSTATT</h1>
+    <p class="sub small">Waffe wählen → Platz anklicken → Teil einbauen. Zwei gleiche Teile derselben Stufe lassen sich zur nächsten Stufe kombinieren.</p>
+    <div id="forgeChips" class="chips"></div>
+    <div class="forgeGrid"><div id="fgWeapons" class="fgCol"></div><div id="fgCenter" class="fgCol"></div><div id="fgStore" class="fgCol"></div></div>
+    <div id="forgeMsg" class="fsMsg"></div>
+    <button class="sec" id="forgeBack">Zurück</button>
   </div>
 </div>
 <div id="settings" class="screen hidden">
@@ -489,14 +563,14 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
 </div>
 <div id="shop" class="screen hidden">
   <div class="panel wide">
-    <h1 class="h2">WERKSTATT</h1>
-    <p class="sub">Chips sammelst du im Wellenmodus (Kills, Krits, geschaffte Wellen). Hier tauschst du sie gegen dauerhafte Verbesserungen und neue Karten.</p>
-    <div id="shopChips" class="chips"></div>
-    <div class="tabs wtabs"><button class="wtab on" data-w="weapons">Waffen</button><button class="wtab" data-w="gren">Granaten</button><button class="wtab" data-w="gear">Schmiede</button><button class="wtab" data-w="ups">Upgrades</button><button class="wtab" data-w="cards">Karten</button></div>
+    <h1 class="h2">SHOP</h1>
+    <p class="sub">Chips sammelst du im Arcade-Modus (Kills, Krits, geschaffte Wellen). Hier kaufst du Waffen, Granaten, Karten, Verbesserungen und Teile.</p>
+    <div id="shopChips" class="chips"></div><div id="shopMsg" class="fsMsg"></div>
+    <div class="tabs wtabs"><button class="wtab on" data-w="weapons">Waffen</button><button class="wtab" data-w="gren">Granaten</button><button class="wtab" data-w="cards">Karten</button><button class="wtab" data-w="ups">Verbesserungen</button><button class="wtab" data-w="parts">Teile</button></div>
     <div class="wpane" data-w="weapons"><p class="sub small">Gekaufte Waffen wählst du vor dem Start im Loadout: Slot 1 Einhandwaffe, Slot 2 Gewehr. Nach jedem Sektor kannst du in der Waffenkammer tauschen.</p><div id="shopWeapons" class="ggrid"></div></div>
     <div class="wpane hidden" data-w="gren"><p class="sub small">Granaten wirfst du mit der rechten Maustaste: 2 Ladungen pro Welle (max. 3), +1 alle 10 Kills.</p><div id="shopGren" class="ggrid"></div></div>
-    <div class="wpane hidden" data-w="gear"><p class="sub small">Waffen-Upgrades findest du als Loot nach den Wellen. Klick auf einen Platz oder ein Teil: einbauen, ausbauen, kombinieren (2 gleiche → nächste Stufe) oder zerlegen.</p><div id="forgeSel" class="forgeSel"></div><div id="gearList"></div><div id="fragShop"></div></div>
-    <div class="wpane hidden" data-w="ups"><p class="sub small">Dauerhafte Verbesserungen für jeden Run.</p><div id="shopGrid" class="shopGrid"></div></div>
+    <div class="wpane hidden" data-w="ups"><p class="sub small">Dauerhafte Verbesserungen für jeden Arcade-Run.</p><div id="shopGrid" class="shopGrid"></div></div>
+    <div class="wpane hidden" data-w="parts"><p class="sub small">Standard-Teile gegen Fragmente – Fragmente bekommst du beim Zerlegen in der Werkstatt. Gekaufte Teile landen im Lager.</p><div id="fragShop"></div></div>
     <div class="wpane hidden" data-w="cards"><p class="sub small">Freigeschaltete Karten können nach jeder Welle gezogen werden.</p><div id="cardGrid" class="cardGrid"></div></div>
     <button class="sec" id="shopBack">Zurück</button>
   </div>
@@ -506,7 +580,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
     <h1 class="h2">STATISTIK</h1>
     <div class="tabs" role="tablist">
       <button class="tab on" role="tab" data-m="reaction" aria-selected="true">Reaktionstest</button>
-      <button class="tab" role="tab" data-m="waves" aria-selected="false">Wellen</button>
+      <button class="tab" role="tab" data-m="waves" aria-selected="false">Arcade</button>
     </div>
     <div class="tiles" id="stTiles"></div>
     <div class="card">
@@ -559,7 +633,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
 <script>
 {
 // Version: bei jeder Änderung am Spiel erhöhen (einzige Quelle, auch für den Update-Check)
-const VERSION='0.30.0',VERSION_DATE='14.12.2026';
+const VERSION='0.31.0',VERSION_DATE='14.12.2026';
 // Testmodus (index.html?dev): unendlich Chips, alles frei, Startwelle wählbar, eigener Spielstand, nichts wird gewertet
 const DEV=/[?&]dev\b/.test(location.search);
 const META_KEY=DEV?'reflexArenaMetaDev':'reflexArenaMeta';
@@ -2529,7 +2603,7 @@ function whereEq(u){for(const w in meta.equip)for(const c in meta.equip[w])if(me
 const fits=(it,w)=>!UPG[it.t].wpn||UPG[it.t].wpn===w;
 const canFrag=n=>DEV||meta.frags>=n;
 function fusePartner(it){return meta.items.filter(x=>x!==it&&x.t===it.t&&x.tier===it.tier).sort((a,b)=>!!whereEq(a.u)-!!whereEq(b.u))[0]}
-function equipTo(u,w){const it=itemOf(u),cat=UPG[it.t].cat,from=whereEq(u);if(from)delete meta.equip[from.w][from.cat];(meta.equip[w]||(meta.equip[w]={}))[cat]=u;forgeDone('Eingebaut: '+UPG[it.t].name+' → '+WEAPONS[w].name)}
+function equipTo(u,w){const it=itemOf(u);if(!it||!fits(it,w))return;const cat=UPG[it.t].cat,from=whereEq(u);if(from)delete meta.equip[from.w][from.cat];(meta.equip[w]||(meta.equip[w]={}))[cat]=u;forgeDone('Eingebaut: '+UPG[it.t].name+' → '+WEAPONS[w].name)}
 function unequip(u){const from=whereEq(u);if(from){delete meta.equip[from.w][from.cat];forgeDone('Ins Lager: '+UPG[itemOf(u).t].name)}}
 function fuse(u){
   const it=itemOf(u),pt=fusePartner(it),cost=FUSE_COST[it.tier];if(!pt||it.tier>=4||!canPay(cost))return;
@@ -2537,52 +2611,61 @@ function fuse(u){
   if(pw&&!whereEq(u))meta.equip[pw.w][pw.cat]=u;else if(pw)delete meta.equip[pw.w][pw.cat];
   sfx.legend();forgeDone(`Fusion: ${UPG[it.t].name} → ${TIERS[it.tier].n}`);
 }
-function salvage(u){const it=itemOf(u);if(!it||whereEq(u))return;meta.items=meta.items.filter(x=>x!==it);meta.frags+=SALVAGE[it.tier];forgeSel=null;sfx.clang();forgeDone(`Zerlegt: +${SALVAGE[it.tier]} Fragmente`)}
-function buyFrag(t){if(!canFrag(FRAG_BUY))return;if(!DEV)meta.frags-=FRAG_BUY;const it={u:++meta.uid,t,tier:0};meta.items.push(it);forgeSel={u:it.u};sfx.choose();forgeDone('Gekauft: '+UPG[t].name)}
-function forgeDone(msg){saveMeta();renderShop();const s=$('forgeMsg');if(s&&msg)s.textContent=msg}
+function salvage(u){const it=itemOf(u);if(!it||whereEq(u))return;meta.items=meta.items.filter(x=>x!==it);meta.frags+=SALVAGE[it.tier];sfx.clang();forgeDone(`Zerlegt: +${SALVAGE[it.tier]} Fragmente`)}
+function buyFrag(t){if(!canFrag(FRAG_BUY))return;if(!DEV)meta.frags-=FRAG_BUY;const it={u:++meta.uid,t,tier:0};meta.items.push(it);sfx.choose();saveMeta();const m=$('shopMsg');if(m)m.textContent='Gekauft: '+UPG[t].name+' – liegt im Lager (Werkstatt)'}
+function forgeDone(msg){saveMeta();renderForge();if(!$('shop').classList.contains('hidden'))renderShop();const s=$('forgeMsg');if(s&&msg)s.textContent=msg}
+let fgW=null,fgCat=null;
+const hexCol=c=>'#'+c.toString(16).padStart(6,'0');
 const tierCss=t=>`--tc:${TIERS[t].c}`;
-function slotEl(it,label,sel,onClick){
-  const d=document.createElement('button');d.className='gslot'+(sel?' sel':'')+(it&&it.tier===4?' myth':'');d.style.cssText=it?tierCss(it.tier):'';
-  d.innerHTML=`<i>${label}</i>${it?UPG[it.t].ic+' '+UPG[it.t].name+' · '+TIERS[it.tier].n:'– frei –'}`;d.addEventListener('click',onClick);return d;
-}
 function renderForge(){
-  const gl=$('gearList');gl.innerHTML='';
-  for(const w of owned()){const x=WEAPONS[w],row=document.createElement('div');row.className='gearRow';row.style.setProperty('--wc','#'+x.col.toString(16).padStart(6,'0'));
-    const b=document.createElement('b');b.textContent=x.ic+' '+x.name;row.append(b);
-    for(const[c,n]of Object.entries(UCAT)){const u=meta.equip[w]&&meta.equip[w][c],it=u&&itemOf(u);
-      row.append(slotEl(it,n,forgeSel&&(it?forgeSel.u===u:forgeSel.w===w&&forgeSel.cat===c),()=>{forgeSel=it?{u}:{w,cat:c};renderShop()}))}
-    gl.append(row)}
-  const store=meta.items.filter(it=>!whereEq(it.u)).sort((a,b)=>UPG[a.t].cat.localeCompare(UPG[b.t].cat)||a.t.localeCompare(b.t)||b.tier-a.tier);
-  const sh=document.createElement('h4');sh.className='rhead';sh.textContent=`Lager · ${store.length} Teile · ◇ ${DEV?'∞':meta.frags} Fragmente`;gl.append(sh);
-  const sg=document.createElement('div');sg.className='storeGrid';
-  for(const it of store){const el=slotEl(it,UCAT[UPG[it.t].cat]+(fusePartner(it)&&it.tier<4?' · ⚡ Fusion':''),forgeSel&&forgeSel.u===it.u,()=>{forgeSel={u:it.u};renderShop()});sg.append(el)}
-  if(!store.length)sg.innerHTML='<p class="sub small">Noch leer – wähle nach einer Welle „Einlagern“ oder kaufe Teile mit Fragmenten.</p>';gl.append(sg);
-  // Detailfeld
-  const fs=$('forgeSel');fs.innerHTML='';
-  const head=(html)=>{const h=document.createElement('div');h.className='fsHead';h.innerHTML=html;fs.append(h)};
-  const btn=(txt,on,dis)=>{const b=document.createElement('button');b.className='sec small';b.textContent=txt;b.disabled=!!dis;b.addEventListener('click',on);fs.append(b);return b};
-  if(!forgeSel){head('<span class="sub small">Platz oder Teil anklicken …</span>')}
-  else if(forgeSel.u){
-    const it=itemOf(forgeSel.u);if(!it){forgeSel=null;return renderForge()}
-    const u=UPG[it.t],at=whereEq(it.u),pt=fusePartner(it);
-    head(`<b style="color:${TIERS[it.tier].c}">${u.ic} ${u.name} · ${TIERS[it.tier].n}</b><span>${UCAT[u.cat]}${u.wpn?' · nur '+WEAPONS[u.wpn].name:''} · ${at?'verbaut: '+WEAPONS[at.w].name:'im Lager'}</span><span class="fsd">${u.d(it.tier)}</span>`);
-    for(const w of owned())if(fits(it,w)&&!(at&&at.w===w))btn('Einbauen: '+WEAPONS[w].ic+' '+WEAPONS[w].name,()=>equipTo(it.u,w));
-    if(at)btn('Ausbauen',()=>unequip(it.u));
-    if(it.tier<4)btn(pt?`Fusion → ${TIERS[it.tier+1].n} (${FUSE_COST[it.tier]} ◆)`:'Fusion: zweites gleiches Teil fehlt',()=>fuse(it.u),!pt||!canPay(FUSE_COST[it.tier]));
-    if(!at)btn(`Zerlegen (+${SALVAGE[it.tier]} ◇)`,()=>salvage(it.u));
-  }else{
-    const{w,cat}=forgeSel,opts=store.filter(it=>UPG[it.t].cat===cat&&fits(it,w));
-    head(`<b>${WEAPONS[w].ic} ${WEAPONS[w].name} · ${UCAT[cat]}</b><span>${opts.length?'Passende Teile aus dem Lager:':'Kein passendes Teil im Lager.'}</span>`);
-    for(const it of opts)btn(`${UPG[it.t].ic} ${UPG[it.t].name} · ${TIERS[it.tier].n}`,()=>equipTo(it.u,w));
+  const o=owned();if(!o.includes(fgW))fgW=o[0];
+  $('forgeChips').innerHTML=`◆ ${DEV?'∞':meta.chips} Chips · ◇ ${DEV?'∞':meta.frags} Fragmente`;
+  // links: Waffen
+  const wl=$('fgWeapons');wl.innerHTML='<h4 class="fgh">Waffen</h4>';
+  for(const w of o){const x=WEAPONS[w],n=Object.values(meta.equip[w]||{}).filter(Boolean).length,b=document.createElement('button');
+    b.className='fgW'+(w===fgW?' on':'');b.style.setProperty('--wc',hexCol(x.col));b.innerHTML=`<i>${x.ic}</i><span>${x.name}<small>${n}/6 Plätze belegt</small></span>`;
+    b.addEventListener('click',()=>{fgW=w;fgCat=null;renderForge()});wl.append(b)}
+  // Mitte: Waffe + 6 Plätze
+  const x=WEAPONS[fgW],c=$('fgCenter'),src=previewImg('w:'+fgW);
+  c.innerHTML=`<h4 class="fgh" style="color:${hexCol(x.col)}">${x.ic} ${x.name}</h4><div class="fgPic">${src?`<img src="${src}" alt="">`:''}</div><div class="fgSlots"></div>`;
+  const sl=c.querySelector('.fgSlots');
+  for(const[cat,n]of Object.entries(UCAT)){
+    const u=meta.equip[fgW]&&meta.equip[fgW][cat],it=u&&itemOf(u),d=document.createElement('div');
+    d.className='fgSlot'+(fgCat===cat?' on':'')+(it&&it.tier===4?' myth':'');d.style.cssText=it?tierCss(it.tier):'';
+    d.innerHTML=`<i>${n}</i><span>${it?UPG[it.t].ic+' '+UPG[it.t].name+'<br><em>'+TIERS[it.tier].n+'</em>':'– frei –'}</span>`;
+    d.addEventListener('click',()=>{fgCat=fgCat===cat?null:cat;renderForge()});
+    if(it){const ab=document.createElement('button');ab.className='mini2';ab.textContent='Ausbauen';ab.addEventListener('click',ev=>{ev.stopPropagation();unequip(u)});d.append(ab)}
+    sl.append(d)}
+  // rechts: Lager (gestapelt nach Typ+Stufe), gefiltert nach Platz
+  const st=$('fgStore');st.innerHTML='';
+  const head=document.createElement('div');head.className='fgFilter';
+  head.innerHTML='<h4 class="fgh">Lager</h4>';
+  for(const[cat,n]of[[null,'Alle'],...Object.entries(UCAT)]){const b=document.createElement('button');b.className='chipF'+(fgCat===cat?' on':'');b.textContent=n;b.addEventListener('click',()=>{fgCat=cat;renderForge()});head.append(b)}
+  st.append(head);
+  const store=meta.items.filter(it=>!whereEq(it.u)&&(!fgCat||UPG[it.t].cat===fgCat));
+  const stacks={};for(const it of store){const k=it.t+':'+it.tier;(stacks[k]||(stacks[k]=[])).push(it)}
+  const keys=Object.keys(stacks).sort((a,b)=>{const A=stacks[a][0],B=stacks[b][0];return UPG[A.t].cat.localeCompare(UPG[B.t].cat)||B.tier-A.tier||A.t.localeCompare(B.t)});
+  if(!keys.length){const p=document.createElement('p');p.className='sub small';p.textContent=fgCat?`Kein ${UCAT[fgCat]}-Teil im Lager.`:'Lager leer – Loot nach den Wellen „Einlagern“ oder Teile im Shop kaufen.';st.append(p)}
+  for(const k of keys){
+    const list=stacks[k],it=list[0],u=UPG[it.t],card=document.createElement('div');card.className='fgItem'+(it.tier===4?' myth':'');card.style.cssText=tierCss(it.tier);
+    card.innerHTML=`<b>${u.ic} ${u.name}${list.length>1?` <span class="cnt">×${list.length}</span>`:''}</b><em>${TIERS[it.tier].n} · ${UCAT[u.cat]}${u.wpn?' · nur '+WEAPONS[u.wpn].name:''}</em><p>${u.d(it.tier)}</p>`;
+    const row=document.createElement('div');row.className='fgBtns';
+    const mk=(txt,on,dis,cls)=>{const b=document.createElement('button');b.className='mini2'+(cls?' '+cls:'');b.textContent=txt;b.disabled=!!dis;b.addEventListener('click',on);row.append(b)};
+    if(fits(it,fgW))mk(`In ${WEAPONS[fgW].name} einbauen`,()=>equipTo(it.u,fgW),false,'pri');else mk('Passt nicht zu '+WEAPONS[fgW].name,()=>{},true);
+    if(it.tier<4){const pt=fusePartner(it);mk(pt?`Kombinieren → ${TIERS[it.tier+1].n} (${FUSE_COST[it.tier]} ◆)`:'Kombinieren: 2. gleiches Teil fehlt',()=>fuse(it.u),!pt||!canPay(FUSE_COST[it.tier]))}
+    mk(`Zerlegen +${SALVAGE[it.tier]} ◇`,()=>salvage(it.u));
+    card.append(row);st.append(card);
   }
-  const m=document.createElement('div');m.id='forgeMsg';m.className='fsMsg';fs.append(m);
-  // Fragment-Shop
-  const fsh=$('fragShop');fsh.innerHTML=`<h4 class="rhead">Fragment-Shop · Standard-Teil für ${FRAG_BUY} ◇ (◇ ${DEV?'∞':meta.frags})</h4>`;
+}
+function renderFragShop(){
+  const fsh=$('fragShop');fsh.innerHTML=`<h4 class="rhead">Standard-Teil für ${FRAG_BUY} ◇ · du hast ◇ ${DEV?'∞':meta.frags}</h4>`;
   const grid=document.createElement('div');grid.className='storeGrid';
   for(const[id,u]of Object.entries(UPG)){if(u.wpn&&!owned().includes(u.wpn))continue;
-    const b=document.createElement('button');b.className='gslot';b.style.cssText=tierCss(0);b.disabled=!canFrag(FRAG_BUY);b.innerHTML=`<i>${UCAT[u.cat]}</i>${u.ic} ${u.name}`;b.title=u.d(0);b.addEventListener('click',()=>buyFrag(id));grid.append(b)}
+    const b=document.createElement('button');b.className='gslot';b.style.cssText=tierCss(0);b.disabled=!canFrag(FRAG_BUY);b.innerHTML=`<i>${UCAT[u.cat]}</i>${u.ic} ${u.name}`;b.title=u.d(0);b.addEventListener('click',()=>{buyFrag(id);renderShop();$('shopChips').scrollIntoView({block:'nearest'})});grid.append(b)}
   fsh.append(grid);
 }
+function openForge(){$('menu').classList.add('hidden');$('forge').classList.remove('hidden');document.body.classList.add('stats-open');$('forgeMsg').textContent='';renderForge()}
+function closeForge(){$('forge').classList.add('hidden');$('menu').classList.remove('hidden');document.body.classList.remove('stats-open')}
 // Waffen-/Granatenkarte (Werkstatt + Handbuch): Vorschau, Werte-Balken, Stärken/Schwächen, Kauf
 const STAT_N={dmg:'Schaden',rate:'Feuerrate',range:'Reichweite',acc:'Genauigkeit',mag:'Munition'};
 function gearCard(kind,id,buy){
@@ -2603,7 +2686,7 @@ function gearCard(kind,id,buy){
 function renderShop(){
   $('shopChips').textContent=DEV?'◆ ∞ Chips (Testmodus)':'◆ '+meta.chips+' Chips';
   const g=$('shopGrid');g.innerHTML='';
-  renderForge();
+  renderFragShop();
   const wg=$('shopWeapons');wg.innerHTML='';for(const id of W_ORDER)wg.append(gearCard('w',id,true));
   const gg=$('shopGren');gg.innerHTML='';for(const id of G_ORDER)gg.append(gearCard('g',id,true));
   for(const s of SHOP){
@@ -3303,7 +3386,7 @@ try{const s=parseFloat(localStorage.getItem('reflexArenaSens'));if(s)sens=s}catc
 function bestText(){
   const p=[];
   if(best.score)p.push(`Highscore: ${best.score.toLocaleString('de-DE')}`);
-  if(best.rt)p.push(`Beste Ø-Reaktion (Wellen): ${best.rt} ms`);
+  if(best.rt)p.push(`Beste Ø-Reaktion (Arcade): ${best.rt} ms`);
   if(best.rtTest)p.push(`Reaktionstest-Rekord: Ø ${best.rtTest} ms`);
   return p.join(' · ');
 }
@@ -3389,7 +3472,7 @@ function drawChart(rows,M){
   svg.setAttribute('aria-label',`${M.title}: ${vals.length} Runden`);
   if(!vals.length){
     svgEl('text',{x:W/2,y:H/2,'text-anchor':'middle',class:'empty'},svg).textContent=
-      stMode==='reaction'?'Noch keine Runden – spiel einen Reaktionstest.':'Noch keine Runden im Wellenmodus.';
+      stMode==='reaction'?'Noch keine Runden – spiel einen Reaktionstest.':'Noch keine Runden im Arcade-Modus.';
     return;
   }
   const L=52,R=14,T=12,B=28,pw=W-L-R,ph=H-T-B;
@@ -3482,7 +3565,7 @@ function startGame(m){
     startCountdown(()=>{waveState='active'},1.1);
   }else{
     // Start ab Sektor-Speicherpunkt (bzw. Testmodus: beliebige Welle); passende Station wird gebaut
-    const sec=clamp(parseInt($('sectorSel').value)||1,1,meta.sectorMax),devN=DEV?clamp(parseInt($('devWave').value)||1,1,MAX_WAVE):1;
+    const sec=clamp(arcSector,1,meta.sectorMax),devN=DEV?clamp(parseInt($('devWave').value)||1,1,MAX_WAVE):1;
     const n=devN>1?devN:(sec-1)*WAVES_PER_SECTOR+1;
     if(n>1){scene.remove(station.group);disposeGroup(station.group);useStation(buildStation(n-1));camZ=SZ+CAM_Z}
     runChipMul=sec>1&&devN===1?0.75:1;            // späterer Einstieg: 25 % weniger Chips
@@ -3572,8 +3655,11 @@ function showOver(cells){
 }
 
 // ---------- Eingaben ----------
-$('start').addEventListener('click',()=>startGame('waves'));
-$('startRT').addEventListener('click',()=>startGame('reaction'));
+$('start').addEventListener('click',()=>{$('arcade').classList.add('hidden');document.body.classList.remove('stats-open');startGame('waves')});
+$('startRT').addEventListener('click',()=>{$('aim').classList.add('hidden');document.body.classList.remove('stats-open');startGame('reaction')});
+$('openArcade').addEventListener('click',openArcade);$('arcBack').addEventListener('click',closeArcade);
+$('openAim').addEventListener('click',openAim);$('aimBack').addEventListener('click',closeAim);
+$('openForge').addEventListener('click',openForge);$('forgeBack').addEventListener('click',closeForge);
 $('again').addEventListener('click',()=>startGame());
 $('resume').addEventListener('click',resume);
 function toMenu(){awardChips();saveMeta();setTimeout(renderSectorSel,0);closePickNow();slowT=0;slowF=1;$('slow').style.opacity=0;state='menu';clearScene();['pause','over'].forEach(id=>$(id).classList.add('hidden'));$('menu').classList.remove('hidden');$('best').textContent=bestText();hudAll();music.setMood('menu');applyUpdate()}
@@ -3732,12 +3818,12 @@ function refreshKeyTexts(){
     ['','Cyan Augen & Läufer',' schießen nicht: schnelle Punkte, aber schnell weg'],
     ['d','Entkommene Gegner',' brechen deine Combo'],
     ['h','Ausrüstung',''],
-    ['','Loadout',' = 2 Waffen pro Run: Slot 1 Einhandwaffe, Slot 2 Gewehr, dazu eine Granatenart – vor dem Start im Menü wählen'],
+    ['','Arcade',' = Startbildschirm › Arcade: Sektor wählen (erreichte Sektoren sind Speicherpunkte) und Loadout festlegen – Slot 1 Einhandwaffe, Slot 2 Gewehr, dazu eine Granatenart'],
     ['','Granaten',' = 2 Ladungen pro Welle (max. 3), +1 alle 10 Kills: Explosion, EMP (Roboter starten neu), Mörser (trifft hinter Deckung)'],
     ['','Waffen-Upgrades',' = Loot nach den Wellen in 5 Stufen (Standard bis Mythisch) und 6 Kategorien: Munition, Visier, Lauf, Generator, Chip, Energiezelle. Pro Waffe eins je Kategorie – einbauen oder einlagern, bleibt dauerhaft. Gute Trefferquote und Krits erhöhen das Fundglück'],
-    ['','Schmiede',' = Werkstatt › Schmiede: Upgrades einbauen/ausbauen, 2 gleiche Teile zur nächsten Stufe kombinieren (Chips), überzählige in Fragmente zerlegen und Standard-Teile kaufen'],
+    ['','Werkstatt',' = Waffe wählen → Platz anklicken → Teil einbauen; 2 gleiche Teile zur nächsten Stufe kombinieren (Chips), überzählige in Fragmente zerlegen'],
     ['','Spezialmunition',' = farbige Segmente im Munitionsring: anfangs nur die erste Kugel jedes Magazins, höhere Stufen mehr'],
-    ['','Werkstatt',' = Chips gegen Waffen, Granaten, Upgrades und neue Karten tauschen'],
+    ['','Shop',' = Chips gegen Waffen, Granaten, Karten und Verbesserungen tauschen, Standard-Teile gegen Fragmente'],
     ['h','Ablauf',''],
     ['','Nach jeder Welle',' 1 aus 3 Upgrade-Karten · nach jedem Sektor: Herz, Kiste, Speicherpunkt und die Waffenkammer (Loadout neu wählen)'],
     ['','Sektoren',' = 10 Sektoren à 5 Wellen, jeder 5. Welle ein Boss · erreichte Sektoren sind Speicherpunkte'],
@@ -3829,6 +3915,9 @@ addEventListener('keydown',e=>{
     else if(!$('statsS').classList.contains('hidden'))closeStats();
     else if(!$('shop').classList.contains('hidden'))closeShop();
     else if(!$('bestiary').classList.contains('hidden'))closeBestiary();
+    else if(!$('arcade').classList.contains('hidden')){if(slotOpen){slotOpen=null;renderArcade()}else closeArcade()}
+    else if(!$('aim').classList.contains('hidden'))closeAim();
+    else if(!$('forge').classList.contains('hidden'))closeForge();
     else if(state==='play'&&armoryOpen())closeArmory();
     else if(state==='play')pause();
     return;
@@ -4005,17 +4094,43 @@ $('openBest').addEventListener('click',openBestiary);
 $('bestBack').addEventListener('click',closeBestiary);
 
 // ---------- Sektor-Speicherpunkte (Menü) ----------
-function renderSectorSel(){
-  const sel=$('sectorSel'),cur=+sel.value||1;sel.innerHTML='';
-  for(let s=1;s<=meta.sectorMax;s++){const o=document.createElement('option');o.value=s;o.textContent=`Sektor ${s} – ${SECTORS[s-1].name} (ab Level ${(s-1)*WAVES_PER_SECTOR+1})`;sel.append(o)}
-  sel.value=Math.min(cur,meta.sectorMax);
-  $('sectorRow').classList.toggle('hidden',meta.sectorMax<2);
-  const pk=Math.min(4,(+sel.value||1)-1);
-  $('sectorRow').querySelector('span').textContent=pk?`Startpaket: ${pk} Karte${pk>1?'n':''} · −25 % Chips`:'';
-  if(typeof renderLoadout==='function')renderLoadout();
+function renderSectorSel(){renderLoadout()}   // Sektor-Wahl jetzt in der Arcade-Einsatzvorbereitung
+// ---- Arcade-Einsatzvorbereitung (v0.31): Sektor-Karten + Slot-Karten
+const SECTOR_INFO=['Roboter, Drohnen, Läufer und Pop-up-Ziele','Neu: Schild-Roboter, gepanzerte Gegner, mehr Drohnen','Neu: Kamikaze-Drohnen',
+  'Neu: Flammenwerfer-Bots – Positionswechsel statt Ducken','Neu: Tesla-Spulen – abtauchen, wenn es blitzt','Gegner werden zäher · mythische Funde in Sektor-Kisten',
+  'Noch zähere Gegner, kürzere Ladezeiten','Mehr Gegner gleichzeitig','Kaum Zeit zum Reagieren','Finale – Overmind (geplant)'];
+let arcSector=1,slotOpen=null;
+function renderArcade(){
+  arcSector=clamp(arcSector,1,meta.sectorMax);
+  const sc=$('secCards');sc.innerHTML='';
+  SECTORS.forEach((s,i)=>{const n=i+1,open=n<=meta.sectorMax,b=document.createElement('button'),bk=BOSSES[n*5];
+    b.className='secCard'+(open?'':' locked')+(n===arcSector?' on':'');b.style.setProperty('--sc',hexCol(s.edge));
+    b.innerHTML=open?`<i>SEKTOR ${n}</i><b>${s.name}</b><span>Level ${(n-1)*5+1}–${n*5}</span><p>${SECTOR_INFO[i]}</p><em>Boss: ${bk?bk[0].toUpperCase()+bk.slice(1):'???'}</em>${n>1?`<small>Startpaket ${Math.min(4,n-1)} Karte${n>2?'n':''} · −25 % Chips</small>`:''}`
+      :`<i>SEKTOR ${n}</i><b>???</b><p>Schließe Sektor ${n-1} ab, um hier zu starten.</p>`;
+    if(open)b.addEventListener('click',()=>{arcSector=n;sfx.swap();renderArcade()});sc.append(b)});
+  const cur=carried(),cs=$('slotCards');cs.innerHTML='';
+  const slot=(key,label,id,data,kind)=>{
+    const x=data[id],b=document.createElement('button');b.className='slotCard'+(slotOpen===key?' on':'');b.style.setProperty('--wc',hexCol(x.col));
+    const src=previewImg(kind+':'+id),its=kind==='w'?Object.keys(UCAT).map(c=>{const u=meta.equip[id]&&meta.equip[id][c];return u&&itemOf(u)}).filter(Boolean):[];
+    b.innerHTML=`<i>${label}</i><div class="scPic">${src?`<img src="${src}" alt="">`:''}</div><b>${x.ic} ${x.name}</b><span>${its.length?its.map(it=>`<em style="color:${TIERS[it.tier].c}">${UPG[it.t].ic}</em>`).join(''):kind==='w'?'keine Upgrades':'rechte Maustaste'}</span><small>ändern ▾</small>`;
+    b.addEventListener('click',()=>{slotOpen=slotOpen===key?null:key;renderArcade()});cs.append(b)};
+  slot('s1','Slot 1 · Einhand',cur[0],WEAPONS,'w');
+  if(slotW(2).length)slot('s2','Slot 2 · Gewehr',cur[1],WEAPONS,'w');
+  slot('g','Granate',gType(),GRENADES,'g');
+  // Auswahl für den geöffneten Slot
+  const sp=$('slotPick');sp.innerHTML='';sp.classList.toggle('hidden',!slotOpen);
+  if(slotOpen){
+    const list=slotOpen==='g'?ownedG():slotW(slotOpen==='s1'?1:2),kind=slotOpen==='g'?'g':'w';
+    for(const id of list){const c=gearCard(kind,id,false);c.classList.add('pickable');if((kind==='g'?gType():cur[slotOpen==='s1'?0:1])===id)c.classList.add('chosen');
+      c.addEventListener('click',()=>{if(kind==='g')meta.grenade=id;else meta.loadout[slotOpen==='s1'?0:1]=id;saveMeta();sfx.swap();slotOpen=null;renderArcade()});sp.append(c)}
+    if(list.length<2){const p=document.createElement('p');p.className='sub small';p.textContent='Weitere '+(kind==='g'?'Granaten':'Waffen')+' gibt es im Shop.';sp.append(p)}
+  }
 }
-$('sectorSel').addEventListener('change',renderSectorSel);
-// Loadout-Auswahl als Karten (Menü + Waffenkammer): Slot 1 Einhandwaffe, Slot 2 Gewehr, Granate
+function openArcade(){$('menu').classList.add('hidden');$('arcade').classList.remove('hidden');document.body.classList.add('stats-open');slotOpen=null;mode='waves';renderArcade()}
+function closeArcade(){$('arcade').classList.add('hidden');$('menu').classList.remove('hidden');document.body.classList.remove('stats-open')}
+function openAim(){$('menu').classList.add('hidden');$('aim').classList.remove('hidden');document.body.classList.add('stats-open');$('aimBest').textContent=best.rtTest?`Rekord: Ø ${best.rtTest} ms`:'Noch kein Rekord'}
+function closeAim(){$('aim').classList.add('hidden');$('menu').classList.remove('hidden');document.body.classList.remove('stats-open')}
+// Loadout-Auswahl als Karten (Waffenkammer): Slot 1 Einhandwaffe, Slot 2 Gewehr, Granate
 function renderPicker(box){
   const cur=carried(),rows=[['Slot 1 · Einhand',slotW(1),cur[0],w=>{meta.loadout[0]=w}],['Slot 2 · Gewehr',slotW(2),cur[1],w=>{meta.loadout[1]=w}]];
   box.innerHTML='';
@@ -4030,9 +4145,7 @@ function renderPicker(box){
   mk('Granate',ownedG(),gType(),GRENADES,g=>{meta.grenade=g});
 }
 $('arGo').addEventListener('click',closeArmory);
-function renderLoadout(){
-  const show=owned().length>1||ownedG().length>1;$('loadoutRow').classList.toggle('hidden',!show);if(show)renderPicker($('lpick'));
-}
+function renderLoadout(){if(!$('arcade').classList.contains('hidden'))renderArcade()}
 renderSectorSel();
 
 // ---------- Testmodus ----------
