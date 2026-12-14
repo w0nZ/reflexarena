@@ -47,7 +47,7 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Waffen-Upgrades 2.0 (v0.29): Loot in 5 Stufen, 6 Kategorien, dauerhaftes Inventar, Spezialmunition, Fundglück
 - Schmiede (v0.30): Einbauen/Ausbauen, Fusion 2:1 + Chips, Zerlegen in Fragmente, Fragment-Shop
 - Menü & Werkstatt (v0.31): Startbildschirm Arcade/Aim Trainer, Arcade-Einsatzvorbereitung, Shop vs. Werkstatt
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.31.0**, Details in `CHANGELOG.md`)
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.31.1**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -106,6 +106,11 @@ Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm
 - Werkstatt `#forge`: `renderForge()` mit `fgW` (Waffe), `fgCat` (Platz-Filter); Spalten `#fgWeapons`, `#fgCenter` (Vorschau +
   `.fgSlot`), `#fgStore` (Filter-Chips, Stapel `.fgItem` nach Typ+Stufe). Aktionen wie v0.30 (`equipTo` prüft `fits`).
 - Tests: Start über `#openArcade` → `#start` bzw. `#openAim` → `#startRT`.
+- v0.31.1: Werkstatt-Lager = alle Items außer denen der gewählten Waffe (verbaute einzeln mit „Hierher umbauen“, freie gestapelt).
+  Kein Startpaket mehr (`startPicks = 0`). Spinne: `addSpiderLegs(g)` (8 Beine, `userData.ph` für Dreibein-Gang).
+  Mörser ohne direkten Gegner-Treffer: landet beim ersten Gegner mit ≤ 1,8 m seitlichem Abstand zur Ziellinie, sonst 2,5 m hinter dem Hindernis.
+  Waffen-Namen englisch (eigene, an Destiny/Halo angelehnt). Balancing-Messung immer auch ab Level 26 (`START=26` im Bot):
+  bei Level 6–8 haben Gegner 1–2 HP, dort gewinnt nur die Feuerrate.
 
 ### Schmiede (v0.30)
 - Werkstatt-Reiter `gear` = „Schmiede“: `renderForge()` (aus `renderShop`) baut Waffen × 6 Plätze (`slotEl`, Buttons `.gslot`),
@@ -662,6 +667,9 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     gameover „Game over“, record „New record“, boss „Boss incoming“, bossdown „Boss defeated“, phase „Phase two/three“.
     Empfehlung: MP3 oder OGG, mono, 44,1 kHz, Stille am Anfang/Ende abgeschnitten, Lautstärke normalisiert.
     Achtung: Dateien werden über `fetch`/`Audio` geladen → funktioniert online; lokal per `file://` je nach Browser eingeschränkt.
+  - **Intelligentere Gegner statt Masse (Fabian, 14.12.2026, später):** ab höheren Leveln nicht nur mehr Gegner, sondern
+    bewegliche: laufende, springende, sich duckende, fahrende Gegner. Mehr Trefferzonen mit Wirkung (z. B. Beine → langsamer).
+    Ziel: Es soll um Aim gehen, nicht um Dauerfeuer/Massenschaden durch Builds. Vor/zusammen mit „Sektoren mit eigenem Spielgefühl“.
   - **Neue Gegner-Ideen (Fabian, 13.12.2026):**
     - **Self-Repair-Bot:** Bei Treffern fallen Teile ab (Arme/Kanone), er läuft los und sammelt sie wieder ein –
       in dieser Phase muss man ihn erledigen, sonst repariert er sich vollständig.
