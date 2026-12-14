@@ -1469,8 +1469,8 @@ function addSpiderLegs(g){
   const legs=[],parts=[];
   for(const s of[1,-1])for(let i=0;i<4;i++){
     const piv=new THREE.Group();piv.position.set(s*0.38,0.42,-0.27+i*0.18);piv.userData.ph=((i%2)^(s>0?1:0))?Math.PI:0;
-    const up=new THREE.Mesh(G.rLeg,M.dark);up.rotation.z=s*1.05;up.position.set(s*0.18,0.1,0);
-    const lo=new THREE.Mesh(G.rLeg,M.dark);lo.scale.y=1.45;lo.rotation.z=-s*0.3;lo.position.set(s*0.42,-0.16,0);
+    const up=new THREE.Mesh(G.rLeg,M.dark);up.scale.y=1.1;up.rotation.z=s*1.25;up.position.set(s*0.2,0.12,0);      // Oberschenkel schräg nach oben-außen
+    const lo=new THREE.Mesh(G.rLeg,M.dark);lo.scale.y=1.6;lo.rotation.z=-s*0.45;lo.position.set(s*0.52,-0.12,0);     // Unterschenkel vom Knie nach unten-außen
     piv.add(up,lo);g.add(piv);legs.push(piv);parts.push(up,lo);
   }
   return{legs,parts};
