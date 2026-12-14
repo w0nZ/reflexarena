@@ -3,6 +3,20 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## 0.31.1 – 14.12.2026
+Fixes & Balancing (Feedback Fabian):
+- **Werkstatt:** Das Lager zeigt jetzt **alle eigenen Teile** – auch die an anderen Waffen verbauten („verbaut: …“,
+  Knopf „Hierher umbauen“). Vorher war es leer, sobald alles verbaut war. Leeres Lager mit Hinweis und Knopf zum Shop;
+  im Shop › Teile steht „kaufen 6 ◇“
+- **Kein Startpaket mehr** beim Einstieg in späteren Sektoren – Karten und Loot gibt es nur nach geschafften Wellen
+  (späterer Einstieg weiterhin −25 % Chips)
+- **Spinne (Läufer) mit 8 Beinen**, Gang im Dreibein-Wechsel
+- **Englische Waffennamen:** Spark Sidearm, Verdict Hand Cannon, Helix Pulse Rifle, Magma Auto Rifle, Horizon Scout Rifle,
+  Havoc Scattergun, Comet Railgun; Granaten Frag Grenade, EMP Grenade, Mortar Shell
+- **Balancing:** Einhandwaffen sind Einstiegswaffen, Gewehre machen deutlich mehr Schaden. Spark Sidearm 0,8 · Hand Cannon
+  0,8 (Krit ×3 – nur mit Krits stark) · Pulse 1,1 ×3 · Auto 1,1 · Scout 3 · Scattergun 6 × 1,6 · Railgun 9.
+  Bot ab Level 26 (60 s): Sidearm 36 Kills, Hand Cannon 40, Pulse 47, Scout 50
+
 ## 0.31.0 – 14.12.2026
 Menü & Werkstatt:
 - **Startbildschirm aufgeräumt:** zwei Kacheln **ARCADE** und **AIM TRAINER**, darunter Shop · Werkstatt · Handbuch ·

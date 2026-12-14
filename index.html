@@ -289,6 +289,7 @@ button.gslot{font:500 11px Inter;letter-spacing:0;text-transform:none;text-align
 .chipF{font:600 11px Inter;padding:3px 8px;min-height:0;border-radius:7px;background:rgba(20,30,55,.6);color:#9fb3d9;border:1px solid rgba(127,141,176,.3);box-shadow:none;letter-spacing:0;text-transform:none}.chipF.on{background:var(--cy);color:#05070d}
 .fgItem{--tc:#35e0ff;padding:8px 10px;border-radius:10px;border:1px solid var(--tc);background:rgba(10,15,30,.7);display:flex;flex-direction:column;gap:3px}
 .fgItem b{font:400 13px 'Russo One';color:#fff}.fgItem .cnt{color:var(--tc)}.fgItem em{font-style:normal;font-size:11px;color:var(--tc)}.fgItem p{margin:0;font-size:12px;color:#c8d6f0}
+.fgItem.used{border-style:dashed;opacity:.85}.fgEmpty{padding:10px;border:1px dashed #3a4766;border-radius:10px;font-size:13px;color:#c8d6f0}.fgEmpty p{margin:0 0 8px}
 .fgBtns{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
 button.mini2{font:600 11px Inter;padding:4px 9px;min-height:0;border-radius:7px;background:rgba(53,224,255,.12);color:#9fe8ff;border:1px solid rgba(53,224,255,.35);box-shadow:none;letter-spacing:0;text-transform:none}
 button.mini2.pri{background:var(--cy);color:#05070d}button.mini2:disabled{opacity:.4;cursor:default}
@@ -633,7 +634,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
 <script>
 {
 // Version: bei jeder Änderung am Spiel erhöhen (einzige Quelle, auch für den Update-Check)
-const VERSION='0.31.0',VERSION_DATE='14.12.2026';
+const VERSION='0.31.1',VERSION_DATE='14.12.2026';
 // Testmodus (index.html?dev): unendlich Chips, alles frei, Startwelle wählbar, eigener Spielstand, nichts wird gewertet
 const DEV=/[?&]dev\b/.test(location.search);
 const META_KEY=DEV?'reflexArenaMetaDev':'reflexArenaMeta';
@@ -1463,18 +1464,26 @@ function updTesla(e,dt){
   }
 }
 // Läufer: kleiner Spinnenroboter, rennt quer durchs Bild, schießt nicht
+// Spinnen-Beine: 4 pro Seite mit Knie; Gang im Dreibein-Wechsel (updRunner)
+function addSpiderLegs(g){
+  const legs=[],parts=[];
+  for(const s of[1,-1])for(let i=0;i<4;i++){
+    const piv=new THREE.Group();piv.position.set(s*0.38,0.42,-0.27+i*0.18);piv.userData.ph=((i%2)^(s>0?1:0))?Math.PI:0;
+    const up=new THREE.Mesh(G.rLeg,M.dark);up.rotation.z=s*1.05;up.position.set(s*0.18,0.1,0);
+    const lo=new THREE.Mesh(G.rLeg,M.dark);lo.scale.y=1.45;lo.rotation.z=-s*0.3;lo.position.set(s*0.42,-0.16,0);
+    piv.add(up,lo);g.add(piv);legs.push(piv);parts.push(up,lo);
+  }
+  return{legs,parts};
+}
 function spawnRunner(){
   const g=new THREE.Group(),dir=Math.random()<0.5?1:-1;
   const body=new THREE.Mesh(G.rBody,M.robot);body.position.y=0.42;
   const visor=new THREE.Mesh(G.rVisor,M.cyan);visor.position.set(0,0.47,0.31);
-  const legs=[];
-  for(const[x,z]of[[0.4,0.22],[-0.4,0.22],[0.4,-0.22],[-0.4,-0.22]]){
-    const l=new THREE.Mesh(G.rLeg,M.dark);l.position.set(x,0.2,z);legs.push(l);g.add(l);
-  }
+  const{legs,parts}=addSpiderLegs(g);
   g.add(body,visor);g.scale.setScalar(1.15);
   g.position.set(-dir*10.5,0,SZ+rand(-11,-2));g.rotation.y=dir*Math.PI/2;scene.add(g);
   const e={type:'runner',debris:[visor,...legs],g,legs,dir,speed:D.runnerSpeed()*rand(0.85,1.15),alive:true,t:0};
-  tag(e,[body,visor,...legs],[visor]);enemies.push(e);stats.spawned++;encounter('runner');
+  tag(e,[body,visor,...parts],[visor]);enemies.push(e);stats.spawned++;encounter('runner');
 }
 
 function buildDrone(friendly){
@@ -2187,19 +2196,19 @@ const BASE_HEARTS=3,BASE_MAG=8,BASE_RELOAD=0.85;
 // Schaden voll bis near (m), linear bis minF bei far. pellets: Schrotkugeln im Kegel cone, pierce: durchschlägt Ziele.
 // Bloom wächst pro Schuss und erholt sich in Pausen → Dauerfeuer streut; Rückstoß wächst mit dem Bloom.
 const WEAPONS={
-  pistol:{slot:1,r:{dmg:2,rate:4,range:3,acc:4,mag:3},pro:'Schnell, bei Einzelschüssen genau, kurzes Nachladen',con:'Wenig Schaden – ohne Krit reicht ein Treffer oft nicht',train:'Flicks & Reaktion',name:'Ion-Pistole',ic:'🔹',col:0x35e0ff,mag:8,reload:0.85,rof:0.16,dmg:0.8,spread:0.1,bloom:0.5,maxBloom:2.2,recover:1.6,kick:8,near:30,far:45,minF:0.6,cost:0,
+  pistol:{slot:1,r:{dmg:1,rate:4,range:3,acc:4,mag:3},pro:'Schnell, bei Einzelschüssen genau, kurzes Nachladen',con:'Wenig Schaden – Körpertreffer reichen kaum, ohne Krits wird es eng',train:'Flicks & Reaktion',name:'Spark Sidearm',ic:'🔹',col:0x35e0ff,mag:8,reload:0.85,rof:0.16,dmg:0.8,spread:0.1,bloom:0.5,maxBloom:2.2,recover:1.6,kick:8,near:30,far:45,minF:0.6,cost:0,
     d:'Allrounder für mittlere Distanz. Gezielte Einzelschüsse treffen, Dauerfeuer streut.'},
-  pulse:{slot:2,r:{dmg:3,rate:3,range:4,acc:4,mag:5},pro:'Volle Salve knackt Panzer, großes Magazin',con:'Salve muss am Ziel bleiben, Pause zwischen den Salven',train:'Ziel ruhig halten',name:'Impulsgewehr',ic:'⚡',col:0x5dff9a,mag:24,reload:1.0,rof:0.45,burst:3,burstGap:0.065,dmg:0.8,spread:0.06,bloom:0.45,maxBloom:2.2,recover:1.8,kick:5,near:35,far:55,minF:0.7,cost:200,
+  pulse:{slot:2,r:{dmg:4,rate:3,range:4,acc:4,mag:5},pro:'Volle Salve knackt Panzer, großes Magazin',con:'Salve muss am Ziel bleiben, Pause zwischen den Salven',train:'Ziel ruhig halten',name:'Helix Pulse Rifle',ic:'⚡',col:0x5dff9a,mag:24,reload:1.0,rof:0.45,burst:3,burstGap:0.065,dmg:0.8,spread:0.06,bloom:0.45,maxBloom:2.2,recover:1.8,kick:5,near:35,far:55,minF:0.7,cost:200,
     d:'3er-Salve pro Klick. Präzise, solange du das Ziel während der Salve ruhig hältst.'},
-  auto:{slot:2,r:{dmg:2,rate:5,range:2,acc:2,mag:4},pro:'Dauerfeuer ohne Nachladen, stark gegen Drohnen',con:'Überhitzt, streut stark, wenig Schaden pro Treffer',train:'Tracking & Rückstoßkontrolle',name:'Plasma-Sturmgewehr',ic:'🔥',col:0xff7a3a,mag:1,auto:true,heat:0.045,cool:0.55,coolDelay:0.25,rof:0.09,reload:1,dmg:0.45,spread:0.15,bloom:0.22,maxBloom:3,recover:1.2,kick:3.2,near:22,far:40,minF:0.5,cost:200,
+  auto:{slot:2,r:{dmg:1.1,rate:5,range:2,acc:2,mag:4},pro:'Dauerfeuer ohne Nachladen, stark gegen Drohnen',con:'Überhitzt, streut stark, wenig Schaden pro Treffer',train:'Tracking & Rückstoßkontrolle',name:'Magma Auto Rifle',ic:'🔥',col:0xff7a3a,mag:1,auto:true,heat:0.045,cool:0.55,coolDelay:0.25,rof:0.09,reload:1,dmg:0.45,spread:0.15,bloom:0.22,maxBloom:3,recover:1.2,kick:3.2,near:22,far:40,minF:0.5,cost:200,
     d:'Vollautomatisch (Taste halten). Kein Magazin, sondern Hitze – überhitzt sie, musst du warten.'},
-  hand:{slot:1,r:{dmg:4,rate:2,range:3,acc:4,mag:2},pro:'Krits ×3 – ein Krit erledigt fast alles',con:'Langsam, starker Rückstoß, kleines Magazin',train:'Schwachstellen treffen',name:'Schwerer Blaster',ic:'💠',col:0xffc93a,mag:6,reload:1.2,rof:0.55,dmg:1.5,critX:3,spread:0.05,bloom:1.4,maxBloom:3.5,recover:2,kick:30,near:25,far:45,minF:0.6,cost:250,
+  hand:{slot:1,r:{dmg:0.8,rate:2,range:3,acc:4,mag:2},pro:'Krits ×3 – wer die Schwachstellen trifft, schaltet alles aus',con:'Körpertreffer fast wirkungslos, langsam, starker Rückstoß',train:'Schwachstellen treffen',name:'Verdict Hand Cannon',ic:'💠',col:0xffc93a,mag:6,reload:1.2,rof:0.55,dmg:1.5,critX:3,spread:0.05,bloom:1.4,maxBloom:3.5,recover:2,kick:30,near:25,far:45,minF:0.6,cost:250,
     d:'Langsam, aber Krits machen dreifachen Schaden. Belohnt präzise Treffer auf Schwachstellen.'},
-  rail:{slot:2,r:{dmg:5,rate:1,range:5,acc:5,mag:1},pro:'Enormer Schaden, durchschlägt Gegner, Schilde und Deckung',con:'Aufladen kostet Zeit, nur 4 Schuss',train:'Timing & Präzision',name:'Railgun',ic:'🔆',col:0xff4fd8,mag:4,reload:1.5,rof:0.3,charge:0.8,dmg:5,pierce:99,pierceCover:true,spread:0,bloom:0,maxBloom:1,recover:5,kick:42,near:99,far:120,minF:1,cost:300,
+  rail:{slot:2,r:{dmg:9,rate:1,range:5,acc:5,mag:1},pro:'Enormer Schaden, durchschlägt Gegner, Schilde und Deckung',con:'Aufladen kostet Zeit, nur 4 Schuss',train:'Timing & Präzision',name:'Comet Railgun',ic:'🔆',col:0xff4fd8,mag:4,reload:1.5,rof:0.3,charge:0.8,dmg:5,pierce:99,pierceCover:true,spread:0,bloom:0,maxBloom:1,recover:5,kick:42,near:99,far:120,minF:1,cost:300,
     d:'Halten zum Aufladen, Loslassen feuert. Voll geladen: enormer Schaden, durchschlägt alles – auch Deckung.'},
-  rifle:{slot:2,r:{dmg:4,rate:2,range:5,acc:5,mag:2},pro:'Durchschlag, genau auf jede Distanz',con:'Langsam, nur 5 Schuss',train:'Präzision auf Distanz',name:'Präzisionsgewehr',ic:'🎯',col:0x9fd8ff,mag:5,reload:1.1,rof:0.45,dmg:2,pierce:1,spread:0.03,bloom:1.6,maxBloom:4,recover:2.5,kick:26,near:60,far:80,minF:0.9,cost:150,
+  rifle:{slot:2,r:{dmg:3,rate:2,range:5,acc:5,mag:2},pro:'Durchschlag, genau auf jede Distanz',con:'Langsam, nur 5 Schuss',train:'Präzision auf Distanz',name:'Horizon Scout Rifle',ic:'🎯',col:0x9fd8ff,mag:5,reload:1.1,rof:0.45,dmg:2,pierce:1,spread:0.03,bloom:1.6,maxBloom:4,recover:2.5,kick:26,near:60,far:80,minF:0.9,cost:150,
     d:'Doppelter Schaden, durchschlägt das erste Ziel, auf jede Distanz genau. Langsam, starker Rückstoß.'},
-  shotgun:{slot:2,r:{dmg:5,rate:2,range:1,acc:1,mag:2},pro:'Verheerend aus der Nähe, verzeiht Zielfehler',con:'Auf Distanz fast wirkungslos',train:'Schnelle Reaktion auf nahe Ziele',name:'Streu-Blaster',ic:'✴️',col:0xd36bff,mag:5,reload:1.3,rof:0.6,dmg:0.9,pellets:6,cone:2.5,spread:0.3,bloom:0.8,maxBloom:2.5,recover:1.2,kick:34,near:12,far:28,minF:0.2,cost:250,
+  shotgun:{slot:2,r:{dmg:1.6,rate:2,range:1,acc:1,mag:2},pro:'Verheerend aus der Nähe, verzeiht Zielfehler',con:'Auf Distanz fast wirkungslos',train:'Schnelle Reaktion auf nahe Ziele',name:'Havoc Scattergun',ic:'✴️',col:0xd36bff,mag:5,reload:1.3,rof:0.6,dmg:0.9,pellets:6,cone:2.5,spread:0.3,bloom:0.8,maxBloom:2.5,recover:1.2,kick:34,near:12,far:28,minF:0.2,cost:250,
     d:'6 Schrotkugeln im Kegel. Verheerend auf kurze Distanz, auf weite Distanz kaum Schaden.'}
 };
 const W_ORDER=['pistol','pulse','auto','hand','rifle','shotgun','rail'];
@@ -2208,9 +2217,9 @@ let burstLeft=0,burstT=0,burstHit=false,heat=0,overheated=false,heatIdle=9,mouse
 let railT=-1,railSnd=null,railMul=1;                       // Railgun: railT ≥ 0 = lädt
 // ---- Granaten (v0.25): rechte Maustaste, 2 Ladungen pro Welle (max. 3), +1 alle 10 Kills
 const GRENADES={
-  frag:{name:'Explosionsgranate',ic:'💣',col:0xffa040,cost:0,t:0.55,arc:1.4,r:2.4,mul:2.5,d:'Sofortiger Flächenschaden um den Einschlag.'},
-  emp:{name:'EMP-Granate',ic:'🌀',col:0x5ad8ff,cost:150,t:0.5,arc:1.2,r:4.5,stun:1.5,d:'Roboter im Umkreis starten 1,5 s neu: Aufladen bricht ab, Schilde fallen. Bosse 0,5 s. Kein Schaden.'},
-  mortar:{name:'Mörser',ic:'🎇',col:0xff5a5a,cost:200,t:1.1,arc:7,r:3.2,mul:3,d:'Hoher Bogen, schlägt nach ca. 1 s ein – trifft auch Gegner hinter Deckung.'}
+  frag:{name:'Frag Grenade',ic:'💣',col:0xffa040,cost:0,t:0.55,arc:1.4,r:2.4,mul:2.5,d:'Sofortiger Flächenschaden um den Einschlag.'},
+  emp:{name:'EMP Grenade',ic:'🌀',col:0x5ad8ff,cost:150,t:0.5,arc:1.2,r:4.5,stun:1.5,d:'Roboter im Umkreis starten 1,5 s neu: Aufladen bricht ab, Schilde fallen. Bosse 0,5 s. Kein Schaden.'},
+  mortar:{name:'Mortar Shell',ic:'🎇',col:0xff5a5a,cost:200,t:1.1,arc:7,r:3.2,mul:3,d:'Hoher Bogen, schlägt nach ca. 1 s ein – trifft auch Gegner hinter Deckung.'}
 };
 const G_ORDER=['frag','emp','mortar'],G_PER_WAVE=2;
 const gMax=()=>3+(setOn.breach?1:0);
@@ -2642,18 +2651,23 @@ function renderForge(){
   head.innerHTML='<h4 class="fgh">Lager</h4>';
   for(const[cat,n]of[[null,'Alle'],...Object.entries(UCAT)]){const b=document.createElement('button');b.className='chipF'+(fgCat===cat?' on':'');b.textContent=n;b.addEventListener('click',()=>{fgCat=cat;renderForge()});head.append(b)}
   st.append(head);
-  const store=meta.items.filter(it=>!whereEq(it.u)&&(!fgCat||UPG[it.t].cat===fgCat));
-  const stacks={};for(const it of store){const k=it.t+':'+it.tier;(stacks[k]||(stacks[k]=[])).push(it)}
-  const keys=Object.keys(stacks).sort((a,b)=>{const A=stacks[a][0],B=stacks[b][0];return UPG[A.t].cat.localeCompare(UPG[B.t].cat)||B.tier-A.tier||A.t.localeCompare(B.t)});
-  if(!keys.length){const p=document.createElement('p');p.className='sub small';p.textContent=fgCat?`Kein ${UCAT[fgCat]}-Teil im Lager.`:'Lager leer – Loot nach den Wellen „Einlagern“ oder Teile im Shop kaufen.';st.append(p)}
+  // Lager = alle eigenen Teile, außer den an dieser Waffe verbauten; freie gestapelt, an anderen Waffen verbaute einzeln
+  const mine=meta.items.filter(it=>(!fgCat||UPG[it.t].cat===fgCat)&&(whereEq(it.u)||{}).w!==fgW);
+  const stacks={};for(const it of mine){const at=whereEq(it.u),k=at?'eq:'+it.u:it.t+':'+it.tier;(stacks[k]||(stacks[k]=[])).push(it)}
+  const keys=Object.keys(stacks).sort((a,b)=>{const A=stacks[a][0],B=stacks[b][0];return (a.startsWith('eq:')-b.startsWith('eq:'))||UPG[A.t].cat.localeCompare(UPG[B.t].cat)||B.tier-A.tier||A.t.localeCompare(B.t)});
+  if(!keys.length){
+    const p=document.createElement('div');p.className='fgEmpty';
+    p.innerHTML=meta.items.length?`<p>Kein ${fgCat?UCAT[fgCat]+'-':''}Teil übrig${fgCat?'':' – alles ist an dieser Waffe verbaut'}.</p>`:'<p><b>Noch keine Teile.</b> Waffen-Upgrades bekommst du als Loot nach den Arcade-Wellen oder im Shop › Teile (für Fragmente).</p>';
+    const b=document.createElement('button');b.className='mini2 pri';b.textContent='Zum Shop › Teile';b.addEventListener('click',()=>{closeForge();openShop();document.querySelector('.wtab[data-w="parts"]').click()});p.append(b);st.append(p);
+  }
   for(const k of keys){
-    const list=stacks[k],it=list[0],u=UPG[it.t],card=document.createElement('div');card.className='fgItem'+(it.tier===4?' myth':'');card.style.cssText=tierCss(it.tier);
-    card.innerHTML=`<b>${u.ic} ${u.name}${list.length>1?` <span class="cnt">×${list.length}</span>`:''}</b><em>${TIERS[it.tier].n} · ${UCAT[u.cat]}${u.wpn?' · nur '+WEAPONS[u.wpn].name:''}</em><p>${u.d(it.tier)}</p>`;
+    const list=stacks[k],it=list[0],u=UPG[it.t],at=whereEq(it.u),card=document.createElement('div');card.className='fgItem'+(it.tier===4?' myth':'')+(at?' used':'');card.style.cssText=tierCss(it.tier);
+    card.innerHTML=`<b>${u.ic} ${u.name}${list.length>1?` <span class="cnt">×${list.length}</span>`:''}</b><em>${TIERS[it.tier].n} · ${UCAT[u.cat]}${u.wpn?' · nur '+WEAPONS[u.wpn].name:''}${at?' · verbaut: '+WEAPONS[at.w].name:' · frei'}</em><p>${u.d(it.tier)}</p>`;
     const row=document.createElement('div');row.className='fgBtns';
     const mk=(txt,on,dis,cls)=>{const b=document.createElement('button');b.className='mini2'+(cls?' '+cls:'');b.textContent=txt;b.disabled=!!dis;b.addEventListener('click',on);row.append(b)};
-    if(fits(it,fgW))mk(`In ${WEAPONS[fgW].name} einbauen`,()=>equipTo(it.u,fgW),false,'pri');else mk('Passt nicht zu '+WEAPONS[fgW].name,()=>{},true);
+    if(fits(it,fgW))mk(at?`Hierher umbauen (${WEAPONS[fgW].name})`:`In ${WEAPONS[fgW].name} einbauen`,()=>equipTo(it.u,fgW),false,'pri');else mk('Passt nicht zu '+WEAPONS[fgW].name,()=>{},true);
     if(it.tier<4){const pt=fusePartner(it);mk(pt?`Kombinieren → ${TIERS[it.tier+1].n} (${FUSE_COST[it.tier]} ◆)`:'Kombinieren: 2. gleiches Teil fehlt',()=>fuse(it.u),!pt||!canPay(FUSE_COST[it.tier]))}
-    mk(`Zerlegen +${SALVAGE[it.tier]} ◇`,()=>salvage(it.u));
+    if(!at)mk(`Zerlegen +${SALVAGE[it.tier]} ◇`,()=>salvage(it.u));
     card.append(row);st.append(card);
   }
 }
@@ -2661,7 +2675,7 @@ function renderFragShop(){
   const fsh=$('fragShop');fsh.innerHTML=`<h4 class="rhead">Standard-Teil für ${FRAG_BUY} ◇ · du hast ◇ ${DEV?'∞':meta.frags}</h4>`;
   const grid=document.createElement('div');grid.className='storeGrid';
   for(const[id,u]of Object.entries(UPG)){if(u.wpn&&!owned().includes(u.wpn))continue;
-    const b=document.createElement('button');b.className='gslot';b.style.cssText=tierCss(0);b.disabled=!canFrag(FRAG_BUY);b.innerHTML=`<i>${UCAT[u.cat]}</i>${u.ic} ${u.name}`;b.title=u.d(0);b.addEventListener('click',()=>{buyFrag(id);renderShop();$('shopChips').scrollIntoView({block:'nearest'})});grid.append(b)}
+    const b=document.createElement('button');b.className='gslot';b.style.cssText=tierCss(0);b.disabled=!canFrag(FRAG_BUY);b.innerHTML=`<i>${UCAT[u.cat]} · kaufen ${FRAG_BUY} ◇</i>${u.ic} ${u.name}`;b.title=u.d(0);b.addEventListener('click',()=>{buyFrag(id);renderShop();$('shopChips').scrollIntoView({block:'nearest'})});grid.append(b)}
   fsh.append(grid);
 }
 function openForge(){$('menu').classList.add('hidden');$('forge').classList.remove('hidden');document.body.classList.add('stats-open');$('forgeMsg').textContent='';renderForge()}
@@ -3121,7 +3135,7 @@ function escaped(pos){
 function updRunner(e,dt){
   e.t+=dt;const p=e.g.position;
   p.x+=e.dir*e.speed*dt;p.y=Math.abs(Math.sin(e.t*14))*0.12;
-  e.legs.forEach((l,i)=>l.rotation.x=Math.sin(e.t*22+(i%2)*Math.PI)*0.6);
+  e.legs.forEach(l=>{const ph=e.t*22+l.userData.ph;l.rotation.y=Math.sin(ph)*0.45;l.rotation.x=Math.max(0,Math.cos(ph))*0.25})
   if(Math.abs(p.x)>11)removeEnemy(e);
 }
 function updCross(e,dt){
@@ -3570,7 +3584,7 @@ function startGame(m){
     if(n>1){scene.remove(station.group);disposeGroup(station.group);useStation(buildStation(n-1));camZ=SZ+CAM_Z}
     runChipMul=sec>1&&devN===1?0.75:1;            // späterer Einstieg: 25 % weniger Chips
     stats.startSector=sectorOf(n)+1;
-    startPicks=devN===1?Math.min(4,sec-1):0;startPickTotal=startPicks;startWaveN=n;wave=n;runStartWave=n;
+    startPicks=0;startPickTotal=0;   // kein Startpaket mehr: Karten/Loot nur nach geschafften WellenstartWaveN=n;wave=n;runStartWave=n;
     if(startPicks>0){hudAll();openPick('start')}   // Ausgleich: Startpaket mit (Sektor−1) Karten, max. 4
     else{startWave(n);if(startCard)banner('WELLE '+waveIn(n),'Startkarte: '+startCard.ic+' '+startCard.name)}
   }
@@ -3810,9 +3824,9 @@ function refreshKeyTexts(){
     ['',k('weapon')+' / Mausrad',' = Waffe wechseln · <b>'+k('grenade')+'</b> = Granate werfen'],
     ['h','Kampf',''],
     ['d','Rotes Aufladen',' = gleich wird geschossen: schneller sein, ausweichen oder abtauchen'],
-    ['','Rote Schwachstellen',' = kritischer Treffer (doppelter Schaden, Schwerer Blaster dreifach), Serien geben Bonus'],
+    ['','Rote Schwachstellen',' = kritischer Treffer (doppelter Schaden, Hand Cannon mehr als dreifach), Serien geben Bonus'],
     ['','Streuung',' = der gestrichelte Kreis am Fadenkreuz: wächst bei Dauerfeuer, Pausen machen dich wieder genau. Rückstoß drückt das Fadenkreuz nach oben'],
-    ['','Reichweite',' = jede Waffe verliert auf Distanz Schaden (Streu-Blaster stark, Präzisionsgewehr kaum)'],
+    ['','Reichweite',' = jede Waffe verliert auf Distanz Schaden (Scattergun stark, Scout Rifle kaum)'],
     ['x','Grüne Drohnen',' nicht abschießen (kostet ein Leben)'],
     ['w','Goldene Kristalle',' = Punkte + Chips · <b style="color:#ff5fa2">pinke Herz-Drohnen</b> = +1 Herz'],
     ['','Cyan Augen & Läufer',' schießen nicht: schnelle Punkte, aber schnell weg'],
@@ -3980,7 +3994,7 @@ const BESTIARY=[
     info:'Lädt ohne Laser auf – dafür glüht der Boden vor dir orange. Dann ein Flammenstrahl von 1,4 s, der dir langsam folgt.',tip:'Orange Boden = Position wechseln. Ducken schützt nicht vor Flammen.'},
   {id:'tesla',cat:'enemy',name:'Tesla-Spule',model:'tesla',dmg:'1 Herz',hp:'3 · plus Extra-HP ab Level 16',weak:'Kugel an der Spitze',from:21,pts:'200 · Krit 280',
     info:'Fährt aus dem Boden, lädt knisternd auf und schlägt mit einem Blitz zu, der dir überallhin folgt. Versinkt nach 3 Blitzen. Beim Zerstören springt die Entladung auf Gegner in der Nähe über.',
-    tip:'Wenn sie blitzt: abtauchen – zur Seite ausweichen hilft nicht. Eine EMP-Granate entlädt sie sofort.'},
+    tip:'Wenn sie blitzt: abtauchen – zur Seite ausweichen hilft nicht. Eine EMP Grenade entlädt sie sofort.'},
   {id:'dog',cat:'enemy',future:true},{id:'hopper',cat:'enemy',future:true},{id:'grenade',cat:'enemy',future:true},{id:'repair',cat:'enemy',future:true},{id:'sniper',cat:'enemy',future:true},
   {id:'splitter',cat:'enemy',future:true},{id:'medic',cat:'enemy',future:true},{id:'mortar',cat:'enemy',future:true},{id:'cloak',cat:'enemy',future:true},
   {id:'bulwark',cat:'boss',name:'Bulwark',model:'bulwark',dmg:'½ Herz pro Schuss',hp:'50 · Phasen bei 66 % und 33 %',weak:'Kern in der Brust – nur zwischen den rotierenden Schildplatten erreichbar',from:5,pts:'2500 · +30 Chips',
@@ -4030,7 +4044,7 @@ function buildPreview(model){
   if(model==='hive'){const b=buildHive();b.g.scale.setScalar(0.42);b.g.rotation.x=0.25;b.g.position.y=0.9;return b.g}
   if(model==='bulwark'){const b=buildBulwark();for(let i=0;i<3;i++){const a=i/3*Math.PI*2+0.5,pl=new THREE.Mesh(G.bPlate,M.bShield);pl.position.set(Math.sin(a)*1.45,0,Math.cos(a)*1.45);pl.rotation.y=a;b.ring.add(pl)}b.g.rotation.y=-0.4;return b.g}
   if(model==='runner'){const g=new THREE.Group(),b=new THREE.Mesh(G.rBody,M.robot);b.position.y=0.42;const v=new THREE.Mesh(G.rVisor,M.cyan);v.position.set(0,0.47,0.31);
-    g.add(b,v);for(const[x,z]of[[0.4,0.22],[-0.4,0.22],[0.4,-0.22],[-0.4,-0.22]]){const l=new THREE.Mesh(G.rLeg,M.dark);l.position.set(x,0.2,z);g.add(l)}g.rotation.y=-0.6;return g}
+    g.add(b,v);addSpiderLegs(g);g.rotation.y=-0.6;return g}
   if(model==='drone'||model==='armoredDrone'||model==='friendly'||model==='heart'){
     const d=buildDrone(model==='friendly'?true:model==='heart'?'heart':false);
     if(model==='armoredDrone'){const r=new THREE.Mesh(G.ring,M.plate);r.rotation.x=Math.PI/2;d.g.add(r)}
@@ -4105,7 +4119,7 @@ function renderArcade(){
   const sc=$('secCards');sc.innerHTML='';
   SECTORS.forEach((s,i)=>{const n=i+1,open=n<=meta.sectorMax,b=document.createElement('button'),bk=BOSSES[n*5];
     b.className='secCard'+(open?'':' locked')+(n===arcSector?' on':'');b.style.setProperty('--sc',hexCol(s.edge));
-    b.innerHTML=open?`<i>SEKTOR ${n}</i><b>${s.name}</b><span>Level ${(n-1)*5+1}–${n*5}</span><p>${SECTOR_INFO[i]}</p><em>Boss: ${bk?bk[0].toUpperCase()+bk.slice(1):'???'}</em>${n>1?`<small>Startpaket ${Math.min(4,n-1)} Karte${n>2?'n':''} · −25 % Chips</small>`:''}`
+    b.innerHTML=open?`<i>SEKTOR ${n}</i><b>${s.name}</b><span>Level ${(n-1)*5+1}–${n*5}</span><p>${SECTOR_INFO[i]}</p><em>Boss: ${bk?bk[0].toUpperCase()+bk.slice(1):'???'}</em>${n>1?'<small>Späterer Einstieg: −25 % Chips</small>':''}`
       :`<i>SEKTOR ${n}</i><b>???</b><p>Schließe Sektor ${n-1} ab, um hier zu starten.</p>`;
     if(open)b.addEventListener('click',()=>{arcSector=n;sfx.swap();renderArcade()});sc.append(b)});
   const cur=carried(),cs=$('slotCards');cs.innerHTML='';
