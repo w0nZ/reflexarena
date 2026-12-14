@@ -3,6 +3,20 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## 0.33.0 – 14.12.2026
+Health, Armor & Shield:
+- **Health statt Herzen:** 100 HP, keine Regeneration. Gegnerschaden: Roboter 25, Späher/Drohne 15, Kamikaze 40,
+  Flammenstrahl 35, Tesla-Blitz 30, Boss-Schüsse 12 (+1 % pro Level). HUD: Health-Balken mit Zahl, darunter Shield und Armor
+- **Energy Shield:** jede Ladung blockt **einen ganzen Treffer**; eine Ladung lädt nach X s ohne Treffer nach (L1: 10 s)
+- **Combat Suit:** jede Panzerplatte senkt **einen Treffer** um einen festen Wert und bricht dann (L1: −8 → Roboterschuss 17);
+  senkt außerdem die Chance auf gegnerische **Volltreffer (×1,5)** von 20 % auf bis zu 4 %
+- **Start mit 1 Platte und 1 Shield-Ladung**, Ausbau in **Shop › Gear** (je Stufe 2–5: 80/180/350/600 Chips) mit Tabelle aller Werte
+- **Nach jeder Welle: 2 Mods + 1 Versorgung** – Health Pack, Armor Repair oder Shield Repair, Stufe wie bei Mods
+  (Level + Treffer-/Krit-Quote; Mythic z. B. Overheal bis 125)
+- **Spieler-Karten und Perks entfernt** (Shop: nur noch Weapons inkl. Granaten, Gear, Mods). Dafür ausgegebene Chips
+  werden **einmalig erstattet** (Hinweis im Menü)
+- Heilung: Herz-Drohne +25, Sektor geschafft +25, Vampire Rounds +5; grüne Drohne getroffen −20
+
 ## 0.32.0 – 14.12.2026
 English & Mods:
 - **Spiel komplett auf Englisch:** Menüs, HUD, Einblendungen, Handbuch, Gegner, Karten, Mods, Auswertung, Statistik,

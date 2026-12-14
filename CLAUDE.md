@@ -49,7 +49,8 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Schmiede (v0.30): Einbauen/Ausbauen, Fusion 2:1 + Chips, Zerlegen in Fragmente, Fragment-Shop
 - Menü & Werkstatt (v0.31): Startbildschirm Arcade/Aim Trainer, Arcade-Einsatzvorbereitung, Shop vs. Werkstatt
 - English & Mods (v0.32): Spiel auf Englisch, Workshop-Reiter Weapons/Mods, Shop › Mods, Balancing-Fix
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.32.0**, Details in `CHANGELOG.md`)
+- Health, Armor & Shield (v0.33): 100 HP, Energy Shield (Ladungen), Combat Suit (Platten), Versorgung nach Wellen, Karten/Perks entfernt
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.33.0**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -96,6 +97,21 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 Renderer/Szene → Audio (`sfx`) → Musik (`music`) → Zustand + Schwierigkeit (`D`) → Gegner (spawn/build) →
 Effekte (Partikel, Tracer, schwebender Text) → HUD → Schießen/Treffer → Gegner-Update →
 Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm) → Eingaben
+
+### Health, Armor & Shield (v0.33)
+- `lives` ist jetzt **HP** (0…100, Overheal bis `OVERHEAL` 125), `maxLives = MAX_HP`. Herz-Logik entfernt (Second Chance,
+  Medkit, Glass Cannon …). `heal(n)` heilt (max. 100, bestehender Overheal bleibt).
+- `playerHit(force, dmg)`: 1) `shield` (Ladungen) > 0 → ganzer Treffer geblockt · 2) Volltreffer-Chance `SUIT.crit[L]` ×1,5 ·
+  3) `plates` > 0 → `SUIT.cut[L]` abziehen, Platte weg · 4) Rest von HP. `force` (Friendly Fire) ignoriert Gear. `shieldT`
+  wird bei jedem Treffer zurückgesetzt; Nachladen in `update` (aktive Welle) nach `ESHIELD.recharge[L]`.
+- Schaden `DMG` (robot 25, scout 15, drone 15, boss 12, kamikaze 40, flame 35, tesla 30, friendly 20) × `dmgScale()` (+1 %/Level);
+  Gegner tragen `e.dmg`, Projektile `f.dmg`.
+- Gear: `meta.gear = {suit, shield}` (1–5), Tabellen `SUIT` (plates, cut, crit, cost) und `ESHIELD` (charges, recharge, cost),
+  Shop-Reiter `gear` (`renderGearShop`, Werte-Tabelle). Arcade zeigt eine Gear-Karte (Klick → Shop › Gear).
+- Nach der Welle: `drawHand` = 2× `makeLoot` + `supplyCard(kind, rollTier)`; `SUPPLY` (health, armor, shield), `applySupply(c)`.
+- `CARDS = []`, `meta.up` wird auf 0 gesetzt (Perks entfernt). Einmalige Erstattung beim Laden (`meta.refund`, Hinweis `meta.refundNew`).
+- HUD `#lives`: `.hpBar` + Zahl, `.gRow` mit SHIELD ◆/◇ und ARMOR ▰/▱. Test-Hooks `__ra.gear()`, `__ra.setGear(shield, plates, hp)`,
+  `__ra.heal(n)`, `__ra.setHand(['sup:health:1', …])`.
 
 ### English & Mods (v0.32)
 - Alle sichtbaren Texte englisch (Datum `en-GB`, Zahlen `en-US`). Neue Texte immer englisch schreiben.
@@ -653,8 +669,9 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     | v0.30 | (erledigt, v0.30.0) **Werkstatt-Schmiede:** Inventar, Waffen umbauen, Fusion (2:1 + Chips), Zerlegen in Fragmente |
     | v0.31 | (erledigt, v0.31.0) **Menü & Werkstatt:** Startbildschirm Arcade/Aim Trainer, Einsatzvorbereitung mit Sektor-/Slot-Karten, Shop (kaufen) und Werkstatt (umbauen) getrennt |
     | v0.32 | (erledigt, v0.32.0) **English & Mods:** alles auf Englisch, Workshop Weapons/Mods mit Filtern, Shop › Mods, Balancing-Fix |
-    | v0.33 | **Elemente:** Eis und Feuer (Zustände an Gegnern), Element-Kombos statt Sets |
-    | v0.34 | **Sektoren mit eigenem Spielgefühl** (Mechanik statt Grafik): Gegner-Schwerpunkt, Modifikator/Gefahr und Musik-Variante pro Sektor, günstige Optik (Licht, Nebel, Partikel) |
+    | v0.33 | (erledigt, v0.33.0) **Health, Armor & Shield:** 100 HP, Shield-Ladungen, Armor-Platten, Gear-Shop, 2 Mods + 1 Versorgung, Karten/Perks entfernt |
+    | v0.34 | **Elemente:** Eis und Feuer (Zustände an Gegnern), Element-Kombos statt Sets |
+    | v0.35 | **Sektoren mit eigenem Spielgefühl** (Mechanik statt Grafik): Gegner-Schwerpunkt, Modifikator/Gefahr und Musik-Variante pro Sektor, günstige Optik (Licht, Nebel, Partikel) |
     | → | **Godot-Entscheidung** (spätestens hier; vorher optional ein kleiner Godot-Prototyp zum Vergleich) |
     | danach | Je nach Entscheidung in Godot oder weiter im Web: Bosse Twin Sentinels, Juggernaut, Phantom, Mk II, **Overmind** (W50); Gegner Roboterhund, Frösche, Granaten-Bot, Self-Repair-Bot, Scharfschütze, Mörser, Tarn; echte 3D-Modelle; Sektor-Optik komplett; Karten mit sichtbarer Wirkung; Jahreszeiten/Events; Spielernamen + Rangliste (Steam); neues Menü-Design |
   - **Feedback Raphael (12.12.2026, 20:44), für später einplanen:**
