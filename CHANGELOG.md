@@ -3,6 +3,22 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## 0.32.0 – 14.12.2026
+English & Mods:
+- **Spiel komplett auf Englisch:** Menüs, HUD, Einblendungen, Handbuch, Gegner, Karten, Mods, Auswertung, Statistik,
+  Einstellungen, Tastenbelegung; Zahlen/Datum im englischen Format. Waffen: Spark Sidearm, Verdict Hand Cannon …;
+  Mods: Piercing/Explosive/Arc/Ricochet/Vampire Rounds, Laser Sight, Targeting Computer, Long Barrel, Spread Barrel,
+  Burst Barrel, Power Core, Capacitor, Speed/Reload/Recycler Chip, Extended Cell, Cooling Cell; Stufen Standard, Rare,
+  Epic, Legendary, Mythic; Plätze Ammo, Sight, Barrel, Generator, Chip, Power Cell
+- **Workshop mit zwei Reitern:** *Weapons* (Waffe = Filter, nur passende Mods; Install / Move here / Remove, kein
+  Zerlegen/Kombinieren) und *Mods* (Sammlung mit Filtern als Dropdowns: Waffe, Slot, Rarity, „Combinable only“;
+  ein Eintrag pro Mod-Typ und Stufe mit Zähler ×n, verbaute ausgegraut „installed: …“; Combine 2 → nächste Stufe, Salvage)
+- **Shop › Mods** neu: kurze Erklärung, nach Slot gruppiert, „owned ×n“, „Buy · 6 ◇“, nach dem Kauf Knopf zum Workshop.
+  Fragmente heißen jetzt **Mod Fragments (◇)**
+- **Fix Balancing:** Die Schadenswerte aus 0.31.1 waren nicht wirksam (das Skript hatte die Werte-Balken statt des Schadens
+  geändert). Jetzt wirklich: Spark 0,8 · Hand Cannon 1,0 (Krit ×3) · Pulse 1,2 ×3 · Auto 1,1 · Scout 3 · Scattergun
+  6 × 1,6 · Railgun 9. Bot ab Level 26 (60 s): Spark 35 Kills, Hand Cannon 37, Pulse 53, Scout 59, Auto 41, Scattergun 39
+
 ## 0.31.1 – 14.12.2026
 Fixes & Balancing (Feedback Fabian):
 - **Werkstatt:** Das Lager zeigt jetzt **alle eigenen Teile** – auch die an anderen Waffen verbauten („verbaut: …“,

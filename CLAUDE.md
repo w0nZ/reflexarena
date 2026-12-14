@@ -8,6 +8,7 @@ Der Spieler bewegt sich nicht, kann aber in Deckung gehen.
 - Zielplattformen: **Mac und Windows** (Browser). Smartphone vorerst nicht vorgesehen,
   weil Touch-Zielen nicht auf Maus-Aim übertragbar ist.
 - Kommunikation mit Fabian: Deutsch, direkt und knapp.
+- **Spieltexte ausschließlich Englisch** (seit v0.32, Wunsch Fabian). Code-Kommentare, CLAUDE.md, CHANGELOG, README bleiben deutsch.
 - Arbeitsweise: **git** nutzen, kleine, sinnvolle Commits mit deutschen Commit-Messages.
 - Größere Features auf eigenem Branch (`feature/...`), Merge nach `main` erst nach Fabians OK
   (`main` wird sofort auf GitHub Pages veröffentlicht). Getestet wird inzwischen oft direkt online
@@ -47,7 +48,8 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Waffen-Upgrades 2.0 (v0.29): Loot in 5 Stufen, 6 Kategorien, dauerhaftes Inventar, Spezialmunition, Fundglück
 - Schmiede (v0.30): Einbauen/Ausbauen, Fusion 2:1 + Chips, Zerlegen in Fragmente, Fragment-Shop
 - Menü & Werkstatt (v0.31): Startbildschirm Arcade/Aim Trainer, Arcade-Einsatzvorbereitung, Shop vs. Werkstatt
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.31.1**, Details in `CHANGELOG.md`)
+- English & Mods (v0.32): Spiel auf Englisch, Workshop-Reiter Weapons/Mods, Shop › Mods, Balancing-Fix
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.32.0**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -94,6 +96,16 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 Renderer/Szene → Audio (`sfx`) → Musik (`music`) → Zustand + Schwierigkeit (`D`) → Gegner (spawn/build) →
 Effekte (Partikel, Tracer, schwebender Text) → HUD → Schießen/Treffer → Gegner-Update →
 Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm) → Eingaben
+
+### English & Mods (v0.32)
+- Alle sichtbaren Texte englisch (Datum `en-GB`, Zahlen `en-US`). Neue Texte immer englisch schreiben.
+- Workshop `#forge`: Reiter `.ftab`/`.fpane` (`fgTab` = weapons|mods). Weapons: `renderWeaponsTab()` – Lager nur Mods mit
+  `fits(it,fgW)`, Knöpfe Install/Move here, Slot-Filter `fgCat`, Remove am Slot. Mods: `renderModList()` – Filter-Dropdowns
+  `#mfWeapon`, `#mfSlot`, `#mfTier`, Checkbox `#mfComb` (`fillSel`), Stapel je Typ+Stufe `.modCard` (`.used` = alle verbaut),
+  Combine (`fuse` mit freiem Exemplar, sonst verbautem), Salvage (nur freie).
+- Shop-Reiter `parts` = „Mods“: `renderFragShop()` gruppiert nach `UCAT`, `owned ×n`, Kauf `buyFrag` → `#shopMsg` mit Knopf zum Workshop.
+- **Achtung beim Ändern von Waffendaten:** In den `WEAPONS`-Zeilen steht `r:{dmg:…}` (Balken) **vor** dem echten `dmg:`.
+  Ersetzungen per Regex auf `,dmg:` (nicht `{dmg:`) beschränken – in v0.31.1 ging das schief.
 
 ### Menü & Werkstatt (v0.31)
 - Startbildschirm `#menu`: `#openArcade`, `#openAim`, Navigation `#openShop`, `#openForge`, `#openBest`, `#openStats`, `#openSettings`.
@@ -640,8 +652,9 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     | v0.29 | (erledigt, v0.29.0) **Waffen-Upgrades 2.0:** Loot in 5 Stufen, 6 Kategorien, Spezialmunition, Fundglück, dauerhaftes Inventar |
     | v0.30 | (erledigt, v0.30.0) **Werkstatt-Schmiede:** Inventar, Waffen umbauen, Fusion (2:1 + Chips), Zerlegen in Fragmente |
     | v0.31 | (erledigt, v0.31.0) **Menü & Werkstatt:** Startbildschirm Arcade/Aim Trainer, Einsatzvorbereitung mit Sektor-/Slot-Karten, Shop (kaufen) und Werkstatt (umbauen) getrennt |
-    | v0.32 | **Elemente:** Eis und Feuer (Zustände an Gegnern), Element-Kombos statt Sets |
-    | v0.33 | **Sektoren mit eigenem Spielgefühl** (Mechanik statt Grafik): Gegner-Schwerpunkt, Modifikator/Gefahr und Musik-Variante pro Sektor, günstige Optik (Licht, Nebel, Partikel) |
+    | v0.32 | (erledigt, v0.32.0) **English & Mods:** alles auf Englisch, Workshop Weapons/Mods mit Filtern, Shop › Mods, Balancing-Fix |
+    | v0.33 | **Elemente:** Eis und Feuer (Zustände an Gegnern), Element-Kombos statt Sets |
+    | v0.34 | **Sektoren mit eigenem Spielgefühl** (Mechanik statt Grafik): Gegner-Schwerpunkt, Modifikator/Gefahr und Musik-Variante pro Sektor, günstige Optik (Licht, Nebel, Partikel) |
     | → | **Godot-Entscheidung** (spätestens hier; vorher optional ein kleiner Godot-Prototyp zum Vergleich) |
     | danach | Je nach Entscheidung in Godot oder weiter im Web: Bosse Twin Sentinels, Juggernaut, Phantom, Mk II, **Overmind** (W50); Gegner Roboterhund, Frösche, Granaten-Bot, Self-Repair-Bot, Scharfschütze, Mörser, Tarn; echte 3D-Modelle; Sektor-Optik komplett; Karten mit sichtbarer Wirkung; Jahreszeiten/Events; Spielernamen + Rangliste (Steam); neues Menü-Design |
   - **Feedback Raphael (12.12.2026, 20:44), für später einplanen:**
