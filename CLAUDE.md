@@ -50,7 +50,7 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Menü & Werkstatt (v0.31): Startbildschirm Arcade/Aim Trainer, Arcade-Einsatzvorbereitung, Shop vs. Werkstatt
 - English & Mods (v0.32): Spiel auf Englisch, Workshop-Reiter Weapons/Mods, Shop › Mods, Balancing-Fix
 - Health, Armor & Shield (v0.33): 100 HP, Energy Shield (Ladungen), Combat Suit (Platten), Versorgung nach Wellen, Karten/Perks entfernt
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.33.0**, Details in `CHANGELOG.md`)
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.33.1**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -110,6 +110,10 @@ Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm
   Shop-Reiter `gear` (`renderGearShop`, Werte-Tabelle). Arcade zeigt eine Gear-Karte (Klick → Shop › Gear).
 - Nach der Welle: `drawHand` = 2× `makeLoot` + `supplyCard(kind, rollTier)`; `SUPPLY` (health, armor, shield), `applySupply(c)`.
 - `CARDS = []`, `meta.up` wird auf 0 gesetzt (Perks entfernt). Einmalige Erstattung beim Laden (`meta.refund`, Hinweis `meta.refundNew`).
+- v0.33.1: Granate = Slot 3 (`gHeld`, `equipSlot(w|'G')`, `canGren()`); Aktionen `slot1–3` (Digit1–3, Gruppe play – kollidiert
+  nicht mit `card1–3` in Gruppe pick), Q/Mausrad zyklisch inkl. Granate, Linksklick wirft bei `gHeld`, danach zurück zur Waffe.
+  `grenade` = Schnellwurf G, `reload` = R + Mouse2 (Migration alter Belegung über Marker `v331` in `reflexArenaKeys`).
+  Modell `gHand` in `gun`. Handbuch-Anleitung = Boxen `.hbox` (Array `B` in `refreshKeyTexts`). Test-Hooks `__ra.keys()`, `__ra.wst()`, `__ra.setAmmo(n)`.
 - HUD `#lives`: `.hpBar` + Zahl, `.gRow` mit SHIELD ◆/◇ und ARMOR ▰/▱. Test-Hooks `__ra.gear()`, `__ra.setGear(shield, plates, hp)`,
   `__ra.heal(n)`, `__ra.setHand(['sup:health:1', …])`.
 

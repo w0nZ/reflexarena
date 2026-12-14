@@ -3,6 +3,15 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## 0.33.1 – 14.12.2026
+- **Granate als Slot 3 (wie CS):** Tasten 1 = Handwaffe, 2 = Gewehr, 3 = Granate; Q/Mausrad wechselt durch alle drei.
+  Mit Granate in der Hand wirft der Linksklick, danach geht es automatisch zur letzten Waffe zurück. G = Schnellwurf
+- **Rechte Maustaste = Nachladen** (Standard; alte Belegung „Rechtsklick = Granate“ wird automatisch umgestellt)
+- Waffenleiste mit Slot-Nummern und Granaten-Ladungen, Granaten-Modell in der Hand
+- Shop: Mod Fragments unter den Chips, Kosten nur noch an den einzelnen Mods
+- Handbuch › How to play: in 6 Boxen gegliedert (Controls mit Tasten, Shooting, Threats & targets, Health & gear,
+  After each wave, Between runs)
+
 ## 0.33.0 – 14.12.2026
 Health, Armor & Shield:
 - **Health statt Herzen:** 100 HP, keine Regeneration. Gegnerschaden: Roboter 25, Späher/Drohne 15, Kamikaze 40,
