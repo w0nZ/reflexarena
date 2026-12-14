@@ -107,7 +107,7 @@ async def main():
         await pg.fill('#mus', '0.35'); await pg.dispatch_event('#mus', 'input')
         await pg.keyboard.press('KeyN'); await pg.wait_for_timeout(600)
         m = await pg.evaluate('__ra.music()')
-        if m['on'] or m['running'] or 'aus' not in await pg.inner_text('#musV'):
+        if m['on'] or m['running'] or 'off' not in await pg.inner_text('#musV'):
             problems.append(f'Taste N schaltet Musik nicht aus: {m}')
         await pg.keyboard.press('KeyN'); await pg.wait_for_timeout(200)
         if not (await pg.evaluate('__ra.music()'))['running']:

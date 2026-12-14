@@ -3,6 +3,9 @@
 Arcade-Aim-Trainer im Stil klassischer Lightgun-Shooter (Time Crisis / Virtua Cop).
 Fokus: Reaktionszeit und Hand-Auge-Koordination.
 
+## Sprache
+Das Spiel ist komplett auf Englisch (seit v0.32). Diese Doku bleibt deutsch.
+
 ## Starten
 
 **Online spielen:** https://w0nz.github.io/reflexarena/
