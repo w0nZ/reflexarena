@@ -618,7 +618,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
     <div id="shopChips" class="chips"></div><div id="shopFrags" class="frags"></div><div id="shopMsg" class="fsMsg"></div>
     <div class="tabs wtabs"><button class="wtab on" data-w="weapons">Weapons</button><button class="wtab" data-w="gear">Gear</button><button class="wtab" data-w="supply">Supplies</button><button class="wtab" data-w="parts">Mods</button></div>
     <div class="wpane" data-w="weapons"><p class="sub small">Choose bought weapons in the loadout before a mission: slot 1 sidearm, slot 2 rifle. After each sector you can swap them in the armory.</p><div id="shopWeapons" class="ggrid"></div>
-      <h3 class="sh3">Grenades</h3><p class="sub small">Grenades are slot 3: select with 3 or Q / mouse wheel, left click throws (G = quick throw). 2 charges per wave (max 3), +1 every 10 kills.</p><div id="shopGren" class="ggrid"></div></div>
+      <h3 class="sh3">Grenades</h3><p class="sub small">Grenades are slot 3: select with 3 or Q / mouse wheel, left click throws (G = quick throw). Shoot a thrown grenade mid-air for an <b>AIRBURST</b> (+50 % radius). 1 charge per wave (max 2), +1 every 15 kills.</p><div id="shopGren" class="ggrid"></div></div>
     <div class="wpane hidden" data-w="gear"><p class="sub small">Your protection in Arcade. Level 1 is your starting gear – upgrades are permanent.</p><div id="gearShop" class="gearShop"></div></div>
     <div class="wpane hidden" data-w="supply"><div id="supplyShop"></div></div>
     <div class="wpane hidden" data-w="parts"><div id="fragShop"></div></div>
@@ -683,7 +683,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
 <script>
 {
 // Version: bei jeder Änderung am Spiel erhöhen (einzige Quelle, auch für den Update-Check)
-const VERSION='0.33.2',VERSION_DATE='14.12.2026';
+const VERSION='0.34.0',VERSION_DATE='14.12.2026';
 // Testmodus (index.html?dev): unendlich Chips, alles frei, Startwelle wählbar, eigener Spielstand, nichts wird gewertet
 const DEV=/[?&]dev\b/.test(location.search);
 const META_KEY=DEV?'reflexArenaMetaDev':'reflexArenaMeta';
@@ -1351,7 +1351,7 @@ const G={
   bVisor:new THREE.BoxGeometry(0.55,0.12,0.04),bCannon:new THREE.BoxGeometry(0.36,0.36,0.95),bCore:new THREE.SphereGeometry(0.28,16,12),
   bCoreHit:new THREE.SphereGeometry(0.42,10,8),bPlate:new THREE.BoxGeometry(1.5,1.7,0.14),
   rShield:new THREE.BoxGeometry(1.35,1.6,0.08),
-  laser:new THREE.CylinderGeometry(0.012,0.012,1,6),ring2:new THREE.RingGeometry(0.2,0.32,40),puff:new THREE.SphereGeometry(0.35,10,8),ldot:new THREE.SphereGeometry(0.045,12,8),
+  laser:new THREE.CylinderGeometry(0.012,0.012,1,6),ring2:new THREE.RingGeometry(0.2,0.32,40),fball:new THREE.SphereGeometry(1,24,16),disc:new THREE.CircleGeometry(1,28),puff:new THREE.SphereGeometry(0.35,10,8),ldot:new THREE.SphereGeometry(0.045,12,8),
   plate:new THREE.BoxGeometry(0.3,0.08,0.75),ring:new THREE.TorusGeometry(0.58,0.04,8,28),pip:new THREE.BoxGeometry(0.28,0.1,0.03),
   bullet:new THREE.SphereGeometry(0.13,12,10),trail:new THREE.CylinderGeometry(0.02,0.07,1,8)
 };
@@ -1937,6 +1937,37 @@ function shockwave(pos,color,size){
   const m=new THREE.Mesh(G.ring2,new THREE.MeshBasicMaterial({color,transparent:true,opacity:0.85,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
   m.position.copy(pos);m.lookAt(camera.position);scene.add(m);fx.push({k:'r',m,size,life:0.35,max:0.35});
 }
+// Granaten-Effekte: Feuerball/EMP-Kuppel (fx 'fb'), Bodenring (fx 'r' flach), Brandfleck (fx 'sc')
+function fireball(pos,color,size,dur,op=0.9){
+  const m=new THREE.Mesh(G.fball,new THREE.MeshBasicMaterial({color,transparent:true,opacity:op,depthWrite:false,blending:THREE.AdditiveBlending}));
+  m.position.copy(pos);m.scale.setScalar(0.01);scene.add(m);fx.push({k:'fb',m,size,op,life:dur,max:dur});
+}
+function groundRing(pos,color,r){
+  const m=new THREE.Mesh(G.ring2,new THREE.MeshBasicMaterial({color,transparent:true,opacity:0.85,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
+  m.position.set(pos.x,0.06,pos.z);m.rotation.x=-Math.PI/2;scene.add(m);fx.push({k:'r',m,size:r/2,life:0.5,max:0.5});
+}
+function scorch(pos,r){
+  if(pos.y>1.3)return;
+  const m=new THREE.Mesh(G.disc,new THREE.MeshBasicMaterial({color:0x0a0604,transparent:true,opacity:0.6,depthWrite:false}));
+  m.position.set(pos.x,0.03,pos.z);m.rotation.x=-Math.PI/2;m.scale.setScalar(r);scene.add(m);fx.push({k:'sc',m,life:5,max:5});
+}
+function fragFx(pos,r,col){
+  const p=pos.clone();
+  explode(p,col,50,1.9);explode(p,0xffe08a,28,1.3);explode(p,0xffffff,10,0.8);
+  fireball(p,0xff6a20,r*0.75,0.5);fireball(p,0xffe0a0,r*0.4,0.28);
+  shockwave(p,col,r*0.6);groundRing(p,col,r);scorch(p,r*0.6);smoke(p);smoke(p.clone().add(V(0,0.6,0)));
+  flash.position.copy(p);flash.color.setHex(0xffa040);flash.intensity=14;
+  sfx.bigBoom(panOf(p));tone(55,22,0.9,0.5,'sine');
+  stopFor(0.07);shake=Math.max(shake,0.6);fovPunch(2.2);flashScreen('#ffb050',0.22);
+}
+function empFx(pos,r){
+  const p=pos.clone(),pan=panOf(p);
+  fireball(p,0x5ad8ff,r,0.6,0.35);fireball(p,0xc8f4ff,r*0.35,0.25);groundRing(p,0x5ad8ff,r);shockwave(p,0x9fe8ff,r*0.5);
+  explode(p,0x9fe8ff,40,1.4);for(let i=0;i<8;i++)lightning(p,p.clone().add(V(rand(-0.7,0.7)*r,rand(-0.3,0.6)*r,rand(-0.5,0.5)*r)));
+  flash.position.copy(p);flash.color.setHex(0x5ad8ff);flash.intensity=12;
+  sfx.emp(pan);sfx.zap(pan);tone(70,30,0.8,0.4,'sine');
+  stopFor(0.05);shake=Math.max(shake,0.3);fovPunch(1.5);flashScreen('#5ad8ff',0.3);
+}
 function smoke(pos){
   for(let i=0;i<3;i++){
     const m=new THREE.Mesh(G.puff,new THREE.MeshBasicMaterial({color:0x445066,transparent:true,opacity:0.35,depthWrite:false}));
@@ -2020,7 +2051,7 @@ function updFx(dt){
     if(f.k==='b'){if(state!=='play')continue;updBullet(f,dt*worldScale())}   // in der Pause eingefroren, Zeitlupe/Einfrieren gilt
     if(f.k==='g'){if(state!=='play')continue;updGrenade(f,dt*worldScale())}
     // Partikel, Trümmer, Ringe und Rauch frieren beim Kill-Einfrieren mit ein
-    const wd=(f.k==='p'||f.k==='d'||f.k==='r'||f.k==='s')&&hitStop>0?0:dt;
+    const wd=(f.k==='p'||f.k==='d'||f.k==='r'||f.k==='s'||f.k==='fb')&&hitStop>0?0:dt;
     f.life-=wd;
     if(f.k==='p'){f.v.y-=12*wd;f.m.position.addScaledVector(f.v,wd);f.m.scale.setScalar(Math.max(0.01,f.life/f.max))}
     else if(f.k==='q'){f.m.position.addScaledVector(f.v,wd);f.m.scale.setScalar(0.5+1.1*(1-f.life/f.max))}   // Flamme: ohne Schwerkraft, bläht sich auf
@@ -2031,6 +2062,8 @@ function updFx(dt){
       f.m.scale.copy(f.s0).multiplyScalar(Math.min(1,f.life*2.5));
     }
     else if(f.k==='r'){const k=1-f.life/f.max;f.m.scale.setScalar(0.5+k*6*f.size);f.m.material.opacity=0.85*(1-k)}
+    else if(f.k==='fb'){const k=1-f.life/f.max;f.m.scale.setScalar(f.size*(0.25+0.75*Math.sqrt(k)));f.m.material.opacity=f.op*(1-k)*(1-k)}
+    else if(f.k==='sc'){f.m.material.opacity=0.6*Math.min(1,f.life/1.5)}
     else if(f.k==='s'){const k=1-f.life/f.max;f.m.position.addScaledVector(f.v,wd);f.m.scale.setScalar(1+k*3);f.m.material.opacity=0.35*(1-k)}
     else if(f.k==='t'||f.k==='l'){f.m.material.opacity=Math.max(0,f.life/f.max)}
     else if(f.k==='x'){
@@ -2043,7 +2076,7 @@ function updFx(dt){
       else if(f.k==='b')scene.remove(f.m,f.trail);
       else if(f.k==='p'||f.k==='q')freePart(f.m);
       else if(f.k==='d')scene.remove(f.m);
-      else if(f.k==='r'||f.k==='s'){scene.remove(f.m);f.m.material.dispose()}
+      else if(f.k==='r'||f.k==='s'||f.k==='fb'||f.k==='sc'){scene.remove(f.m);f.m.material.dispose()}
       else{scene.remove(f.m);if(f.k==='t'||f.k==='l')f.m.material.dispose();if(f.k==='l')f.m.geometry.dispose()}
       fx.splice(i,1);
     }
@@ -2193,7 +2226,7 @@ function critHit(isCrit){
 function breakCritStreak(){if(critStreak){critStreak=0;updCritHUD()}}
 // Jeder Kill: Mehrfach-Kill, wenn der vorige Kill höchstens MULTI_WINDOW Sekunden her ist
 function onKill(){
-  if(mode==='waves'&&++gKillN>=10){gKillN=0;if(gCharges<gMax()){gCharges++;hudGren();floatText(V(camX,BASE_Y-0.3,camZ-3),'+1 '+GRENADES[gType()].ic,'c')}}
+  if(mode==='waves'&&++gKillN>=G_KILLS){gKillN=0;if(gCharges<gMax()){gCharges++;hudGren();floatText(V(camX,BASE_Y-0.3,camZ-3),'+1 '+GRENADES[gType()].ic,'c')}}
   (stats.wk||(stats.wk={}))[curW]=(stats.wk[curW]||0)+1;
   multiN=gameTime-lastKillT<=MULTI_WINDOW?multiN+1:1;lastKillT=gameTime;(stats.killTimes||(stats.killTimes=[])).push(gameTime);
   if(multiN>=2){
@@ -2265,13 +2298,15 @@ let curW='pistol',wAmmo={},bloom=0,kickY=0,lastShotT=-9,switchT=0;
 let burstLeft=0,burstT=0,burstHit=false,heat=0,overheated=false,heatIdle=9,mouseHeld=false;
 let railT=-1,railSnd=null,railMul=1;                       // Railgun: railT ≥ 0 = lädt
 // ---- Granaten (v0.25): rechte Maustaste, 2 Ladungen pro Welle (max. 3), +1 alle 10 Kills
+// Granaten 2.0 (v0.34): Frag/Mörser töten im inneren Radius sicher (außen 60 % der Max-HP), EMP lähmt 3,5 s (+50 % Schaden,
+// Drohnen/Kamikaze stürzen ab). In der Luft abschießen = AIRBURST (+50 % Radius, +150 Punkte).
 const GRENADES={
-  frag:{name:'Frag Grenade',ic:'💣',col:0xffa040,cost:0,t:0.55,arc:1.4,r:2.4,mul:2.5,d:'Instant area damage around the impact.'},
-  emp:{name:'EMP Grenade',ic:'🌀',col:0x5ad8ff,cost:150,t:0.5,arc:1.2,r:4.5,stun:1.5,d:'Robots in range reboot for 1.5 s: charging stops, shields drop. Bosses 0.5 s. No damage.'},
-  mortar:{name:'Mortar Shell',ic:'🎇',col:0xff5a5a,cost:200,t:1.1,arc:7,r:3.2,mul:3,d:'High arc, lands after about 1 s – also hits enemies behind cover.'}
+  frag:{name:'Frag Grenade',ic:'💣',col:0xffa040,cost:0,t:0.9,arc:2.4,r:3.5,d:'Kills everything near the impact, heavy damage further out, breaks armor. Shoot it mid-air for an AIRBURST (+50 % radius).'},
+  emp:{name:'EMP Grenade',ic:'🌀',col:0x5ad8ff,cost:150,t:0.85,arc:2.2,r:6,stun:3.5,d:'Robots in a wide radius reboot for 3.5 s and take +50 % damage – shields drop, drones and kamikazes crash. Bosses 1.2 s.'},
+  mortar:{name:'Mortar Shell',ic:'🎇',col:0xff5a5a,cost:200,t:1.3,arc:7,r:3.5,d:'High arc, lands after about 1 s with frag damage – hits enemies behind cover.'}
 };
-const G_ORDER=['frag','emp','mortar'],G_PER_WAVE=2;
-const gMax=()=>3+(setOn.breach?1:0);
+const G_ORDER=['frag','emp','mortar'],G_PER_WAVE=1,G_KILLS=15;
+const gMax=()=>2+(setOn.breach?1:0);
 let gCharges=0,gKillN=0,gHeld=false;   // gHeld: Granate in der Hand (Slot 3), Linksklick wirft
 const ownedG=()=>G_ORDER.filter(g=>DEV||g==='frag'||meta.grenades.includes(g));
 const gType=()=>ownedG().includes(meta.grenade)?meta.grenade:'frag';
@@ -2843,6 +2878,7 @@ function renderGearShop(){
 const SUP_SHOP=[
   {id:'med',ic:'❤️',name:'Medkit',cost:25,d:'+40 health',can:()=>lives<MAX_HP,use:()=>{lives=Math.min(MAX_HP,lives+40)}},
   {id:'armor',ic:'🛡️',name:'Armor Repair Kit',cost:20,d:'Restores all armor plates',can:()=>plates<maxPlates,use:()=>{plates=maxPlates}},
+  {id:'gren',ic:'💣',name:'Grenade',cost:15,d:'+1 grenade charge',can:()=>mode==='waves'&&gCharges<gMax(),use:()=>{gCharges++;hudGren()}},
   {id:'shield',ic:'🔷',name:'Shield Repair Kit',cost:20,d:'Recharges all shield charges',can:()=>shield<shieldMax,use:()=>{shield=shieldMax}}
 ];
 function renderSupplyShop(){
@@ -2944,14 +2980,15 @@ function throwGrenade(){
   }
   updRay();
   const from=muzzle.getWorldPosition(V()).add(V(0,-0.1,0));
-  const m=new THREE.Mesh(G.orb,new THREE.MeshBasicMaterial({color:g.col}));m.scale.setScalar(1.3);m.position.copy(from);scene.add(m);
+  const m=new THREE.Mesh(G.orb,new THREE.MeshBasicMaterial({color:g.col}));m.scale.setScalar(2.2);m.position.copy(from);scene.add(m);
   fx.push({k:'g',m,from,to,t:0,T:g.t,arc:g.arc,type,life:99,max:99});
   sfx.toss();if(type==='mortar')tone(2400,650,g.t,0.05,'sine');
-  if(gHeld){gHeld=false;switchT=0.3;showWeapon();if(ammo===0)setTimeout(()=>{if(state==='play'&&ammo===0&&!gHeld)startReload()},330)}
+  if(gHeld){gHeld=false;switchT=0.2;showWeapon();if(ammo===0)setTimeout(()=>{if(state==='play'&&ammo===0&&!gHeld)startReload()},330)}
   hudGren();hudAll();
 }
 function updGrenade(f,dt){
-  f.t+=dt;const k=Math.min(1,f.t/f.T);
+  if(f.life<=0)return;
+  f.t+=dt;const k=Math.min(1,f.t/f.T);f.m.material.color.setHex(((f.t*10)|0)%2?0xffffff:GRENADES[f.type].col);   // blinkt → gut sichtbar zum Abschießen
   f.m.position.copy(f.from).lerp(f.to,k);f.m.position.y+=f.arc*4*k*(1-k);
   if(k>=1){f.life=0;detonate(f.type,f.to)}
 }
@@ -2966,33 +3003,39 @@ function stunEnemy(e,s){
 function updStun(e,dt){
   e.stun-=dt;
   if(e.shieldM){e.shieldUp=Math.max(0,e.shieldUp-dt*5);e.shieldM.position.y=1.5-(1-e.shieldUp)*1.5;e.shieldM.rotation.x=(1-e.shieldUp)*0.5}
-  if(e.type==='kamikaze'||e.type==='drone')e.g.position.y-=dt*0.6;
+  if(e.type==='drone'&&e.crash){e.fallV=(e.fallV||0)+dt*9;e.g.position.y-=e.fallV*dt;e.g.rotation.x+=dt*4;if(e.g.position.y<0.4){e.crash=false;explode(e.g.position.clone(),0x9fe8ff,20,1);bonusHit(e,null,99);return}}
+  else if(e.type==='drone')e.g.position.y-=dt*0.6;
   if(e.type==='tesla'&&Math.random()<dt*20)lightning(e.orb.getWorldPosition(V()),e.orb.getWorldPosition(V()).add(V(rand(-1,1),rand(-1.2,0.2),rand(-0.5,0.5))));
   e.g.rotation.z=Math.sin(gameTime*60)*0.05;
   if(Math.random()<dt*14)explode(centerOf(e),0x9fe8ff,2,0.3);
   if(e.stun<=0){e.stun=0;e.g.rotation.z=0}
 }
-function detonate(type,pos){
-  const g=GRENADES[type],gr=g.r*(setOn.breach?1.3:1);
+function detonate(type,pos,air){
+  const g=GRENADES[type],gr=g.r*(setOn.breach?1.3:1)*(air?1.5:1);
+  if(air){stats.air=(stats.air||0)+1;score+=150;callout('AIRBURST','special');floatText(pos.clone().add(V(0,0.9,0)),'AIRBURST +150','g');sfx.sting(5)}
   if(type==='emp'){
-    shockwave(pos,0x5ad8ff,g.r*0.8);explode(pos,0x9fe8ff,30,1.2);sfx.emp(panOf(pos));flashScreen('#5ad8ff',0.12);
-    let n=0;
-    for(const e of enemies)if(e.alive&&['robot','drone','kamikaze','boss','runner','tesla'].includes(e.type)&&centerOf(e).distanceTo(pos)<(e.type==='boss'?gr+4:gr)){
-      stunEnemy(e,e.type==='boss'?0.5:g.stun);lightning(pos,centerOf(e));n++;
+    empFx(pos,gr);
+    let n=0;const crash=[];
+    for(const e of enemies.slice())if(e.alive&&['robot','drone','kamikaze','boss','runner','tesla'].includes(e.type)&&centerOf(e).distanceTo(pos)<(e.type==='boss'?gr+4:gr)){
+      if(e.type==='kamikaze'){crash.push(e);continue}
+      stunEnemy(e,e.type==='boss'?1.2:g.stun*(air?1.3:1));lightning(pos,centerOf(e));n++;if(e.type==='drone')e.crash=true;
     }
-    if(n)floatText(pos.clone().add(V(0,0.8,0)),'REBOOT ×'+n,'c');
+    for(const e of crash){lightning(pos,centerOf(e));bonusHit(e,null,99)}   // Kamikaze explodieren sofort (reißen andere mit)
+    if(n)floatText(pos.clone().add(V(0,0.4,0)),'REBOOT ×'+n+' · +50 % DMG','c');
     return;
   }
-  shockwave(pos,g.col,g.r*0.7);explode(pos,g.col,40,1.5);smoke(pos);sfx.bigBoom(panOf(pos));shake=Math.max(shake,0.3);
+  fragFx(pos,gr,g.col);
   for(const e of enemies.slice()){
     if(!e.alive||e.type==='friendly'||e.type==='gold'||e.type==='heart')continue;
-    const c=centerOf(e);
-    if(type==='mortar'){                         // Mörser: Fläche am Boden, trifft auch Roboter hinter Kisten
-      if(Math.hypot(c.x-pos.x,c.z-pos.z)<gr&&Math.abs(c.y-pos.y)<5){
-        if(e.type==='robot')hitEnemy(e,'body',c,{bonus:true,mul:g.mul});else bonusHit(e,c,g.mul);
-      }
-    }else if(c.distanceTo(pos)<gr)bonusHit(e,c,g.mul);
+    const c=centerOf(e),d=type==='mortar'?(Math.abs(c.y-pos.y)<5?Math.hypot(c.x-pos.x,c.z-pos.z):99):c.distanceTo(pos);
+    if(d<gr)fragHit(e,c,d/gr);
   }
+}
+// Frag-Schaden: innere 60 % des Radius tödlich, außen 60 % der Max-HP (mind. 2); Bosse 8 bzw. 5
+function fragHit(e,c,k){
+  if(e.type==='boss'){bonusHit(e,c,k<0.6?8:5);return}
+  const mx=e.maxHp||e.hp||1,dmg=k<0.6?Math.max(e.hp,mx)+1:Math.max(2,Math.ceil(mx*0.6));
+  if(e.type==='robot')hitEnemy(e,'body',c,{bonus:true,mul:dmg});else bonusHit(e,c,dmg);
 }
 function hudGren(){
   const el=$('gren');if(mode!=='waves'){el.classList.add('hidden');return}
@@ -3006,6 +3049,13 @@ function missed(){
   else breakCombo();
   breakCritStreak();fastStreak=0;
   if(L('allin')){score=Math.max(0,score-100);floatText(V(camX,BASE_Y,camZ-3),'−100','r')}
+}
+// Granate in der Luft unter dem Treffpunkt? (Bildschirmabstand, großzügig – kleines, schnelles Ziel)
+function grenadeAt(x,y){
+  const R=Math.max(26,38*innerHeight/720);let best=null,bd=R;
+  for(const f of fx)if(f.k==='g'&&f.life>0&&f.t>0.1){const v=f.m.position.clone().project(camera);if(v.z>1)continue;
+    const d=Math.hypot((v.x+1)/2*innerWidth-x,(1-v.y)/2*innerHeight-y);if(d<bd){bd=d;best=f}}
+  return best;
 }
 function fireShot(inBurst){
   const w=W(),rt=mode==='reaction';
@@ -3032,6 +3082,8 @@ function fireShot(inBurst){
     const pCover=w.pierceCover||(am&&am.t==='pierce'&&am.tier===4);
     const hits0=castAt(px,py),hits=pCover?hits0.filter(x=>{const u=x.object.userData;return u.e&&u.part!=='shield'&&u.part!=='hull'}):hits0,h=hits[0],e0=h&&h.object.userData.e;   // Railgun ignoriert Deckung
     if(i===0)firstH=h;
+    const gf=!rt&&i===0&&grenadeAt(px,py);
+    if(gf){const pos=gf.m.position.clone();tracer(muzzle.getWorldPosition(V()),pos,w.col);gf.life=0;scene.remove(gf.m);detonate(gf.type,pos,true);anyHit=true;if(!follow)stats.hits++;continue}   // AIRBURST
     if(i<3||!w.pellets){const mp=muzzle.getWorldPosition(V());tracer(mp,w.charge||!h?ray.ray.at(60,V()):h.point,am&&i===0?(UPG[am.t].col||w.col):w.col);if(am&&i===0)tracer(mp.clone().add(V(0,0.01,0)),h?h.point:ray.ray.at(60,V()),0xffffff);if(w.charge)tracer(mp,ray.ray.at(60,V()),0xffffff)}   // Energie-Leuchtspur
     if(!h)continue;
     const f=(rt?1:falloff(curW,h.distance))*w.dmg*mul;          // Reichweite: Schaden fällt mit der Distanz
@@ -3067,6 +3119,7 @@ function hitEnemy(e,part,point,o={}){
     stats.friendly++;sfx.bad();explode(point,0x3dff8a,16,1);removeEnemy(e);breakCritStreak();killed('friendly');announcer.say('friendlyfire');showLine('FRIENDLY FIRE','warn');
     floatText(point,'DON’T SHOOT!','r');score=Math.max(0,score-250);playerHit(true,DMG.friendly);return;
   }
+  if(e.stun>0)o={...o,mul:(o.mul||1)*1.5};   // EMP: gelähmte Gegner nehmen +50 % Schaden
   const bonus=!!o.bonus,crit=!bonus&&part==='crit';
   if(!bonus){stats.hits++;hmT=0.12}
   if(e.type==='gold'){                        // keine Schwachstelle → Krit-Serie bleibt unberührt
@@ -3817,6 +3870,7 @@ function gameOver(){
     ...(Object.keys(stats.wk||{}).length>1?[['Kills per weapon',W_ORDER.filter(w=>stats.wk[w]).map(w=>WEAPONS[w].name+' '+stats.wk[w]).join(' · ')]]:[]),
     ['Green drones hit',stats.friendly],
     ['Damage hits taken',stats.damage],
+    ['Airbursts',stats.air||0],
     ['Chips earned','◆ '+chipsRun,true]
   ];
   showOver(cells);
@@ -4015,7 +4069,8 @@ function refreshKeyTexts(){
       ['<b>Pick 1 of 3</b>','two mods + one supply: Health Pack, Armor Repair or Shield Repair'],
       ['<b>Rarity</b>','Standard → Rare → Epic → Legendary → Mythic; higher levels, accuracy and crit rate improve it'],
       ['<b>Each sector</b>','+25 health, a chest, a checkpoint and the armory: change loadout, Workshop, Shop (gear, medkits, repair kits)'],
-      ['<b>Grenades</b>','2 charges per wave (max 3), +1 every 10 kills']]},
+      ['<b>Grenades</b>','1 charge per wave (max 2), +1 every 15 kills, more in the armory shop'],
+      ['<b class="gd">Airburst</b>','shoot your thrown grenade mid-air: +50 % radius, +150 points']]},
     {ic:'🛠️',t:'Between runs',c:'#ff8a3a',rows:[
       ['<b>Arcade</b>','pick a reached sector and your loadout: sidearm, rifle, grenade'],
       ['<b>Sectors</b>','10 × 5 waves, every 5th wave is a boss'],
@@ -4416,6 +4471,8 @@ if(/[?&]test\b/.test(location.search))window.__ra={
   choose:i=>choosePick(i),
   flipAll:()=>hand.forEach((_,i)=>flipCard(i)),
   hitPlayer:()=>playerHit(false),
+  setGren:n=>{gCharges=n;hudGren()},
+  gpos:()=>{const f=fx.find(f=>f.k==='g'&&f.life>0);if(!f)return null;const v=f.m.position.clone().project(camera);return{x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight,t:f.t}},
   keys:()=>binds,wst:()=>({curW,gHeld,gCharges,reloading,ammo}),setAmmo:n=>{ammo=n;hudAll()},
   station:()=>({SZ,idx:stationIdx,lane,camX,camZ,camY:camera.position.y,travel:!!travel,crates:crates.length,duck:duckT,objs:scene.children.length}),
   skipWave:()=>{for(const e of enemies)removeEnemy(e);enemies=[];toSpawn=0},

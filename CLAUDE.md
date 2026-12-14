@@ -50,7 +50,8 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Menü & Werkstatt (v0.31): Startbildschirm Arcade/Aim Trainer, Arcade-Einsatzvorbereitung, Shop vs. Werkstatt
 - English & Mods (v0.32): Spiel auf Englisch, Workshop-Reiter Weapons/Mods, Shop › Mods, Balancing-Fix
 - Health, Armor & Shield (v0.33): 100 HP, Energy Shield (Ladungen), Combat Suit (Platten), Versorgung nach Wellen, Karten/Perks entfernt
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.33.2**, Details in `CHANGELOG.md`)
+- Granaten 2.0 (v0.34): Airburst (in der Luft abschießen), Frag tödlich im Kern, EMP +50 % Schaden/Absturz, große Effekte
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.34.0**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -97,6 +98,16 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 Renderer/Szene → Audio (`sfx`) → Musik (`music`) → Zustand + Schwierigkeit (`D`) → Gegner (spawn/build) →
 Effekte (Partikel, Tracer, schwebender Text) → HUD → Schießen/Treffer → Gegner-Update →
 Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm) → Eingaben
+
+### Granaten 2.0 (v0.34)
+- `GRENADES` (frag r 3,5 / emp r 6, stun 3,5 / mortar r 3,5), `G_PER_WAVE` 1, `gMax()` 2, `G_KILLS` 15.
+- Airburst: `grenadeAt(x,y)` prüft im `fireShot` (erste Kugel) den Bildschirmabstand zu fliegenden Granaten (fx `g`, ≥ 26 px) →
+  `detonate(type,pos,true)` (+50 % Radius, +150, `stats.air`). `updGrenade` ignoriert Granaten mit `life ≤ 0`.
+- `detonate`: EMP → `empFx`, `stunEnemy`, Drohnen `e.crash` (Absturz in `updStun`, dann tödlicher `bonusHit`), Kamikaze sofort
+  `bonusHit(…,99)`. Frag/Mörser → `fragFx` + `fragHit(e,c,k)` (k = Abstand/Radius; < 0,6 tödlich, sonst 60 % `maxHp`, Boss 8/5).
+  `hitEnemy` multipliziert bei `e.stun > 0` mit 1,5.
+- Effekte: `fireball` (fx `fb`), `groundRing` (flacher fx `r`), `scorch` (fx `sc`), Geometrien `G.fball`, `G.disc`.
+- Shop-Supply `gren` (15 ◆). Test-Hooks `__ra.setGren(n)`, `__ra.gpos()` (Bildschirmpunkt der fliegenden Granate).
 
 ### Health, Armor & Shield (v0.33)
 - `lives` ist jetzt **HP** (0…100, Overheal bis `OVERHEAL` 125), `maxLives = MAX_HP`. Herz-Logik entfernt (Second Chance,
@@ -679,8 +690,9 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     | v0.31 | (erledigt, v0.31.0) **Menü & Werkstatt:** Startbildschirm Arcade/Aim Trainer, Einsatzvorbereitung mit Sektor-/Slot-Karten, Shop (kaufen) und Werkstatt (umbauen) getrennt |
     | v0.32 | (erledigt, v0.32.0) **English & Mods:** alles auf Englisch, Workshop Weapons/Mods mit Filtern, Shop › Mods, Balancing-Fix |
     | v0.33 | (erledigt, v0.33.0) **Health, Armor & Shield:** 100 HP, Shield-Ladungen, Armor-Platten, Gear-Shop, 2 Mods + 1 Versorgung, Karten/Perks entfernt |
-    | v0.34 | **Elemente:** Eis und Feuer (Zustände an Gegnern), Element-Kombos statt Sets |
-    | v0.35 | **Sektoren mit eigenem Spielgefühl** (Mechanik statt Grafik): Gegner-Schwerpunkt, Modifikator/Gefahr und Musik-Variante pro Sektor, günstige Optik (Licht, Nebel, Partikel) |
+    | v0.34 | (erledigt, v0.34.0) **Granaten 2.0:** Airburst, stärkere Wirkung, Effekte, 1 Ladung pro Welle |
+    | v0.35 | **Elemente:** Eis und Feuer (Zustände an Gegnern), Element-Kombos statt Sets |
+    | v0.36 | **Sektoren mit eigenem Spielgefühl** (Mechanik statt Grafik): Gegner-Schwerpunkt, Modifikator/Gefahr und Musik-Variante pro Sektor, günstige Optik (Licht, Nebel, Partikel) |
     | → | **Godot-Entscheidung** (spätestens hier; vorher optional ein kleiner Godot-Prototyp zum Vergleich) |
     | danach | Je nach Entscheidung in Godot oder weiter im Web: Bosse Twin Sentinels, Juggernaut, Phantom, Mk II, **Overmind** (W50); Gegner Roboterhund, Frösche, Granaten-Bot, Self-Repair-Bot, Scharfschütze, Mörser, Tarn; echte 3D-Modelle; Sektor-Optik komplett; Karten mit sichtbarer Wirkung; Jahreszeiten/Events; Spielernamen + Rangliste (Steam); neues Menü-Design |
   - **Feedback Raphael (12.12.2026, 20:44), für später einplanen:**

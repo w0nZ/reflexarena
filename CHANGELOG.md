@@ -3,6 +3,18 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## 0.34.0 – 14.12.2026
+Granaten 2.0:
+- **AIRBURST:** geworfene Granate in der Luft abschießen → zündet sofort mit +50 % Radius, +150 Punkte, Einblendung.
+  Granaten fliegen langsamer und blinken (gut zu treffen); Schnellwurf G + Schuss ist die Kombo
+- **Frag/Mörser:** Radius 3,5 m, innerhalb von 60 % des Radius tödlich, außen 60 % der Max-HP (mind. 2), Panzer bricht;
+  Bosse 8 bzw. 5 Schaden. Mörser trifft weiter hinter Deckung
+- **EMP:** Radius 6 m, Lähmung 3,5 s (Bosse 1,2 s), gelähmte Gegner nehmen **+50 % Schaden**, Schilde fallen,
+  Drohnen stürzen ab und zerschellen, Kamikaze explodieren sofort
+- **Spektakel:** Feuerball, Bodenring, Brandfleck, Rauch, Lichtblitz, Hit-Stop, Kamera-Ruck; EMP-Kuppel mit Blitzbögen
+- **Seltener, dafür stark:** 1 Ladung pro Welle (max. 2), +1 alle 15 Kills, im Shop der Waffenkammer für 15 ◆
+- Auswertung zählt Airbursts
+
 ## 0.33.2 – 14.12.2026
 - **Waffenkammer zwischen Sektoren wie der Arcade-Start:** Slot-Karten (Handwaffe, Gewehr, Granate, Gear) mit Auswahl darunter,
   Statuszeile (Health, Platten, Shield, Chips)
