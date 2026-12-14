@@ -34,7 +34,8 @@ h1,.big{font-family:'Russo One',Inter,sans-serif;font-weight:400}
 #ammo{position:absolute;bottom:22px;right:22px;display:flex;align-items:center;gap:12px}
 #wpn{position:absolute;bottom:62px;right:22px;display:flex;gap:8px;align-items:center;font-size:13px;color:#7f8db0}
 #wpn span{padding:3px 8px;border:1px solid rgba(127,141,176,.35);border-radius:6px}#wpn span.on{color:#fff;border-color:var(--cy);box-shadow:0 0 10px rgba(53,224,255,.35)}
-#wpn em{font-style:normal;font-size:11px;opacity:.7}#wpn small{font-size:11px;letter-spacing:1px}
+#wpn em{font-style:normal;font-size:11px;opacity:.7}#wpn span.off{opacity:.4}
+#cross.gren #ammoRing,#cross.gren #bloom{opacity:.15}#wpn small{font-size:11px;letter-spacing:1px}
 .ub.set{--rc:#ffc93a;color:#ffc93a}
 .pcard .ty{font:800 10px Inter;letter-spacing:1px;color:var(--rc);opacity:.85;margin-top:2px}.pcard .set{font:600 11px Inter;color:#ffc93a;margin-top:4px}
 .pcard.ptarget .in{transform:none}.pcard.ptarget .f{transform:none;backface-visibility:visible}.pcard.ptarget.off{opacity:.35;filter:grayscale(1)}
@@ -104,9 +105,11 @@ h1,.big{font-family:'Russo One',Inter,sans-serif;font-weight:400}
   <div id="reload" class="hidden">R = RELOAD</div>
   <div id="critN"></div>
   <div id="bossBar" class="hidden"><div id="bossName"></div><div class="bt"><i id="bossFill"></i><s style="left:66%"></s><s style="left:33%"></s></div></div>
-  <div id="armory" class="hidden"><h2>ARMORY</h2><p class="sub">Sector cleared – set up your loadout for the next sector. All weapons are refilled.</p>
-    <div id="arPick" class="loadout"></div>
-    <button id="arGo">CONTINUE</button></div>
+  <div id="armory" class="hidden"><h2>ARMORY</h2><p class="sub">Sector cleared – choose your loadout for the next sector. All weapons are refilled.</p>
+    <div id="arStatus" class="arStatus"></div>
+    <div id="arSlots" class="slotCards"></div>
+    <div class="arBtns"><button class="sec" id="arForge">🛠️ Workshop</button><button class="sec" id="arShop">🛒 Shop · supplies</button><button id="arGo">CONTINUE ▶</button></div>
+    <div id="arSlotPick" class="slotPick hidden"></div></div>
   <div id="annLine"></div>
   <div id="infoCard"><b></b><span></span></div>
   <div id="cbox" class="t0"><div id="cbig"></div><div id="csmall"></div></div>
@@ -163,7 +166,7 @@ button.alt{background:var(--pk);box-shadow:0 0 26px rgba(255,58,138,.6)}button.a
 #annLine.warn{color:#ff6a7a;text-shadow:0 0 12px var(--rd)}#annLine.good{color:#7dffb0;text-shadow:0 0 12px #3dff8a}#annLine.lost{color:#9fb3d9;text-shadow:none}
 #annLine.show{animation:annLine 1.8s ease forwards}
 @keyframes annLine{0%{opacity:0;translate:0 -8px}10%{opacity:1;translate:0 0}80%{opacity:1}100%{opacity:0}}
-#armory{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(5,8,18,.82);pointer-events:auto;z-index:30;text-align:center}
+#armory{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;overflow-y:auto;padding:24px 16px;box-sizing:border-box;background:rgba(5,8,18,.82);pointer-events:auto;z-index:30;text-align:center}
 #armory h2{font:400 34px 'Russo One';color:var(--cy);letter-spacing:4px;margin:0}#armory .arRow{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}#armory label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#9fb3d9}
 #infoCard{position:absolute;left:20px;bottom:110px;max-width:min(360px,80vw);background:rgba(8,12,26,.9);border:1px solid var(--cy);border-left:4px solid var(--cy);border-radius:10px;padding:10px 14px;opacity:0;translate:-20px 0;transition:opacity .3s,translate .3s;pointer-events:none}
 #infoCard.show{opacity:1;translate:0 0}
@@ -251,6 +254,9 @@ button.gslot{font:500 11px Inter;letter-spacing:0;text-transform:none;text-align
 #lootInfo{font:600 13px Inter;letter-spacing:0;color:#ffc93a;margin-top:6px;text-shadow:none}
 .pcard.myth{animation:myth 2.4s linear infinite}@keyframes myth{0%{filter:hue-rotate(0)}100%{filter:hue-rotate(360deg)}}
 #ammoRing .sp{stroke-width:5}
+.supGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px;margin:10px 0 14px}
+.supCard{padding:14px;border-radius:14px;border:2px solid rgba(61,255,138,.4);background:linear-gradient(180deg,#121b33,#090e1d);display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center}
+.supCard .ic{font-size:30px}.supCard b{font:400 16px 'Russo One';color:#fff}.supCard p{margin:0 0 4px;font-size:13px;color:#b8c6e2}
 .gearShop{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:14px;text-align:left;margin-bottom:14px}
 .gearCard{padding:14px;border-radius:14px;border:2px solid rgba(53,224,255,.45);background:linear-gradient(180deg,#121b33,#090e1d);display:flex;flex-direction:column;gap:8px}
 .gearCard b{font:400 18px 'Russo One';color:#fff}.gearCard b span{font:700 12px Inter;color:#ffc93a;margin-left:8px}.gearCard p{margin:0;font-size:13px;color:#c8d6f0;line-height:1.45}.gearCard p b{font:700 13px Inter;color:#9fe8ff}
@@ -258,6 +264,14 @@ button.gslot{font:500 11px Inter;letter-spacing:0;text-transform:none;text-align
 .gearCard tr.own td{color:#7dffb0}.gearCard tr.cur td{color:#fff;font-weight:700;background:rgba(53,224,255,.12)}
 .rhead{--rc:#35e0ff;grid-column:1/-1;margin:8px 0 0;font:400 15px 'Russo One';color:var(--rc);text-align:left;border-bottom:1px solid color-mix(in srgb,var(--rc) 40%,transparent);padding-bottom:3px}
 .rules .rh{margin:12px 0 4px;font:400 15px 'Russo One';color:var(--cy);letter-spacing:1px}
+#helpRules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:14px;background:none;border:0;padding:0}
+#helpRules .hbox{padding:14px 16px;border-radius:14px;background:linear-gradient(180deg,rgba(18,27,51,.92),rgba(9,14,29,.92));border:1px solid color-mix(in srgb,var(--hc) 45%,transparent);border-top:3px solid var(--hc)}
+#helpRules h4{margin:0 0 10px;font:400 16px 'Russo One';color:var(--hc);letter-spacing:1px}
+#helpRules dl{display:grid;grid-template-columns:max-content 1fr;gap:7px 12px;margin:0;font-size:13px;line-height:1.4;align-items:baseline}
+#helpRules dt{white-space:nowrap;color:#fff}#helpRules dd{margin:0;color:#b8c6e2}#helpRules dt b{color:#fff}
+#helpRules kbd{display:inline-block;min-width:18px;padding:1px 6px;border-radius:5px;border:1px solid rgba(159,232,255,.45);border-bottom-width:2px;background:rgba(53,224,255,.08);font:700 11px Inter;color:#dff6ff;text-align:center}
+#helpRules .rd{color:#ff5a6a}#helpRules .gn{color:#3dff8a}#helpRules .gd{color:#ffc93a}#helpRules .pk{color:#ff5fa2}#helpRules .cy{color:#35e0ff}
+@media (max-width:520px){#helpRules dl{grid-template-columns:1fr}#helpRules dt{white-space:normal}}
 .loadout{margin:0 auto 12px;max-width:640px}.lhead{font:400 13px 'Russo One';letter-spacing:2px;color:#9fb3d9;margin-bottom:6px}.lhead span{font:500 11px Inter;letter-spacing:0;opacity:.7;margin-left:8px}
 .lrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-bottom:6px}
 .llab{font:600 11px Inter;color:#7f93b8;min-width:98px;text-align:right;text-transform:uppercase;letter-spacing:.5px}
@@ -265,6 +279,10 @@ button.gslot{font:500 11px Inter;letter-spacing:0;text-transform:none;text-align
 .lcard i{font-style:normal}.lcard:hover{border-color:var(--wc);color:#fff}
 .lcard.on{background:color-mix(in srgb,var(--wc) 22%,#0b1224);border-color:var(--wc);color:#fff;box-shadow:0 0 12px color-mix(in srgb,var(--wc) 40%,transparent)}
 #armory .loadout{max-width:760px}
+#armory .slotPick{max-width:980px}
+.arStatus{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;font:600 14px Inter;color:#c8d6f0}.arStatus b{font:400 16px 'Russo One'}
+.arStatus .hp{color:#3dff8a}.arStatus .hp.low{color:#ff5a6a}.arStatus .pl{color:#ffc93a}.arStatus .sh{color:var(--cy)}.arStatus .ch{color:var(--gd)}
+.arBtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 
 /* ---- Menü & Werkstatt (v0.31) ---- */
 .secCards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px}
@@ -416,6 +434,7 @@ button.mini2.pri{background:var(--cy);color:#05070d}button.mini2:disabled{opacit
 .pups div{border-left:3px solid var(--rc);padding:2px 8px;background:rgba(20,30,55,.5);border-radius:4px}
 /* ---- Werkstatt ---- */
 .chips{font:400 26px 'Russo One';color:var(--gd);text-shadow:0 0 14px rgba(255,201,58,.6);margin:-6px 0 16px}
+.frags{font:400 17px 'Russo One';color:#b48cff;text-shadow:0 0 10px rgba(180,140,255,.5);margin:-12px 0 16px}
 .shopGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin-bottom:18px}
 .shopItem{background:rgba(20,30,55,.65);border:1px solid rgba(53,224,255,.25);border-radius:12px;padding:12px 10px;display:flex;flex-direction:column;gap:6px;align-items:center}
 .shopItem b{font:400 16px 'Russo One';color:#fff}
@@ -595,12 +614,13 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
 <div id="shop" class="screen hidden">
   <div class="panel wide">
     <h1 class="h2">SHOP</h1>
-    <p class="sub">Earn chips in Arcade (kills, crits, cleared waves). Spend them on weapons and gear. Mods are bought with Mod Fragments.</p>
-    <div id="shopChips" class="chips"></div><div id="shopMsg" class="fsMsg"></div>
-    <div class="tabs wtabs"><button class="wtab on" data-w="weapons">Weapons</button><button class="wtab" data-w="gear">Gear</button><button class="wtab" data-w="parts">Mods</button></div>
+    <p class="sub">Earn chips in Arcade (kills, crits, cleared waves). Spend them on weapons, gear and supplies. Mods are bought with Mod Fragments.</p>
+    <div id="shopChips" class="chips"></div><div id="shopFrags" class="frags"></div><div id="shopMsg" class="fsMsg"></div>
+    <div class="tabs wtabs"><button class="wtab on" data-w="weapons">Weapons</button><button class="wtab" data-w="gear">Gear</button><button class="wtab" data-w="supply">Supplies</button><button class="wtab" data-w="parts">Mods</button></div>
     <div class="wpane" data-w="weapons"><p class="sub small">Choose bought weapons in the loadout before a mission: slot 1 sidearm, slot 2 rifle. After each sector you can swap them in the armory.</p><div id="shopWeapons" class="ggrid"></div>
-      <h3 class="sh3">Grenades</h3><p class="sub small">Throw grenades with the right mouse button: 2 charges per wave (max 3), +1 every 10 kills.</p><div id="shopGren" class="ggrid"></div></div>
+      <h3 class="sh3">Grenades</h3><p class="sub small">Grenades are slot 3: select with 3 or Q / mouse wheel, left click throws (G = quick throw). 2 charges per wave (max 3), +1 every 10 kills.</p><div id="shopGren" class="ggrid"></div></div>
     <div class="wpane hidden" data-w="gear"><p class="sub small">Your protection in Arcade. Level 1 is your starting gear – upgrades are permanent.</p><div id="gearShop" class="gearShop"></div></div>
+    <div class="wpane hidden" data-w="supply"><div id="supplyShop"></div></div>
     <div class="wpane hidden" data-w="parts"><div id="fragShop"></div></div>
     <button class="sec" id="shopBack">Back</button>
   </div>
@@ -663,7 +683,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
 <script>
 {
 // Version: bei jeder Änderung am Spiel erhöhen (einzige Quelle, auch für den Update-Check)
-const VERSION='0.33.0',VERSION_DATE='14.12.2026';
+const VERSION='0.33.2',VERSION_DATE='14.12.2026';
 // Testmodus (index.html?dev): unendlich Chips, alles frei, Startwelle wählbar, eigener Spielstand, nichts wird gewertet
 const DEV=/[?&]dev\b/.test(location.search);
 const META_KEY=DEV?'reflexArenaMetaDev':'reflexArenaMeta';
@@ -826,7 +846,10 @@ wModels.pistol.add(g1,g2);gB(wModels.pistol,0.095,0.03,0.12,0,0.02,-0.3,glow(0x3
 }
 const W_CFG={hand:{mz:-0.55,disp:[0,0.03,0.12],strip:[0,0.08,-0.2]},rail:{mz:-0.95,disp:[0,0.075,0.17],strip:[0,0.065,0.0]},pistol:{mz:-0.42,disp:[0,0.015,0.152],strip:[0,0.07,-0.1]},pulse:{mz:-0.72,disp:[0,0.075,0.17],strip:[0,0.065,-0.1]},auto:{mz:-0.8,disp:[0,0.085,0.19],strip:[0,0.075,0.08]},rifle:{mz:-0.95,disp:[0,0.085,0.19],strip:[0,0.06,-0.3]},shotgun:{mz:-0.82,disp:[0,0.065,0.185],strip:[0,0.065,-0.05]}};
 for(const k in wModels)wModels[k].visible=k==='pistol';
-gun.add(...Object.values(wModels),g3,muzzle);gun.rotation.order='YXZ';gun.scale.setScalar(0.7);camera.add(gun);
+const gHand=new THREE.Group(),gHandMat=new THREE.MeshStandardMaterial({color:0x333a48,emissive:0xffa040,emissiveIntensity:0.5,roughness:0.5,metalness:0.4});
+{const b=new THREE.Mesh(new THREE.SphereGeometry(0.07,16,12),gHandMat);b.scale.set(1,1.2,1);const cap=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.035,0.05,10),new THREE.MeshStandardMaterial({color:0x8a93a8,metalness:0.7,roughness:0.3}));cap.position.y=0.1;
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(0.025,0.006,6,14),cap.material);ring.position.set(0.035,0.12,0);ring.rotation.y=Math.PI/2;gHand.add(b,cap,ring);gHand.position.set(-0.02,0.02,-0.12);gHand.scale.setScalar(0.8);gHand.visible=false}
+gun.add(...Object.values(wModels),g3,muzzle,gHand);gun.rotation.order='YXZ';gun.scale.setScalar(0.7);camera.add(gun);
 // Munitions-Display hinten auf der Waffe (Canvas-Textur, wird nur bei Änderung neu gezeichnet)
 const gunCv=document.createElement('canvas');gunCv.width=128;gunCv.height=80;
 const gunCtx=gunCv.getContext('2d'),gunTex=new THREE.CanvasTexture(gunCv);
@@ -2249,7 +2272,7 @@ const GRENADES={
 };
 const G_ORDER=['frag','emp','mortar'],G_PER_WAVE=2;
 const gMax=()=>3+(setOn.breach?1:0);
-let gCharges=0,gKillN=0;
+let gCharges=0,gKillN=0,gHeld=false;   // gHeld: Granate in der Hand (Slot 3), Linksklick wirft
 const ownedG=()=>G_ORDER.filter(g=>DEV||g==='frag'||meta.grenades.includes(g));
 const gType=()=>ownedG().includes(meta.grenade)?meta.grenade:'frag';
 // Loadout: Slot 1 = Einhandwaffe (Ion-Pistole/Schwerer Blaster), Slot 2 = Gewehr (falls eins gekauft). Reaktionstest: nur Ion-Pistole
@@ -2269,21 +2292,39 @@ const magFor=w=>WEAPONS[w].mag+(mode==='waves'?meta.up.mag+Math.round(WEAPONS[w]
 const falloff=(w,d)=>{const x=WEAPONS[w],k=1+tv(w,'range',[0.2,0.35,0.5,0.7,1],0),near=x.near*k,far=x.far*k,mf=Math.min(1,x.minF+tv(w,'range',[0.05,0.1,0.15,0.2,0.3],0));return d<=near?1:d>=far?mf:1-(1-mf)*(d-near)/(far-near)};
 const degPx=deg=>Math.tan(THREE.MathUtils.degToRad(deg))/Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*innerHeight/2;
 function showWeapon(){
-  for(const w of W_ORDER)wModels[w].visible=w===curW;
+  for(const w of W_ORDER)wModels[w].visible=!gHeld&&w===curW;g3.visible=gunDisp.visible=!gHeld;gHand.visible=gHeld;
+  if(gHeld)gHandMat.emissive.setHex(GRENADES[gType()].col);
+  $('cross').classList.toggle('gren',gHeld);
   const c=W_CFG[curW];muzzle.position.z=c.mz;gunDisp.position.set(...c.disp);g3.position.set(...c.strip);gunDispKey='';
   const list=carried(),el=$('wpn');muzzleMat.color.setHex(W().col);
-  el.innerHTML=list.map(w=>`<span class="${w===curW?'on':''}">${WEAPONS[w].ic} ${WEAPONS[w].name}${(()=>{const its=Object.keys(UCAT).map(c=>eqItem(w,c)).filter(Boolean);return its.length?' <small>'+its.map(it=>UPG[it.t].ic).join('')+'</small>':''})()}</span>`).join('')+`<em>${keyLabel(binds.weapon[0])} / wheel</em>`;
-  el.classList.toggle('hidden',list.length<2||mode==='reaction');
+  el.innerHTML=list.map((w,i)=>`<span class="${!gHeld&&w===curW?'on':''}"><em>${i+1}</em> ${WEAPONS[w].ic} ${WEAPONS[w].name}${(()=>{const its=Object.keys(UCAT).map(c=>eqItem(w,c)).filter(Boolean);return its.length?' <small>'+its.map(it=>UPG[it.t].ic).join('')+'</small>':''})()}</span>`).join('');
+  if(mode==='waves'){const g=GRENADES[gType()];el.innerHTML+=`<span class="${gHeld?'on':''}${gCharges?'':' off'}"><em>3</em> ${g.ic} ×${gCharges}</span>`}
+  el.innerHTML+=`<em>${keyLabel(binds.weapon[0])} / wheel</em>`;
+  el.classList.toggle('hidden',mode!=='waves'&&list.length<2||mode==='reaction');
 }
-// Waffe wechseln (Q / Mausrad): Magazinstand bleibt je Waffe erhalten, laufendes Nachladen bricht ab
+// Waffe wechseln (Q / Mausrad, wie in CS inkl. Granate als 3. Slot): Magazinstand bleibt je Waffe erhalten, Nachladen bricht ab
+const canGren=()=>mode==='waves'&&gCharges>0;
 function switchWeapon(dir=1){
   if(state!=='play'||mode==='reaction'||waveState==='pick'||armoryOpen()||switchT>0.12)return;
-  const list=carried();if(list.length<2)return;
+  const list=carried().slice();if(canGren()||gHeld)list.push('G');if(list.length<2)return;
+  const cur=gHeld?'G':curW;equipSlot(list[(list.indexOf(cur)+dir+list.length)%list.length]);
+}
+// Slot wählen: Waffen-ID oder 'G' (Granate in die Hand)
+function equipSlot(to){
+  if(!to||state!=='play'||mode==='reaction'||waveState==='pick'||armoryOpen())return;
+  if(to==='G'){
+    if(gHeld)return;
+    if(!canGren()){sfx.empty();showLine('NO GRENADES','info');return}
+    wAmmo[curW]=ammo;reloading=0;burstLeft=0;railCancel();mouseHeld=false;gHeld=true;switchT=0.2;
+    sfx.swap();showWeapon();hudGren();hudAll();return;
+  }
+  if(gHeld){gHeld=false;if(to===curW){switchT=0.25;sfx.swap();showWeapon();hudGren();hudAll();if(ammo===0)setTimeout(()=>{if(state==='play'&&ammo===0&&!gHeld)startReload()},280);return}}
+  if(to===curW)return;
   wAmmo[curW]=ammo;reloading=0;burstLeft=0;railCancel();
-  curW=list[(list.indexOf(curW)+dir+list.length)%list.length];
+  curW=to;
   recalcRun();ammo=Math.min(wAmmo[curW]??maxAmmo,maxAmmo);switchT=0.3;bloom=0;kickY=0;
   sfx.swap();showWeapon();hudAll();
-  if(ammo===0)setTimeout(()=>{if(state==='play'&&ammo===0)startReload()},320);
+  if(ammo===0)setTimeout(()=>{if(state==='play'&&ammo===0&&!gHeld)startReload()},320);
 }
 const CRIT_SET=['recycler','ricochet','vampire','chain','timewarp'];
 
@@ -2314,7 +2355,7 @@ const canPay=c=>DEV||meta.chips>=c,pay=c=>{if(!DEV)meta.chips-=c};
 
 // ---- Run-Zustand
 let ups={},upOrder=[],rerolls=0,shield=0,vampN=0,shotN=0,slowT=0,slowF=1,lastSteadyT=-99,duckPressT=-9;
-let chipsRun=0,runAwarded=true,setActive=false;
+let chipsRun=0,chipsBanked=0,runAwarded=true,setActive=false;
 // ---- Waffen-Upgrades (v0.29): Loot in 5 Stufen, 6 Kategorien, pro Waffe 1 Upgrade je Kategorie, dauerhaft (meta.items/meta.equip)
 const TIERS=[{n:'Standard',c:'#35e0ff'},{n:'Rare',c:'#4a7dff'},{n:'Epic',c:'#b06bff'},{n:'Legendary',c:'#ffc93a'},{n:'Mythic',c:'#ff5fd2'}];
 const UCAT={ammo:'Ammo',sight:'Sight',barrel:'Barrel',gen:'Generator',chip:'Chip',cell:'Power Cell'};
@@ -2362,9 +2403,9 @@ function recalcRun(){
 }
 function resetRun(){
   ups={};upOrder=[];rerolls=1+meta.up.reroll;shield=0;vampN=0;shotN=0;slowT=0;slowF=1;lastSteadyT=-99;
-  chipsRun=0;runAwarded=mode!=='waves';setActive=false;M.weak.color.setHex(0xff2a3a);setOn={};wShot={};lootLuck=0;for(const w of W_ORDER)updModVisuals(w);
+  chipsRun=0;chipsBanked=0;runAwarded=mode!=='waves';setActive=false;M.weak.color.setHex(0xff2a3a);setOn={};wShot={};lootLuck=0;for(const w of W_ORDER)updModVisuals(w);
   $('slow').style.opacity=0;
-  curW=carried()[0];bloom=kickY=0;switchT=0;burstLeft=0;heat=0;overheated=false;railCancel();gCharges=G_PER_WAVE;gKillN=0;hudGren();recalcRun();lives=MAX_HP;plates=maxPlates;shield=shieldMax;shieldT=0;ammo=maxAmmo;
+  curW=carried()[0];gHeld=false;bloom=kickY=0;switchT=0;burstLeft=0;heat=0;overheated=false;railCancel();gCharges=G_PER_WAVE;gKillN=0;hudGren();recalcRun();lives=MAX_HP;plates=maxPlates;shield=shieldMax;shieldT=0;ammo=maxAmmo;
   wAmmo={};for(const w of W_ORDER)wAmmo[w]=magFor(w);showWeapon();secondChance=0;
   let start=null;
   if(mode==='waves'&&meta.up.start){
@@ -2375,7 +2416,9 @@ function resetRun(){
   return start;
 }
 function addChips(n){if(mode!=='waves')return;chipsRun+=Math.round(n*(1+0.5*L('bounty'))*runChipMul);$('chipsHud').textContent='◆ '+chipsRun}
-function awardChips(){if(runAwarded)return;runAwarded=true;meta.chips+=chipsRun;meta.earned+=chipsRun;saveMeta()}
+// Chips des Runs: in der Waffenkammer schon gutgeschrieben (zum Einkaufen), Rest bei Spielende
+function bankChips(){if(runAwarded)return;const n=chipsRun-chipsBanked;meta.chips+=n;meta.earned+=n;chipsBanked=chipsRun;saveMeta()}
+function awardChips(){if(runAwarded)return;bankChips();runAwarded=true}
 
 function applyCard(id,silent,w){
   const c=CARD[id];
@@ -2642,8 +2685,17 @@ function updModVisuals(w){
     const m=new THREE.Mesh(new THREE.BoxGeometry(s[0]*k,s[1]*k,s[2]*k),glow(col));m.position.set(x,y,cat==='chip'?0.12:mz*zf);mg.add(m)}
 }
 // ---- Werkstatt (Menü)
-function openShop(){$('menu').classList.add('hidden');$('shop').classList.remove('hidden');document.body.classList.add('stats-open');renderShop()}
-function closeShop(){$('shop').classList.add('hidden');$('menu').classList.remove('hidden');document.body.classList.remove('stats-open');renderLoadout();applyUpdate()}
+let shopFrom='menu',forgeFrom='menu';   // 'armory' = mitten im Run zwischen zwei Sektoren
+function openShop(from,tab){
+  shopFrom=from==='armory'?'armory':'menu';if(shopFrom==='menu')$('menu').classList.add('hidden');
+  $('shop').classList.remove('hidden');document.body.classList.add('stats-open');$('shopBack').textContent=shopFrom==='armory'?'Back to armory':'Back';renderShop();
+  document.querySelector(`.wtab[data-w="${tab||(shopFrom==='armory'?'supply':'weapons')}"]`).click();
+}
+function closeShop(){
+  $('shop').classList.add('hidden');document.body.classList.remove('stats-open');
+  if(shopFrom==='armory'){renderArmory();return}
+  $('menu').classList.remove('hidden');renderLoadout();applyUpdate();
+}
 // ---- Schmiede (v0.30): Upgrades einbauen/ausbauen, Fusion (2 gleiche → nächste Stufe, Chips), Zerlegen in Fragmente,
 // Standard-Teile gegen Fragmente kaufen
 const FUSE_COST=[20,50,120,300],SALVAGE=[1,3,8,20,50],FRAG_BUY=6;
@@ -2662,7 +2714,7 @@ function fuse(u){
   sfx.legend();forgeDone(`Fusion: ${UPG[it.t].name} → ${TIERS[it.tier].n}`);
 }
 function salvage(u){const it=itemOf(u);if(!it||whereEq(u))return;meta.items=meta.items.filter(x=>x!==it);meta.frags+=SALVAGE[it.tier];sfx.clang();forgeDone(`Zerlegt: +${SALVAGE[it.tier]} Fragmente`)}
-function buyFrag(t){if(!canFrag(FRAG_BUY))return;if(!DEV)meta.frags-=FRAG_BUY;const it={u:++meta.uid,t,tier:0};meta.items.push(it);sfx.choose();saveMeta();const m=$('shopMsg');if(m){m.innerHTML=`Bought: ${UPG[t].name} – install it in the Workshop. `;const b=document.createElement('button');b.className='mini2 pri';b.textContent='Open Workshop';b.addEventListener('click',()=>{closeShop();openForge();fgTab='weapons';renderForge()});m.append(b)}}
+function buyFrag(t){if(!canFrag(FRAG_BUY))return;if(!DEV)meta.frags-=FRAG_BUY;const it={u:++meta.uid,t,tier:0};meta.items.push(it);sfx.choose();saveMeta();const m=$('shopMsg');if(m){m.innerHTML=`Bought: ${UPG[t].name} – install it in the Workshop. `;const b=document.createElement('button');b.className='mini2 pri';b.textContent='Open Workshop';b.addEventListener('click',()=>{const f=shopFrom;closeShop();openForge(f);fgTab='weapons';renderForge()});m.append(b)}}
 function forgeDone(msg){saveMeta();renderForge();if(!$('shop').classList.contains('hidden'))renderShop();const s=$('forgeMsg');if(s&&msg)s.textContent=msg}
 let fgW=null,fgCat=null,fgTab='weapons';
 const hexCol=c=>'#'+c.toString(16).padStart(6,'0');
@@ -2736,7 +2788,7 @@ document.querySelectorAll('.ftab').forEach(b=>b.addEventListener('click',()=>{fg
 // Shop › Mods: nach Kategorie gruppiert, Besitz-Zähler, Kaufen für Mod Fragments
 function renderFragShop(){
   const fsh=$('fragShop');
-  fsh.innerHTML=`<div class="modIntro">Mods drop as loot after Arcade waves. Salvage spare mods in the Workshop to get <b>Mod Fragments (◇)</b> – here you trade fragments for a specific mod (Standard rarity).<span>◇ ${DEV?'∞':meta.frags} Mod Fragments · ${FRAG_BUY} ◇ per mod</span></div>`;
+  fsh.innerHTML=`<div class="modIntro">Mods drop as loot after Arcade waves. Salvage spare mods in the Workshop to get <b>Mod Fragments (◇)</b> – here you trade fragments for a specific mod (Standard rarity).</div>`;
   for(const[cat,n]of Object.entries(UCAT)){
     const ids=Object.keys(UPG).filter(id=>UPG[id].cat===cat&&(!UPG[id].wpn||owned().includes(UPG[id].wpn)));if(!ids.length)continue;
     const h=document.createElement('h4');h.className='rhead';h.textContent=n;fsh.append(h);
@@ -2748,9 +2800,9 @@ function renderFragShop(){
     fsh.append(grid);
   }
 }
-function goShopMods(){closeForge();openShop();document.querySelector('.wtab[data-w="parts"]').click()}
-function openForge(){$('menu').classList.add('hidden');$('forge').classList.remove('hidden');document.body.classList.add('stats-open');$('forgeMsg').textContent='';renderForge()}
-function closeForge(){$('forge').classList.add('hidden');$('menu').classList.remove('hidden');document.body.classList.remove('stats-open')}
+function goShopMods(){const f=forgeFrom;closeForge();openShop(f,'parts')}
+function openForge(from){forgeFrom=from==='armory'?'armory':'menu';$('forgeBack').textContent=forgeFrom==='armory'?'Back to armory':'Back';if(forgeFrom==='menu')$('menu').classList.add('hidden');$('forge').classList.remove('hidden');document.body.classList.add('stats-open');$('forgeMsg').textContent='';renderForge()}
+function closeForge(){$('forge').classList.add('hidden');document.body.classList.remove('stats-open');if(forgeFrom==='armory'){for(const w of W_ORDER)updModVisuals(w);renderArmory()}else $('menu').classList.remove('hidden')}
 // Waffen-/Granatenkarte (Werkstatt + Handbuch): Vorschau, Werte-Balken, Stärken/Schwächen, Kauf
 const STAT_N={dmg:'Damage',rate:'Fire rate',range:'Range',acc:'Accuracy',mag:'Ammo'};
 function gearCard(kind,id,buy){
@@ -2758,7 +2810,7 @@ function gearCard(kind,id,buy){
   const d=document.createElement('div');d.className='gcard'+(has?' has':'');d.style.setProperty('--wc','#'+x.col.toString(16).padStart(6,'0'));
   const src=previewImg(kind+':'+id);
   d.innerHTML=`<div class="gpic">${src?`<img src="${src}" alt="">`:''}</div><b>${x.ic} ${x.name}</b>
-    <div class="gtag">${isW?(x.slot===1?'Slot 1 · Sidearm':'Slot 2 · Rifle'):'Grenade · right mouse button'}</div>
+    <div class="gtag">${isW?(x.slot===1?'Slot 1 · Sidearm':'Slot 2 · Rifle'):'Slot 3 · Grenade'}</div>
     <p>${x.d}</p>`+(isW?`<div class="gstats">${Object.entries(STAT_N).map(([k,n])=>`<span>${n}</span><i>${'<em class="on"></em>'.repeat(x.r[k])}${'<em></em>'.repeat(5-x.r[k])}</i>`).join('')}</div>
     <p class="gpro">＋ ${x.pro}</p><p class="gcon">－ ${x.con}</p><p class="gtrain">Trains: ${x.train}</p>`:'');
   const st=document.createElement('div');st.className='gstate';
@@ -2777,7 +2829,8 @@ function renderGearShop(){
     c.innerHTML=`<b>${ic} ${title} <span>Level ${lv}/5</span></b><p>${expl}</p><table><tr><th></th>${lines.map(f=>`<th>${f.h}</th>`).join('')}<th>Cost</th></tr>${rows}</table>`;
     const btn=document.createElement('button');btn.className='buy';
     if(lv>=max){btn.textContent='Maxed';btn.disabled=true}
-    else{const cost=data.cost[lv];btn.textContent=`Upgrade to level ${lv+1} · ${cost} ◆`;btn.disabled=!canPay(cost);btn.onclick=()=>{if(!canPay(cost))return;pay(cost);meta.gear[key]=lv+1;saveMeta();sfx.legend();renderShop()}}
+    else{const cost=data.cost[lv];btn.textContent=`Upgrade to level ${lv+1} · ${cost} ◆`;btn.disabled=!canPay(cost);btn.onclick=()=>{if(!canPay(cost))return;pay(cost);meta.gear[key]=lv+1;saveMeta();sfx.legend();
+      if(shopFrom==='armory'&&state==='play'){const op=maxPlates,os=shieldMax;recalcRun();plates+=maxPlates-op;shield+=shieldMax-os;hudAll()}renderShop()}}
     c.append(btn);box.append(c);
   };
   const f=(h,fn)=>{fn.h=h;return fn};
@@ -2786,12 +2839,34 @@ function renderGearShop(){
   mk('shield','Energy Shield','🔷',[f('Charges',i=>ESHIELD.charges[i]),f('Recharge',i=>ESHIELD.recharge[i]+' s')],ESHIELD,
     `Each <b>shield charge</b> blocks <b>one whole hit</b> (no damage at all). One charge recharges after <b>${ESHIELD.recharge[meta.gear.shield-1]} s</b> without taking a hit. Shield Repair loot refills it instantly.`);
 }
+// Shop › Supplies: günstige Versorgung, nur in der Waffenkammer (zwischen Sektoren) kaufbar, wirkt sofort
+const SUP_SHOP=[
+  {id:'med',ic:'❤️',name:'Medkit',cost:25,d:'+40 health',can:()=>lives<MAX_HP,use:()=>{lives=Math.min(MAX_HP,lives+40)}},
+  {id:'armor',ic:'🛡️',name:'Armor Repair Kit',cost:20,d:'Restores all armor plates',can:()=>plates<maxPlates,use:()=>{plates=maxPlates}},
+  {id:'shield',ic:'🔷',name:'Shield Repair Kit',cost:20,d:'Recharges all shield charges',can:()=>shield<shieldMax,use:()=>{shield=shieldMax}}
+];
+function renderSupplyShop(){
+  const box=$('supplyShop'),run=shopFrom==='armory'&&state==='play';box.innerHTML='';
+  const info=document.createElement('p');info.className='sub small';
+  info.innerHTML=run?`Now: <b style="color:#3dff8a">❤ ${Math.ceil(lives)}/${MAX_HP}</b> · <b style="color:#ffc93a">▰ ${plates}/${maxPlates} plates</b> · <b style="color:#35e0ff">◆ ${shield}/${shieldMax} shield</b> – supplies take effect immediately.`
+    :'Supplies are bought <b>between sectors in the armory</b> during an Arcade run and take effect immediately.';
+  box.append(info);const g=document.createElement('div');g.className='supGrid';
+  for(const s of SUP_SHOP){const c=document.createElement('div');c.className='supCard';
+    c.innerHTML=`<div class="ic">${s.ic}</div><b>${s.name}</b><p>${s.d}</p>`;
+    const btn=document.createElement('button');btn.className='buy';
+    if(!run){btn.textContent=s.cost+' ◆';btn.disabled=true}
+    else if(!s.can()){btn.textContent='Full';btn.disabled=true}
+    else{btn.textContent='Buy · '+s.cost+' ◆';btn.disabled=!canPay(s.cost);btn.onclick=()=>{if(!canPay(s.cost)||!s.can())return;pay(s.cost);s.use();saveMeta();sfx.choose();hudAll();renderShop()}}
+    c.append(btn);g.append(c)}
+  box.append(g);
+}
 function renderShop(){
   $('shopChips').textContent=DEV?'◆ ∞ Chips (Testmodus)':'◆ '+meta.chips+' Chips';
+  $('shopFrags').textContent='◇ '+(DEV?'∞':meta.frags)+' Mod Fragments';
   renderFragShop();
   const wg=$('shopWeapons');wg.innerHTML='';for(const id of W_ORDER)wg.append(gearCard('w',id,true));
   const gg=$('shopGren');gg.innerHTML='';for(const id of G_ORDER)gg.append(gearCard('g',id,true));
-  renderGearShop();
+  renderGearShop();renderSupplyShop();
 }
 
 // ---------- Schießen ----------
@@ -2807,7 +2882,7 @@ function castAt(x,y){
   const list=cover.slice();for(const e of enemies)if(e.alive)list.push(...e.hitMeshes);
   return ray.intersectObjects(list,false);
 }
-const canShoot=()=>!(state!=='play'||duckT>0.3||waveState==='travel'||waveState==='pick'||armoryOpen()||reloading>0||switchT>0);
+const canShoot=()=>!(gHeld||state!=='play'||duckT>0.3||waveState==='travel'||waveState==='pick'||armoryOpen()||reloading>0||switchT>0);
 // Abzug: Feuerrate prüfen, dann Einzelschuss bzw. Beginn einer Salve (Impulsgewehr); Sturmgewehr feuert, solange gehalten
 function shoot(){
   if(!canShoot())return;                       // u. a. während Nachladen/Waffenwechsel kein Schuss
@@ -2871,7 +2946,9 @@ function throwGrenade(){
   const from=muzzle.getWorldPosition(V()).add(V(0,-0.1,0));
   const m=new THREE.Mesh(G.orb,new THREE.MeshBasicMaterial({color:g.col}));m.scale.setScalar(1.3);m.position.copy(from);scene.add(m);
   fx.push({k:'g',m,from,to,t:0,T:g.t,arc:g.arc,type,life:99,max:99});
-  sfx.toss();if(type==='mortar')tone(2400,650,g.t,0.05,'sine');hudGren();
+  sfx.toss();if(type==='mortar')tone(2400,650,g.t,0.05,'sine');
+  if(gHeld){gHeld=false;switchT=0.3;showWeapon();if(ammo===0)setTimeout(()=>{if(state==='play'&&ammo===0&&!gHeld)startReload()},330)}
+  hudGren();hudAll();
 }
 function updGrenade(f,dt){
   f.t+=dt;const k=Math.min(1,f.t/f.T);
@@ -2920,7 +2997,8 @@ function detonate(type,pos){
 function hudGren(){
   const el=$('gren');if(mode!=='waves'){el.classList.add('hidden');return}
   const g=GRENADES[gType()];el.classList.remove('hidden');
-  el.innerHTML=`<b>${g.ic}</b> ${'●'.repeat(gCharges)}<i>${'●'.repeat(Math.max(0,gMax()-gCharges))}</i> <em>${keyLabel(binds.grenade[0])}</em>`;
+  el.innerHTML=`<b>${g.ic}</b> ${'●'.repeat(gCharges)}<i>${'●'.repeat(Math.max(0,gMax()-gCharges))}</i> <em>${gHeld?'left click: throw':keyLabel(binds.slot3[0])+' / '+keyLabel(binds.grenade[0])}</em>`;
+  if(state==='play')showWeapon();
 }
 // Fehlschuss: Combo/Krit-Serie brechen (Steady Hands, All In)
 function missed(){
@@ -3279,14 +3357,22 @@ function waveCleared(){
 // Waffenkammer: nach jedem Sektor Loadout (2 Waffen + Granate) neu wählen; alle Waffen werden aufgefüllt
 function openArmory(){
   waveState='armory';mouseHeld=false;railCancel();try{document.exitPointerLock()}catch(e){}
-  const el=$('armory');renderPicker($('arPick'));
-  el.classList.remove('hidden');sfx.chest();
+  bankChips();slotOpen=null;renderArmory();
+  $('armory').classList.remove('hidden');sfx.chest();
 }
+function renderArmory(){
+  const hp=Math.ceil(lives);
+  $('arStatus').innerHTML=`<span class="hp${hp<=25?' low':''}">❤ <b>${hp}</b> / ${MAX_HP} HP</span><span class="pl">▰ <b>${plates}</b> / ${maxPlates} plates</span>`+
+    `<span class="sh">◆ <b>${shield}</b> / ${shieldMax} shield</span><span class="ch">◆ <b>${DEV?'∞':meta.chips}</b> chips</span>`;
+  renderSlots($('arSlots'),$('arSlotPick'),renderArmory,()=>openShop('armory','gear'));
+}
+$('arForge').addEventListener('click',()=>openForge('armory'));
+$('arShop').addEventListener('click',()=>openShop('armory','supply'));
 function closeArmory(){
   if(!armoryOpen())return;
-  saveMeta();
+  slotOpen=null;saveMeta();for(const w of W_ORDER)updModVisuals(w);
   for(const w of W_ORDER)wAmmo[w]=magFor(w);wShot={};heat=0;overheated=false;
-  curW=carried()[0];recalcRun();ammo=maxAmmo;showWeapon();hudGren();hudAll();
+  curW=carried()[0];gHeld=false;recalcRun();ammo=maxAmmo;showWeapon();hudGren();hudAll();
   $('armory').classList.add('hidden');sfx.choose();lock();startTravel();
 }
 // Kamerafahrt zur nächsten Station: Reste der Welle verschwinden, neue Station wird vorab gebaut,
@@ -3751,7 +3837,7 @@ $('start').addEventListener('click',()=>{$('arcade').classList.add('hidden');doc
 $('startRT').addEventListener('click',()=>{$('aim').classList.add('hidden');document.body.classList.remove('stats-open');startGame('reaction')});
 $('openArcade').addEventListener('click',openArcade);$('arcBack').addEventListener('click',closeArcade);
 $('openAim').addEventListener('click',openAim);$('aimBack').addEventListener('click',closeAim);
-$('openForge').addEventListener('click',openForge);$('forgeBack').addEventListener('click',closeForge);
+$('openForge').addEventListener('click',()=>openForge('menu'));$('forgeBack').addEventListener('click',closeForge);
 $('again').addEventListener('click',()=>startGame());
 $('resume').addEventListener('click',resume);
 function toMenu(){awardChips();saveMeta();setTimeout(renderSectorSel,0);closePickNow();slowT=0;slowF=1;$('slow').style.opacity=0;state='menu';clearScene();['pause','over'].forEach(id=>$(id).classList.add('hidden'));$('menu').classList.remove('hidden');$('best').textContent=bestText();hudAll();music.setMood('menu');applyUpdate()}
@@ -3759,7 +3845,7 @@ $('quit').addEventListener('click',toMenu);
 $('toMenu').addEventListener('click',toMenu);
 $('openStats').addEventListener('click',openStats);
 document.querySelectorAll('.wtab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.wtab').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.wpane').forEach(x=>x.classList.toggle('hidden',x.dataset.w!==b.dataset.w))}));
-$('openShop').addEventListener('click',openShop);
+$('openShop').addEventListener('click',()=>openShop('menu'));
 $('shopBack').addEventListener('click',closeShop);
 $('stBack').addEventListener('click',closeStats);
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{stMode=t.dataset.m;renderStats()}));
@@ -3821,10 +3907,13 @@ const ACTIONS=[
   {id:'left',label:'Move left',g:'play',def:['KeyA','ArrowLeft']},
   {id:'right',label:'Move right',g:'play',def:['KeyD','ArrowRight']},
   {id:'cover',label:'Cover (hold)',g:'play',def:['KeyS','Space']},
-  {id:'reload',label:'Reload',g:'play',def:['KeyR',null]},
-  {id:'weapon',label:'Next weapon',g:'play',def:['KeyQ','WheelDown']},
-  {id:'weaponPrev',label:'Previous weapon',g:'play',def:['WheelUp',null]},
-  {id:'grenade',label:'Throw grenade',g:'play',def:['Mouse2','KeyG']},
+  {id:'reload',label:'Reload',g:'play',def:['KeyR','Mouse2']},
+  {id:'weapon',label:'Next weapon / grenade',g:'play',def:['KeyQ','WheelDown']},
+  {id:'weaponPrev',label:'Previous weapon / grenade',g:'play',def:['WheelUp',null]},
+  {id:'slot1',label:'Sidearm (slot 1)',g:'play',def:['Digit1','Numpad1']},
+  {id:'slot2',label:'Rifle (slot 2)',g:'play',def:['Digit2','Numpad2']},
+  {id:'slot3',label:'Grenade (slot 3)',g:'play',def:['Digit3','Numpad3']},
+  {id:'grenade',label:'Quick throw grenade',g:'play',def:['KeyG',null]},
   {id:'card1',label:'Pick card 1',g:'pick',def:['Digit1','Numpad1']},
   {id:'card2',label:'Pick card 2',g:'pick',def:['Digit2','Numpad2']},
   {id:'card3',label:'Pick card 3',g:'pick',def:['Digit3','Numpad3']},
@@ -3838,8 +3927,10 @@ const ACT=Object.fromEntries(ACTIONS.map(a=>[a.id,a]));
 const BLOCKED=['Escape','Tab','MetaLeft','MetaRight','OSLeft','OSRight','ContextMenu','F5','F11','F12'];
 const defaultBinds=()=>Object.fromEntries(ACTIONS.map(a=>[a.id,a.def.slice()]));
 let binds=defaultBinds();
-try{const b=JSON.parse(localStorage.getItem('reflexArenaKeys')||'null');if(b)for(const a of ACTIONS)if(Array.isArray(b[a.id]))binds[a.id]=[b[a.id][0]||null,b[a.id][1]||null]}catch(e){}
-const saveBinds=()=>{try{localStorage.setItem('reflexArenaKeys',JSON.stringify(binds))}catch(e){}};
+try{const b=JSON.parse(localStorage.getItem('reflexArenaKeys')||'null');if(b){for(const a of ACTIONS)if(Array.isArray(b[a.id]))binds[a.id]=[b[a.id][0]||null,b[a.id][1]||null];
+  // v0.33.1: Standard Rechtsklick Granate → Nachladen (nur wenn noch die alte Standardbelegung aktiv ist)
+  if(!b.v331){if(binds.grenade[0]==='Mouse2'&&!binds.reload.includes('Mouse2')){binds.grenade=['KeyG',null];if(!binds.reload[1])binds.reload[1]='Mouse2'}}}}catch(e){}
+const saveBinds=()=>{try{localStorage.setItem('reflexArenaKeys',JSON.stringify({...binds,v331:1}))}catch(e){}};
 // Beschriftung passend zum Tastaturlayout (Chrome/Edge liefern die echte Belegung, sonst Fallback)
 const KEY_NAMES={Space:'Space',ShiftLeft:'Left Shift',ShiftRight:'Right Shift',ControlLeft:'Left Ctrl',ControlRight:'Right Ctrl',
   AltLeft:'Left Alt',AltRight:'Right Alt',Enter:'Enter',Backspace:'Backspace',CapsLock:'Caps Lock',ArrowUp:'↑',ArrowDown:'↓',
@@ -3893,38 +3984,45 @@ $('keyReset').addEventListener('click',()=>{binds=defaultBinds();saveBinds();cap
 // Hinweistexte mit aktueller Belegung (Pause, Anleitung, Nachlade-Hinweis, Musik-Anzeige)
 function refreshKeyTexts(){
   const k=id=>keyLabel(binds[id][0]);
-  $('pauseKeys').textContent=`${k('left')}/${k('right')} move · ${k('cover')} cover · ${k('reload')} reload · ${k('weapon')} weapon · ${k('grenade')} grenade · Esc/${k('pause')} pause · ${k('mute')} sound · ${k('music')} music`;
-  const rows=[
-    ['h','Controls',''],
-    ['','Mouse',` aim · <b>left click</b> shoot (auto rifle: hold · railgun: hold = charge, release = fire)`],
-    ['',k('left')+' / '+k('right'),' = change position (5 lanes) – dodge when an enemy laser points at you'],
-    ['',k('cover')+' hold',' = cover · <b>'+k('reload')+'</b> = reload (automatic when empty)'],
-    ['',k('weapon')+' / wheel',' = switch weapon · <b>'+k('grenade')+'</b> = throw grenade'],
-    ['h','Combat',''],
-    ['d','Red charging',' = a shot is coming: be faster, dodge or duck'],
-    ['','Red weak spots',' = critical hit (double damage, hand cannon triple), streaks give bonus points'],
-    ['','Spread',' = the dashed circle around the crosshair: grows with rapid fire, pauses make you accurate again. Recoil pushes the crosshair up'],
-    ['','Range',' = every weapon loses damage at range (scattergun a lot, scout rifle barely)'],
-    ['x','Green drones',' don’t shoot them (costs 20 health)'],
-    ['w','Gold crystals',' = points + chips · <b style="color:#ff5fa2">pink heart drones</b> = +25 health'],
-    ['','Cyan eyes & runners',' don’t shoot: quick points, but gone fast'],
-    ['d','Escaped enemies',' break your combo'],
-    ['h','Gear',''],
-    ['','Arcade',' = main menu › Arcade: pick a sector (reached sectors are checkpoints) and your loadout – slot 1 sidearm, slot 2 rifle, plus a grenade type'],
-    ['','Health',' = 100 HP, no regeneration. Enemy damage: robot 25, scout/drone 15, kamikaze 40, flame 35, lightning 30, boss shots 12 (+1 % per level)'],
-    ['','Energy Shield',' = each charge blocks <b>one whole hit</b>; one charge recharges after a few seconds without being hit (level 1: 10 s)'],
-    ['','Armor plates',' = each plate reduces <b>one hit</b> by a fixed amount, then breaks (level 1: −8, so a robot shot deals 17). Enemies sometimes land a critical hit ×1.5 – better armor lowers that chance'],
-    ['','Grenades',' = 2 charges per wave (max 3), +1 every 10 kills: Frag, EMP (robots reboot), Mortar (hits behind cover)'],
-    ['','Mods',' = loot after waves in 5 rarities (Standard to Mythic) and 6 slots: ammo, sight, barrel, generator, chip, power cell. One per slot per weapon – install or store, they’re permanent. High accuracy and crit rate raise your loot luck'],
-    ['','Special ammo',' = colored segments in the ammo ring: at first only the first round of each magazine, higher rarities more'],
-    ['','Workshop',' = Weapons: install mods (only fitting ones are shown) · Mods: combine 2 identical mods into the next rarity (chips), salvage spares into Mod Fragments'],
-    ['','Shop',' = spend chips on weapons, grenades and gear (Combat Suit, Energy Shield); buy specific mods with Mod Fragments'],
-    ['h','Flow',''],
-    ['','After each wave',' pick 1 of 3: two mods and one supply (Health Pack, Armor Repair or Shield Repair) · after each sector: +25 health, a chest, a checkpoint and the armory'],
-    ['','Sectors',' = 10 sectors with 5 waves each, every 5th wave is a boss · reached sectors are checkpoints'],
+  $('pauseKeys').textContent=`${k('left')}/${k('right')} move · ${k('cover')} cover · ${k('reload')}/${keyLabel(binds.reload[1])} reload · ${k('slot1')}/${k('slot2')}/${k('slot3')} or ${k('weapon')} weapon/grenade · Esc/${k('pause')} pause · ${k('mute')} sound · ${k('music')} music`;
+  const kb=(...c)=>c.filter(Boolean).map(x=>`<kbd>${x}</kbd>`).join(' ');
+  const B=[
+    {ic:'🎮',t:'Controls',c:'#35e0ff',rows:[
+      [kb('Mouse'),'aim'],[kb('Left click'),'shoot · auto rifle: hold · railgun: hold to charge, release to fire'],
+      [kb(k('left'),k('right')),'change position (5 lanes) – dodge lasers'],[kb(k('cover')),'hold for cover'],
+      [kb(k('reload'),keyLabel(binds.reload[1])),'reload (automatic when empty)'],
+      [kb(k('slot1'),k('slot2'),k('slot3')),'sidearm · rifle · grenade'],[kb(k('weapon'),'Wheel'),'cycle weapons and grenade'],
+      [kb('Left click'),'with grenade selected: throw · '+kb(k('grenade'))+' quick throw'],[kb('Esc'),'pause']]},
+    {ic:'🎯',t:'Shooting',c:'#ffc93a',rows:[
+      ['<b class="rd">Red weak spots</b>','critical hit: double damage (Hand Cannon ×3), streaks give bonus points'],
+      ['<b>Spread</b>','the dashed circle grows with rapid fire – short pauses make you accurate again'],
+      ['<b>Recoil</b>','pushes the crosshair up'],['<b>Range</b>','every weapon loses damage at distance'],
+      ['<b>Special ammo</b>','colored segments in the ammo ring']]},
+    {ic:'⚠️',t:'Threats & targets',c:'#ff3a4a',rows:[
+      ['<b class="rd">Red charge / laser</b>','a shot is coming: kill it first, change lane or duck'],
+      ['<b class="rd">Floor stripe</b>','flame jet – only changing lane helps'],
+      ['<b class="rd">Escaped enemies</b>','break your combo'],
+      ['<b class="gn">Green drones</b>','allies – hitting one costs 20 health'],
+      ['<b class="gd">Gold crystals</b>','points + chips'],['<b class="pk">Pink drones</b>','+25 health'],
+      ['<b class="cy">Cyan eyes & runners</b>','harmless – quick points, gone fast']]},
+    {ic:'❤️',t:'Health & gear',c:'#3dff8a',rows:[
+      ['<b class="gn">Health</b>','100 HP, no regeneration'],
+      ['<b class="cy">Shield ◆</b>','each charge blocks one whole hit, recharges after a few seconds without damage'],
+      ['<b class="gd">Armor ▰</b>','each plate cuts one hit by a fixed amount (level 1: −8), then breaks'],
+      ['<b>Critical hits</b>','enemies sometimes deal ×1.5 – better armor lowers the chance'],
+      ['<b>Damage</b>','robot 25 · scout/drone 15 · kamikaze 40 · flame 35 · lightning 30 · boss shot 12 (+1 % per level)']]},
+    {ic:'🎁',t:'After each wave',c:'#b48cff',rows:[
+      ['<b>Pick 1 of 3</b>','two mods + one supply: Health Pack, Armor Repair or Shield Repair'],
+      ['<b>Rarity</b>','Standard → Rare → Epic → Legendary → Mythic; higher levels, accuracy and crit rate improve it'],
+      ['<b>Each sector</b>','+25 health, a chest, a checkpoint and the armory: change loadout, Workshop, Shop (gear, medkits, repair kits)'],
+      ['<b>Grenades</b>','2 charges per wave (max 3), +1 every 10 kills']]},
+    {ic:'🛠️',t:'Between runs',c:'#ff8a3a',rows:[
+      ['<b>Arcade</b>','pick a reached sector and your loadout: sidearm, rifle, grenade'],
+      ['<b>Sectors</b>','10 × 5 waves, every 5th wave is a boss'],
+      ['<b>Shop</b>','chips → weapons, grenades, gear · Mod Fragments → specific mods'],
+      ['<b>Workshop</b>','install mods (one per slot and weapon), combine 2 equal mods into the next rarity, salvage spares into fragments']]}
   ];
-  const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
-  $('helpRules').innerHTML=rows.map(([c,b,r])=>c==='h'?`<h4 class="rh">${esc(b)}</h4>`:`<div class="${c}"><b>${esc(b)}</b>${r}</div>`).join('');
+  $('helpRules').innerHTML=B.map(b=>`<section class="hbox" style="--hc:${b.c}"><h4>${b.ic} ${b.t}</h4><dl>${b.rows.map(([a,d])=>`<dt>${a}</dt><dd>${d}</dd>`).join('')}</dl></section>`).join('');
   syncMusicUI();if(state==='play')updAmmoUI();
 }
 // ---- Einstellungs-Bildschirm (aus Menü oder Pause)
@@ -3984,7 +4082,10 @@ function press(code){
     if(a==='cover'){if(mode!=='reaction'){if(!duckHeld)duckPressT=gameTime;duckHeld=true}}
     else if(a==='left')stepLane(-1);
     else if(a==='right')stepLane(1);
-    else if(a==='reload')startReload();
+    else if(a==='reload'){if(!gHeld)startReload()}
+    else if(a==='slot1'){const c=carried();equipSlot(c[0])}
+    else if(a==='slot2'){const c=carried();if(c[1])equipSlot(c[1])}
+    else if(a==='slot3')equipSlot('G');
     else if(a==='weapon')switchWeapon(1);
     else if(a==='weaponPrev')switchWeapon(-1);
     else if(a==='grenade')throwGrenade();
@@ -4029,7 +4130,7 @@ addEventListener('mousedown',e=>{
   }
   if(state!=='play')return;
   if(armoryOpen())return;                         // Waffenkammer: normaler Mauszeiger, Klicks gehen an die Auswahl
-  if(e.button===0){if(waveState==='pick'&&mode==='waves')pickClick();else{mouseHeld=true;shoot()}return}
+  if(e.button===0){if(waveState==='pick'&&mode==='waves')pickClick();else if(gHeld)throwGrenade();else{mouseHeld=true;shoot()}return}
   press('Mouse'+e.button);
 });
 addEventListener('mouseup',e=>{if(e.button===0)mouseHeld=false;else release('Mouse'+e.button)});
@@ -4038,7 +4139,7 @@ addEventListener('wheel',e=>{
   if(capture){e.preventDefault();assignKey(capture.id,capture.slot,code);return}
   if(state==='play')press(code);
 },{passive:false});
-addEventListener('contextmenu',e=>{if(state==='play'||capture||e.target===canvas)e.preventDefault()});   // rechte Maustaste = Granate
+addEventListener('contextmenu',e=>{if(state==='play'||capture||e.target===canvas)e.preventDefault()});   // rechte Maustaste = Nachladen
 addEventListener('blur',()=>{duckHeld=false;mouseHeld=false;if(!armoryOpen())pause()});
 document.addEventListener('pointerlockchange',()=>{if(!locked()&&state==='play'&&wasLocked&&!armoryOpen())pause();wasLocked=locked()});
 let wasLocked=false;
@@ -4204,23 +4305,27 @@ function renderArcade(){
     b.innerHTML=open?`<i>SECTOR ${n}</i><b>${s.name}</b><span>Level ${(n-1)*5+1}–${n*5}</span><p>${SECTOR_INFO[i]}</p><em>Boss: ${bk?bk[0].toUpperCase()+bk.slice(1):'???'}</em>${n>1?'<small>Starting here: −25 % chips</small>':''}`
       :`<i>SECTOR ${n}</i><b>???</b><p>Clear sector ${n-1} to start here.</p>`;
     if(open)b.addEventListener('click',()=>{arcSector=n;sfx.swap();renderArcade()});sc.append(b)});
-  const cur=carried(),cs=$('slotCards');cs.innerHTML='';
+  renderSlots($('slotCards'),$('slotPick'),renderArcade,()=>{closeArcade();openShop('menu','gear')});
+}
+// Slot-Karten (Waffen, Granate, Gear) + Auswahl darunter – Arcade-Start und Waffenkammer zwischen Sektoren
+function renderSlots(cs,spEl,rerender,gearClick){
+  const cur=carried();cs.innerHTML='';
   const slot=(key,label,id,data,kind)=>{
     const x=data[id],b=document.createElement('button');b.className='slotCard'+(slotOpen===key?' on':'');b.style.setProperty('--wc',hexCol(x.col));
     const src=previewImg(kind+':'+id),its=kind==='w'?Object.keys(UCAT).map(c=>{const u=meta.equip[id]&&meta.equip[id][c];return u&&itemOf(u)}).filter(Boolean):[];
-    b.innerHTML=`<i>${label}</i><div class="scPic">${src?`<img src="${src}" alt="">`:''}</div><b>${x.ic} ${x.name}</b><span>${its.length?its.map(it=>`<em style="color:${TIERS[it.tier].c}">${UPG[it.t].ic}</em>`).join(''):kind==='w'?'no mods':'right mouse button'}</span><small>change ▾</small>`;
-    b.addEventListener('click',()=>{slotOpen=slotOpen===key?null:key;renderArcade()});cs.append(b)};
+    b.innerHTML=`<i>${label}</i><div class="scPic">${src?`<img src="${src}" alt="">`:''}</div><b>${x.ic} ${x.name}</b><span>${its.length?its.map(it=>`<em style="color:${TIERS[it.tier].c}">${UPG[it.t].ic}</em>`).join(''):kind==='w'?'no mods':'slot 3 · key 3'}</span><small>change ▾</small>`;
+    b.addEventListener('click',()=>{slotOpen=slotOpen===key?null:key;rerender()});cs.append(b)};
   slot('s1','Slot 1 · Sidearm',cur[0],WEAPONS,'w');
   if(slotW(2).length)slot('s2','Slot 2 · Rifle',cur[1],WEAPONS,'w');
   slot('g','Grenade',gType(),GRENADES,'g');
   const gs=document.createElement('button');gs.className='slotCard gearSlot';gs.innerHTML=`<i>Gear</i><b>🦺 Suit L${meta.gear.suit} · 🔷 Shield L${meta.gear.shield}</b><span>${SUIT.plates[meta.gear.suit-1]} plate${SUIT.plates[meta.gear.suit-1]>1?'s':''} (−${SUIT.cut[meta.gear.suit-1]} each) · ${ESHIELD.charges[meta.gear.shield-1]} shield charge${ESHIELD.charges[meta.gear.shield-1]>1?'s':''}</span><small>upgrade in Shop › Gear</small>`;
-  gs.addEventListener('click',()=>{closeArcade();openShop();document.querySelector('.wtab[data-w="gear"]').click()});cs.append(gs);
+  gs.addEventListener('click',gearClick);cs.append(gs);
   // Auswahl für den geöffneten Slot
-  const sp=$('slotPick');sp.innerHTML='';sp.classList.toggle('hidden',!slotOpen);
+  const sp=spEl;sp.innerHTML='';sp.classList.toggle('hidden',!slotOpen);
   if(slotOpen){
     const list=slotOpen==='g'?ownedG():slotW(slotOpen==='s1'?1:2),kind=slotOpen==='g'?'g':'w';
     for(const id of list){const c=gearCard(kind,id,false);c.classList.add('pickable');if((kind==='g'?gType():cur[slotOpen==='s1'?0:1])===id)c.classList.add('chosen');
-      c.addEventListener('click',()=>{if(kind==='g')meta.grenade=id;else meta.loadout[slotOpen==='s1'?0:1]=id;saveMeta();sfx.swap();slotOpen=null;renderArcade()});sp.append(c)}
+      c.addEventListener('click',()=>{if(kind==='g')meta.grenade=id;else meta.loadout[slotOpen==='s1'?0:1]=id;saveMeta();sfx.swap();slotOpen=null;rerender()});sp.append(c)}
     if(list.length<2){const p=document.createElement('p');p.className='sub small';p.textContent='More '+(kind==='g'?'grenades':'weapons')+' are available in the Shop.';sp.append(p)}
   }
 }
@@ -4311,6 +4416,7 @@ if(/[?&]test\b/.test(location.search))window.__ra={
   choose:i=>choosePick(i),
   flipAll:()=>hand.forEach((_,i)=>flipCard(i)),
   hitPlayer:()=>playerHit(false),
+  keys:()=>binds,wst:()=>({curW,gHeld,gCharges,reloading,ammo}),setAmmo:n=>{ammo=n;hudAll()},
   station:()=>({SZ,idx:stationIdx,lane,camX,camZ,camY:camera.position.y,travel:!!travel,crates:crates.length,duck:duckT,objs:scene.children.length}),
   skipWave:()=>{for(const e of enemies)removeEnemy(e);enemies=[];toSpawn=0},
   sfxBank:()=>({loaded:Object.fromEntries(Object.entries(bank).map(([k,v])=>[k,v.length])),played:{...smpCount}}),
