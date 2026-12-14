@@ -2187,7 +2187,8 @@ try{
     if(Array.isArray(m.weapons))meta.weapons=[...new Set(['pistol',...m.weapons.filter(w=>WEAPONS[w])])];
     if(Array.isArray(m.loadout))meta.loadout=m.loadout.filter(w=>WEAPONS[w]).slice(0,2);
     if(Array.isArray(m.grenades))meta.grenades=[...new Set(['frag',...m.grenades.filter(g=>GRENADES[g])])];if(GRENADES[m.grenade])meta.grenade=m.grenade;
-    if(Array.isArray(m.items))meta.items=m.items.filter(x=>UPG[x.t]);if(m.equip&&typeof m.equip==='object')meta.equip=m.equip;meta.uid=m.uid|0;meta.frags=m.frags|0;
+    // UPG ist hier noch nicht definiert → nur grob filtern, Typprüfung weiter unten
+    if(Array.isArray(m.items))meta.items=m.items.filter(x=>x&&typeof x.t==='string');if(m.equip&&typeof m.equip==='object')meta.equip=m.equip;meta.uid=m.uid|0;meta.frags=m.frags|0;
     if(Array.isArray(m.unlocked))meta.unlocked=[...new Set([...START_UNLOCKED,...m.unlocked.filter(id=>CARD[id])])]}
 }catch(e){}
 if(DEV){meta.unlocked=CARDS.map(c=>c.id);meta.sectorMax=SECTORS.length}   // Testmodus: alles frei
@@ -2221,6 +2222,7 @@ const UPG={
   mag:{cat:'cell',name:'Große Energiezelle',ic:'📦',d:t=>`+${pc([0.25,0.4,0.6,0.85,1.2])[t]} % Magazin (Sturmgewehr: ${100-pc([0.9,0.82,0.74,0.65,0.5])[t]} % weniger Hitze)`},
   heatsink:{cat:'cell',wpn:'auto',name:'Kühlzelle',ic:'❄️',d:t=>`Kühlt ${pc([0.2,0.35,0.5,0.65,0.9])[t]} % schneller ab`}
 };
+meta.items=meta.items.filter(x=>UPG[x.t]);           // unbekannte Upgrade-Typen aus alten Spielständen verwerfen
 let wShot={},lootLuck=0,lootInfo='';
 // Verbautes Upgrade einer Waffe (nur im Wellenmodus) und Werte je Stufe
 const eqItem=(w,cat)=>{if(mode!=='waves')return null;const u=meta.equip[w]&&meta.equip[w][cat];return u?meta.items.find(x=>x.u===u)||null:null};
