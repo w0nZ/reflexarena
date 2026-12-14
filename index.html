@@ -397,9 +397,6 @@ button.mini2.pri{background:var(--cy);color:#05070d}button.mini2:disabled{opacit
 #pickTitle{font:400 clamp(24px,3.6vw,38px) 'Russo One';color:#fff;text-shadow:0 0 18px var(--cy);letter-spacing:1px}
 #pick .cards{display:flex;gap:clamp(14px,3vw,40px);justify-content:center;flex-wrap:wrap}
 #pickFoot{display:flex;align-items:center;gap:18px;color:#9fb3d9;font-size:14px}
-#pickFoot .rr{margin:0;padding:8px 18px;font-size:16px}
-#pickFoot .rr.hover{background:rgba(53,224,255,.15)}
-#pickFoot .rr:disabled{opacity:.35}
 .pcard{--rc:#35e0ff;position:relative;width:clamp(160px,17vw,215px);aspect-ratio:3/4.3;perspective:1000px;transition:transform .2s,opacity .45s,filter .45s;animation:cardIn .55s cubic-bezier(.2,1.2,.4,1) backwards}
 @keyframes cardIn{from{transform:translateY(70vh) rotate(10deg);opacity:0}}
 .pcard.hover{transform:translateY(-12px) scale(1.05)}
@@ -2267,7 +2264,6 @@ const UNLOCK_COST=[0,40,90,200];
 const SHOP=[
   {id:'heart',name:'Toughness',d:'+1 starting heart',costs:[40,120]},
   {id:'mag',name:'Magazine',d:'+1 round in every base magazine',costs:[30,70,150]},
-  {id:'reroll',name:'Reroll',d:'+1 reroll per run',costs:[50,150]},
   {id:'luck',name:'Luck',d:'Rarer cards and mods drop more often',costs:[60,140,300]},
   {id:'start',name:'Starting card',d:'Every run starts with 1 random common card',costs:[100]},
   {id:'second',name:'Second Chance',d:'Once per run: a lethal hit leaves you alive with 1 heart',costs:[150]}
@@ -2389,7 +2385,7 @@ const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(meta))}catc
 const canPay=c=>DEV||meta.chips>=c,pay=c=>{if(!DEV)meta.chips-=c};
 
 // ---- Run-Zustand
-let ups={},upOrder=[],rerolls=0,shield=0,vampN=0,shotN=0,slowT=0,slowF=1,lastSteadyT=-99,duckPressT=-9;
+let ups={},upOrder=[],shield=0,vampN=0,shotN=0,slowT=0,slowF=1,lastSteadyT=-99,duckPressT=-9;
 let chipsRun=0,chipsBanked=0,runAwarded=true,setActive=false;
 // ---- Waffen-Upgrades (v0.29): Loot in 5 Stufen, 6 Kategorien, pro Waffe 1 Upgrade je Kategorie, dauerhaft (meta.items/meta.equip)
 const TIERS=[{n:'Standard',c:'#35e0ff'},{n:'Rare',c:'#4a7dff'},{n:'Epic',c:'#b06bff'},{n:'Legendary',c:'#ffc93a'},{n:'Mythic',c:'#ff5fd2'}];
@@ -2437,7 +2433,7 @@ function recalcRun(){
   const sl=meta.gear.suit-1,hl=meta.gear.shield-1;maxPlates=SUIT.plates[sl];shieldMax=ESHIELD.charges[hl];ammo=Math.min(ammo,maxAmmo);
 }
 function resetRun(){
-  ups={};upOrder=[];rerolls=1+meta.up.reroll;shield=0;vampN=0;shotN=0;slowT=0;slowF=1;lastSteadyT=-99;
+  ups={};upOrder=[];shield=0;vampN=0;shotN=0;slowT=0;slowF=1;lastSteadyT=-99;
   chipsRun=0;chipsBanked=0;runAwarded=mode!=='waves';setActive=false;M.weak.color.setHex(0xff2a3a);setOn={};wShot={};lootLuck=0;for(const w of W_ORDER)updModVisuals(w);
   $('slow').style.opacity=0;
   curW=carried()[0];gHeld=false;bloom=kickY=0;switchT=0;burstLeft=0;heat=0;overheated=false;railCancel();gCharges=G_PER_WAVE;gKillN=0;hudGren();recalcRun();lives=MAX_HP;plates=maxPlates;shield=shieldMax;shieldT=0;ammo=maxAmmo;
@@ -2598,9 +2594,8 @@ function renderPick(){
   const row=document.createElement('div');row.className='cards';
   hand.forEach((c,i)=>row.append(cardEl(c,i)));
   const foot=document.createElement('div');foot.id='pickFoot';
-  const rr=document.createElement('button');rr.className='rr sec';rr.style.display='';rr.textContent=`Reroll (${rerolls})`;rr.disabled=rerolls<=0;
-  const hint=document.createElement('span');hint.textContent=`Click or ${[1,2,3].map(n=>keyLabel(binds['card'+n][0])).join(' / ')} · ${keyLabel(binds.reroll[0])} = reroll`;
-  foot.append(rr,hint);el.append(title,row,foot);
+  const hint=document.createElement('span');hint.textContent=`Click or ${[1,2,3].map(n=>keyLabel(binds['card'+n][0])).join(' / ')}`;
+  foot.append(hint);el.append(title,row,foot);
   sfx.cardIn();
   // Nacheinander aufdecken; legendäre Karten zittern vorher und kommen mit Lichtstrahlen + Flash
   let t=650;
@@ -2650,7 +2645,7 @@ function openTargets(i){
     b.innerHTML=`<div class="in"><div class="f">${html}<div class="k">Key ${keyLabel(binds['card'+(k+1)][0])}</div></div></div>`;
     row.append(b);
   });
-  $('pick').querySelector('.rr').disabled=true;setTimeout(()=>{if(pickTargets)pickReady=true},200);
+  setTimeout(()=>{if(pickTargets)pickReady=true},200);
 }
 // Item dauerhaft ins Inventar; optional sofort an Waffe w verbauen
 function addItem(item,w){
@@ -2670,10 +2665,6 @@ function chooseTarget(k){
   $('pick').querySelectorAll('.ptarget').forEach(x=>{if(x!==el)x.classList.add('gone')});
   pickTargets=null;pickTimers.push(setTimeout(closePick,600));
 }
-function rerollPick(){
-  if(pickDone||pickTargets||rerolls<=0||!hand.length||!$('pick').querySelector('.pcard'))return;
-  rerolls--;sfx.reloadStart();dealHand();
-}
 function closePick(){
   const el=$('pick'),seq=pickSeq;el.classList.remove('on');
   setTimeout(()=>{if(pickSeq===seq){el.classList.add('hidden');el.innerHTML=''}},250);   // nicht, wenn schon die nächste Wahl offen ist
@@ -2686,10 +2677,10 @@ function closePick(){
 }
 function closePickNow(){clearPickTimers();pickTargets=null;hand=[];pickDone=true;pickReady=false;const el=$('pick');el.classList.remove('on');el.classList.add('hidden');el.innerHTML=''}
 // Karten per (virtuellem) Fadenkreuz anklicken – funktioniert auch mit Pointer Lock
-function pickTarget(){const el=document.elementFromPoint(cx,cy);return el&&el.closest('#pick .pcard, #pick .rr')}
+function pickTarget(){const el=document.elementFromPoint(cx,cy);return el&&el.closest('#pick .pcard')}
 function pickClick(){
   const t=pickTarget();if(!t)return;
-  if(t.classList.contains('rr'))rerollPick();else if(t.classList.contains('ptarget'))chooseTarget(+t.dataset.i);else choosePick(+t.dataset.i);
+  if(t.classList.contains('ptarget'))chooseTarget(+t.dataset.i);else choosePick(+t.dataset.i);
 }
 function flashScreen(col,op=0.55){if(opts.calm)return;const f=$('flash');f.style.background=col;f.style.transition='none';f.style.opacity=op;void f.offsetWidth;f.style.transition='opacity .5s';f.style.opacity=0}
 function renderUpbar(){
@@ -3971,7 +3962,6 @@ const ACTIONS=[
   {id:'card1',label:'Pick card 1',g:'pick',def:['Digit1','Numpad1']},
   {id:'card2',label:'Pick card 2',g:'pick',def:['Digit2','Numpad2']},
   {id:'card3',label:'Pick card 3',g:'pick',def:['Digit3','Numpad3']},
-  {id:'reroll',label:'Reroll cards',g:'pick',def:['KeyR',null]},
   {id:'pause',label:'Pause',note:'Esc always pauses',g:'global',def:['KeyP',null]},
   {id:'mute',label:'Sound on/off',g:'global',def:['KeyM',null]},
   {id:'music',label:'Music on/off',g:'global',def:['KeyN',null]},
@@ -4127,7 +4117,6 @@ function press(code){
   if(state==='play'&&waveState==='pick'&&mode==='waves'){
     for(const a of acts){
       if(a==='card1'||a==='card2'||a==='card3'){if(pickTargets)chooseTarget(+a.slice(4)-1);else choosePick(+a.slice(4)-1);return true}
-      if(a==='reroll'){rerollPick();return true}
     }
   }
   let hit=false;
@@ -4465,7 +4454,7 @@ if(/[?&]test\b/.test(location.search))window.__ra={
       aims:boss.engines?(boss.engines.some(x=>x.alive)?boss.engines.filter(x=>x.alive&&!x.shielded).map(x=>scr(x.intake)):(boss.openK>0.8?[scr(boss.core)]:[])):[]}},
   info:()=>({state,mode,wave,lives,plates,score,ammo,rtLeft,stats,critStreak,reloading,waveState,maxAmmo,maxLives,shield,chipsRun,slowT,hitStop,fov:camera.fov,parts:partActive,fx:fx.length,version:VERSION}),
   bestiary:()=>JSON.parse(JSON.stringify(meta.bestiary)),
-  ups:()=>({ups:{...ups},order:upOrder.slice(),rerolls,hand:hand.map(c=>c&&c.id),pickReady,setActive,meta:JSON.parse(JSON.stringify(meta))}),
+  ups:()=>({ups:{...ups},order:upOrder.slice(),hand:hand.map(c=>c&&c.id),pickReady,setActive,meta:JSON.parse(JSON.stringify(meta))}),
   give:id=>{if(id==='heart')heal(25)},heal:n=>heal(n),gear:()=>({hp:lives,plates,maxPlates,shield,shieldMax,suit:meta.gear.suit,es:meta.gear.shield}),
   setWave:n=>{wave=n},
   choose:i=>choosePick(i),

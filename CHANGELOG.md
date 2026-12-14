@@ -14,6 +14,7 @@ Granaten 2.0:
 - **Spektakel:** Feuerball, Bodenring, Brandfleck, Rauch, Lichtblitz, Hit-Stop, Kamera-Ruck; EMP-Kuppel mit Blitzbögen
 - **Seltener, dafür stark:** 1 Ladung pro Welle (max. 2), +1 alle 15 Kills, im Shop der Waffenkammer für 15 ◆
 - Auswertung zählt Airbursts
+- **Reroll entfernt** (Taste R und Knopf in der Kartenwahl)
 
 ## 0.33.2 – 14.12.2026
 - **Waffenkammer zwischen Sektoren wie der Arcade-Start:** Slot-Karten (Handwaffe, Gewehr, Granate, Gear) mit Auswahl darunter,
