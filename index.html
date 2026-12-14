@@ -237,6 +237,10 @@ button.sec.small{margin:0;padding:5px 14px;font-size:14px;min-height:32px}
 .gstate{margin-top:auto;padding-top:6px;font:700 12px Inter;color:#7dffb0;text-align:center}.gstate .buy{width:100%}
 .gearRow{--wc:#35e0ff;display:grid;grid-template-columns:150px repeat(6,1fr);gap:6px;align-items:stretch;margin-bottom:8px;text-align:left}.gearRow b{font:400 14px 'Russo One';color:var(--wc);align-self:center}
 .gslot{--tc:#3a4766;border:1px solid var(--tc);border-radius:8px;padding:5px 7px;font-size:11px;color:#dbe6ff;background:rgba(10,15,30,.6)}.gslot i{display:block;font-style:normal;font-size:9px;letter-spacing:.5px;text-transform:uppercase;color:var(--tc);margin-bottom:2px}
+.forgeSel{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:10px;margin-bottom:12px;border-radius:12px;background:rgba(8,12,26,.95);border:1px solid rgba(53,224,255,.3);min-height:48px}
+.fsHead{display:flex;flex-direction:column;gap:2px;margin-right:10px;text-align:left;font-size:12px;color:#9fb3d9}.fsHead b{font:400 15px 'Russo One'}.fsd{color:#dbe6ff}.fsMsg{width:100%;font-size:12px;color:#7dffb0;min-height:14px}
+button.gslot{font:inherit;text-align:left;cursor:pointer;min-height:0;box-shadow:none}button.gslot:hover{background:rgba(53,224,255,.12)}button.gslot.sel{outline:2px solid #fff;box-shadow:0 0 12px var(--tc)}
+.gslot.myth{animation:myth 2.4s linear infinite}
 .storeGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;margin-bottom:16px;text-align:left}
 @media(max-width:900px){.gearRow{grid-template-columns:1fr 1fr}}
 #lootInfo{font:600 13px Inter;letter-spacing:0;color:#ffc93a;margin-top:6px;text-shadow:none}
@@ -488,10 +492,10 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
     <h1 class="h2">WERKSTATT</h1>
     <p class="sub">Chips sammelst du im Wellenmodus (Kills, Krits, geschaffte Wellen). Hier tauschst du sie gegen dauerhafte Verbesserungen und neue Karten.</p>
     <div id="shopChips" class="chips"></div>
-    <div class="tabs wtabs"><button class="wtab on" data-w="weapons">Waffen</button><button class="wtab" data-w="gren">Granaten</button><button class="wtab" data-w="gear">Ausrüstung</button><button class="wtab" data-w="ups">Upgrades</button><button class="wtab" data-w="cards">Karten</button></div>
+    <div class="tabs wtabs"><button class="wtab on" data-w="weapons">Waffen</button><button class="wtab" data-w="gren">Granaten</button><button class="wtab" data-w="gear">Schmiede</button><button class="wtab" data-w="ups">Upgrades</button><button class="wtab" data-w="cards">Karten</button></div>
     <div class="wpane" data-w="weapons"><p class="sub small">Gekaufte Waffen wählst du vor dem Start im Loadout: Slot 1 Einhandwaffe, Slot 2 Gewehr. Nach jedem Sektor kannst du in der Waffenkammer tauschen.</p><div id="shopWeapons" class="ggrid"></div></div>
     <div class="wpane hidden" data-w="gren"><p class="sub small">Granaten wirfst du mit der rechten Maustaste: 2 Ladungen pro Welle (max. 3), +1 alle 10 Kills.</p><div id="shopGren" class="ggrid"></div></div>
-    <div class="wpane hidden" data-w="gear"><p class="sub small">Waffen-Upgrades findest du als Loot nach den Wellen. Pro Waffe ein Upgrade je Kategorie. Umbauen und Kombinieren folgt mit der Schmiede.</p><div id="gearList"></div></div>
+    <div class="wpane hidden" data-w="gear"><p class="sub small">Waffen-Upgrades findest du als Loot nach den Wellen. Klick auf einen Platz oder ein Teil: einbauen, ausbauen, kombinieren (2 gleiche → nächste Stufe) oder zerlegen.</p><div id="forgeSel" class="forgeSel"></div><div id="gearList"></div><div id="fragShop"></div></div>
     <div class="wpane hidden" data-w="ups"><p class="sub small">Dauerhafte Verbesserungen für jeden Run.</p><div id="shopGrid" class="shopGrid"></div></div>
     <div class="wpane hidden" data-w="cards"><p class="sub small">Freigeschaltete Karten können nach jeder Welle gezogen werden.</p><div id="cardGrid" class="cardGrid"></div></div>
     <button class="sec" id="shopBack">Zurück</button>
@@ -555,7 +559,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
 <script>
 {
 // Version: bei jeder Änderung am Spiel erhöhen (einzige Quelle, auch für den Update-Check)
-const VERSION='0.29.0',VERSION_DATE='13.12.2026';
+const VERSION='0.30.0',VERSION_DATE='13.12.2026';
 // Testmodus (index.html?dev): unendlich Chips, alles frei, Startwelle wählbar, eigener Spielstand, nichts wird gewertet
 const DEV=/[?&]dev\b/.test(location.search);
 const META_KEY=DEV?'reflexArenaMetaDev':'reflexArenaMeta';
@@ -2175,7 +2179,7 @@ function switchWeapon(dir=1){
 const CRIT_SET=['recycler','ricochet','vampire','chain','timewarp'];
 
 // ---- Meta (dauerhaft): Chips, Werkstatt-Stufen, freigeschaltete Karten
-let meta={chips:0,earned:0,up:{heart:0,mag:0,reroll:0,luck:0,start:0,second:0},unlocked:START_UNLOCKED.slice(),sectorMax:1,bestiary:{},weapons:['pistol'],loadout:['pistol'],grenades:['frag'],grenade:'frag',items:[],equip:{},uid:0};
+let meta={chips:0,earned:0,up:{heart:0,mag:0,reroll:0,luck:0,start:0,second:0},unlocked:START_UNLOCKED.slice(),sectorMax:1,bestiary:{},weapons:['pistol'],loadout:['pistol'],grenades:['frag'],grenade:'frag',items:[],equip:{},uid:0,frags:0};
 try{
   const m=JSON.parse(localStorage.getItem(META_KEY)||'null');
   if(m){meta.chips=m.chips|0;meta.earned=m.earned|0;Object.assign(meta.up,m.up||{});meta.sectorMax=Math.max(1,m.sectorMax|0);
@@ -2183,7 +2187,7 @@ try{
     if(Array.isArray(m.weapons))meta.weapons=[...new Set(['pistol',...m.weapons.filter(w=>WEAPONS[w])])];
     if(Array.isArray(m.loadout))meta.loadout=m.loadout.filter(w=>WEAPONS[w]).slice(0,2);
     if(Array.isArray(m.grenades))meta.grenades=[...new Set(['frag',...m.grenades.filter(g=>GRENADES[g])])];if(GRENADES[m.grenade])meta.grenade=m.grenade;
-    if(Array.isArray(m.items))meta.items=m.items.filter(x=>UPG[x.t]);if(m.equip&&typeof m.equip==='object')meta.equip=m.equip;meta.uid=m.uid|0;
+    if(Array.isArray(m.items))meta.items=m.items.filter(x=>UPG[x.t]);if(m.equip&&typeof m.equip==='object')meta.equip=m.equip;meta.uid=m.uid|0;meta.frags=m.frags|0;
     if(Array.isArray(m.unlocked))meta.unlocked=[...new Set([...START_UNLOCKED,...m.unlocked.filter(id=>CARD[id])])]}
 }catch(e){}
 if(DEV){meta.unlocked=CARDS.map(c=>c.id);meta.sectorMax=SECTORS.length}   // Testmodus: alles frei
@@ -2514,6 +2518,69 @@ function updModVisuals(w){
 // ---- Werkstatt (Menü)
 function openShop(){$('menu').classList.add('hidden');$('shop').classList.remove('hidden');document.body.classList.add('stats-open');renderShop()}
 function closeShop(){$('shop').classList.add('hidden');$('menu').classList.remove('hidden');document.body.classList.remove('stats-open');renderLoadout();applyUpdate()}
+// ---- Schmiede (v0.30): Upgrades einbauen/ausbauen, Fusion (2 gleiche → nächste Stufe, Chips), Zerlegen in Fragmente,
+// Standard-Teile gegen Fragmente kaufen
+const FUSE_COST=[20,50,120,300],SALVAGE=[1,3,8,20,50],FRAG_BUY=6;
+let forgeSel=null;                                        // {u} = Teil ausgewählt, {w,cat} = leerer Platz ausgewählt
+const itemOf=u=>meta.items.find(x=>x.u===u);
+function whereEq(u){for(const w in meta.equip)for(const c in meta.equip[w])if(meta.equip[w][c]===u)return{w,cat:c};return null}
+const fits=(it,w)=>!UPG[it.t].wpn||UPG[it.t].wpn===w;
+const canFrag=n=>DEV||meta.frags>=n;
+function fusePartner(it){return meta.items.filter(x=>x!==it&&x.t===it.t&&x.tier===it.tier).sort((a,b)=>!!whereEq(a.u)-!!whereEq(b.u))[0]}
+function equipTo(u,w){const it=itemOf(u),cat=UPG[it.t].cat,from=whereEq(u);if(from)delete meta.equip[from.w][from.cat];(meta.equip[w]||(meta.equip[w]={}))[cat]=u;forgeDone('Eingebaut: '+UPG[it.t].name+' → '+WEAPONS[w].name)}
+function unequip(u){const from=whereEq(u);if(from){delete meta.equip[from.w][from.cat];forgeDone('Ins Lager: '+UPG[itemOf(u).t].name)}}
+function fuse(u){
+  const it=itemOf(u),pt=fusePartner(it),cost=FUSE_COST[it.tier];if(!pt||it.tier>=4||!canPay(cost))return;
+  pay(cost);const pw=whereEq(pt.u);meta.items=meta.items.filter(x=>x!==pt);it.tier++;
+  if(pw&&!whereEq(u))meta.equip[pw.w][pw.cat]=u;else if(pw)delete meta.equip[pw.w][pw.cat];
+  sfx.legend();forgeDone(`Fusion: ${UPG[it.t].name} → ${TIERS[it.tier].n}`);
+}
+function salvage(u){const it=itemOf(u);if(!it||whereEq(u))return;meta.items=meta.items.filter(x=>x!==it);meta.frags+=SALVAGE[it.tier];forgeSel=null;sfx.clang();forgeDone(`Zerlegt: +${SALVAGE[it.tier]} Fragmente`)}
+function buyFrag(t){if(!canFrag(FRAG_BUY))return;if(!DEV)meta.frags-=FRAG_BUY;const it={u:++meta.uid,t,tier:0};meta.items.push(it);forgeSel={u:it.u};sfx.choose();forgeDone('Gekauft: '+UPG[t].name)}
+function forgeDone(msg){saveMeta();renderShop();const s=$('forgeMsg');if(s&&msg)s.textContent=msg}
+const tierCss=t=>`--tc:${TIERS[t].c}`;
+function slotEl(it,label,sel,onClick){
+  const d=document.createElement('button');d.className='gslot'+(sel?' sel':'')+(it&&it.tier===4?' myth':'');d.style.cssText=it?tierCss(it.tier):'';
+  d.innerHTML=`<i>${label}</i>${it?UPG[it.t].ic+' '+UPG[it.t].name+' · '+TIERS[it.tier].n:'– frei –'}`;d.addEventListener('click',onClick);return d;
+}
+function renderForge(){
+  const gl=$('gearList');gl.innerHTML='';
+  for(const w of owned()){const x=WEAPONS[w],row=document.createElement('div');row.className='gearRow';row.style.setProperty('--wc','#'+x.col.toString(16).padStart(6,'0'));
+    const b=document.createElement('b');b.textContent=x.ic+' '+x.name;row.append(b);
+    for(const[c,n]of Object.entries(UCAT)){const u=meta.equip[w]&&meta.equip[w][c],it=u&&itemOf(u);
+      row.append(slotEl(it,n,forgeSel&&(it?forgeSel.u===u:forgeSel.w===w&&forgeSel.cat===c),()=>{forgeSel=it?{u}:{w,cat:c};renderShop()}))}
+    gl.append(row)}
+  const store=meta.items.filter(it=>!whereEq(it.u)).sort((a,b)=>UPG[a.t].cat.localeCompare(UPG[b.t].cat)||a.t.localeCompare(b.t)||b.tier-a.tier);
+  const sh=document.createElement('h4');sh.className='rhead';sh.textContent=`Lager · ${store.length} Teile · ◇ ${DEV?'∞':meta.frags} Fragmente`;gl.append(sh);
+  const sg=document.createElement('div');sg.className='storeGrid';
+  for(const it of store){const el=slotEl(it,UCAT[UPG[it.t].cat]+(fusePartner(it)&&it.tier<4?' · ⚡ Fusion':''),forgeSel&&forgeSel.u===it.u,()=>{forgeSel={u:it.u};renderShop()});sg.append(el)}
+  if(!store.length)sg.innerHTML='<p class="sub small">Noch leer – wähle nach einer Welle „Einlagern“ oder kaufe Teile mit Fragmenten.</p>';gl.append(sg);
+  // Detailfeld
+  const fs=$('forgeSel');fs.innerHTML='';
+  const head=(html)=>{const h=document.createElement('div');h.className='fsHead';h.innerHTML=html;fs.append(h)};
+  const btn=(txt,on,dis)=>{const b=document.createElement('button');b.className='sec small';b.textContent=txt;b.disabled=!!dis;b.addEventListener('click',on);fs.append(b);return b};
+  if(!forgeSel){head('<span class="sub small">Platz oder Teil anklicken …</span>')}
+  else if(forgeSel.u){
+    const it=itemOf(forgeSel.u);if(!it){forgeSel=null;return renderForge()}
+    const u=UPG[it.t],at=whereEq(it.u),pt=fusePartner(it);
+    head(`<b style="color:${TIERS[it.tier].c}">${u.ic} ${u.name} · ${TIERS[it.tier].n}</b><span>${UCAT[u.cat]}${u.wpn?' · nur '+WEAPONS[u.wpn].name:''} · ${at?'verbaut: '+WEAPONS[at.w].name:'im Lager'}</span><span class="fsd">${u.d(it.tier)}</span>`);
+    for(const w of owned())if(fits(it,w)&&!(at&&at.w===w))btn('Einbauen: '+WEAPONS[w].ic+' '+WEAPONS[w].name,()=>equipTo(it.u,w));
+    if(at)btn('Ausbauen',()=>unequip(it.u));
+    if(it.tier<4)btn(pt?`Fusion → ${TIERS[it.tier+1].n} (${FUSE_COST[it.tier]} ◆)`:'Fusion: zweites gleiches Teil fehlt',()=>fuse(it.u),!pt||!canPay(FUSE_COST[it.tier]));
+    if(!at)btn(`Zerlegen (+${SALVAGE[it.tier]} ◇)`,()=>salvage(it.u));
+  }else{
+    const{w,cat}=forgeSel,opts=store.filter(it=>UPG[it.t].cat===cat&&fits(it,w));
+    head(`<b>${WEAPONS[w].ic} ${WEAPONS[w].name} · ${UCAT[cat]}</b><span>${opts.length?'Passende Teile aus dem Lager:':'Kein passendes Teil im Lager.'}</span>`);
+    for(const it of opts)btn(`${UPG[it.t].ic} ${UPG[it.t].name} · ${TIERS[it.tier].n}`,()=>equipTo(it.u,w));
+  }
+  const m=document.createElement('div');m.id='forgeMsg';m.className='fsMsg';fs.append(m);
+  // Fragment-Shop
+  const fsh=$('fragShop');fsh.innerHTML=`<h4 class="rhead">Fragment-Shop · Standard-Teil für ${FRAG_BUY} ◇ (◇ ${DEV?'∞':meta.frags})</h4>`;
+  const grid=document.createElement('div');grid.className='storeGrid';
+  for(const[id,u]of Object.entries(UPG)){if(u.wpn&&!owned().includes(u.wpn))continue;
+    const b=document.createElement('button');b.className='gslot';b.style.cssText=tierCss(0);b.disabled=!canFrag(FRAG_BUY);b.innerHTML=`<i>${UCAT[u.cat]}</i>${u.ic} ${u.name}`;b.title=u.d(0);b.addEventListener('click',()=>buyFrag(id));grid.append(b)}
+  fsh.append(grid);
+}
 // Waffen-/Granatenkarte (Werkstatt + Handbuch): Vorschau, Werte-Balken, Stärken/Schwächen, Kauf
 const STAT_N={dmg:'Schaden',rate:'Feuerrate',range:'Reichweite',acc:'Genauigkeit',mag:'Munition'};
 function gearCard(kind,id,buy){
@@ -2534,15 +2601,7 @@ function gearCard(kind,id,buy){
 function renderShop(){
   $('shopChips').textContent=DEV?'◆ ∞ Chips (Testmodus)':'◆ '+meta.chips+' Chips';
   const g=$('shopGrid');g.innerHTML='';
-  const gl=$('gearList');gl.innerHTML='';
-  for(const w of owned()){const x=WEAPONS[w],row=document.createElement('div');row.className='gearRow';row.style.setProperty('--wc','#'+x.col.toString(16).padStart(6,'0'));
-    row.innerHTML=`<b>${x.ic} ${x.name}</b>`+Object.entries(UCAT).map(([c,n])=>{const u=meta.equip[w]&&meta.equip[w][c],it=u&&meta.items.find(z=>z.u===u);
-      return `<span class="gslot" style="--tc:${it?TIERS[it.tier].c:'#3a4766'}"><i>${n}</i>${it?UPG[it.t].ic+' '+UPG[it.t].name+' · '+TIERS[it.tier].n:'–'}</span>`}).join('');gl.append(row)}
-  const eq=new Set(Object.values(meta.equip).flatMap(o=>Object.values(o))),store=meta.items.filter(it=>!eq.has(it.u));
-  const sh=document.createElement('h4');sh.className='rhead';sh.textContent=`Lager · ${store.length} Teile`;gl.append(sh);
-  const sg=document.createElement('div');sg.className='storeGrid';
-  for(const it of store.sort((a,b)=>b.tier-a.tier)){const d=document.createElement('span');d.className='gslot';d.style.setProperty('--tc',TIERS[it.tier].c);d.innerHTML=`<i>${UCAT[UPG[it.t].cat]}</i>${UPG[it.t].ic} ${UPG[it.t].name} · ${TIERS[it.tier].n}`;sg.append(d)}
-  if(!store.length)sg.innerHTML='<p class="sub small">Noch leer – wähle nach einer Welle „Einlagern“.</p>';gl.append(sg);
+  renderForge();
   const wg=$('shopWeapons');wg.innerHTML='';for(const id of W_ORDER)wg.append(gearCard('w',id,true));
   const gg=$('shopGren');gg.innerHTML='';for(const id of G_ORDER)gg.append(gearCard('g',id,true));
   for(const s of SHOP){
@@ -3674,6 +3733,7 @@ function refreshKeyTexts(){
     ['','Loadout',' = 2 Waffen pro Run: Slot 1 Einhandwaffe, Slot 2 Gewehr, dazu eine Granatenart – vor dem Start im Menü wählen'],
     ['','Granaten',' = 2 Ladungen pro Welle (max. 3), +1 alle 10 Kills: Explosion, EMP (Roboter starten neu), Mörser (trifft hinter Deckung)'],
     ['','Waffen-Upgrades',' = Loot nach den Wellen in 5 Stufen (Standard bis Mythisch) und 6 Kategorien: Munition, Visier, Lauf, Generator, Chip, Energiezelle. Pro Waffe eins je Kategorie – einbauen oder einlagern, bleibt dauerhaft. Gute Trefferquote und Krits erhöhen das Fundglück'],
+    ['','Schmiede',' = Werkstatt › Schmiede: Upgrades einbauen/ausbauen, 2 gleiche Teile zur nächsten Stufe kombinieren (Chips), überzählige in Fragmente zerlegen und Standard-Teile kaufen'],
     ['','Spezialmunition',' = farbige Segmente im Munitionsring: anfangs nur die erste Kugel jedes Magazins, höhere Stufen mehr'],
     ['','Werkstatt',' = Chips gegen Waffen, Granaten, Upgrades und neue Karten tauschen'],
     ['h','Ablauf',''],
@@ -4044,7 +4104,7 @@ if(/[?&]test\b/.test(location.search))window.__ra={
   weapon:()=>({cur:curW,owned:owned(),carried:carried(),bloom,kickY,ammo,wAmmo:{...wAmmo},max:maxAmmo}),switchWeapon:d=>switchWeapon(d),
   heat:()=>({heat,overheated}),
   loot:()=>({items:meta.items.slice(),equip:JSON.parse(JSON.stringify(meta.equip)),luck:lootLuck,info:lootInfo,targets:!!pickTargets,vis:Object.fromEntries(W_ORDER.map(w=>[w,wModels[w].userData.mods?wModels[w].userData.mods.children.length:0]))}),
-  giveItem:(t,tier,w)=>addItem({t,tier},w||null),rollTier:c=>rollTier(c),
+  giveItem:(t,tier,w)=>addItem({t,tier},w||null),forge:{fuse,salvage,buyFrag,equipTo,unequip,sel:s=>{forgeSel=s;renderShop()}},frags:()=>meta.frags,rollTier:c=>rollTier(c),
   setHand:ids=>{hand=ids.map(id=>id.startsWith('loot:')?lootCard({t:id.split(':')[1],tier:+id.split(':')[2]}):CARD[id]);renderPick()},chooseTarget:k=>chooseTarget(k),
   setLoadout:(a,b,g)=>{meta.loadout=[a,b];if(g)meta.grenade=g;saveMeta();renderLoadout()},
   gren:()=>({charges:gCharges,type:gType(),owned:ownedG()}),throwG:()=>throwGrenade(),armory:()=>armoryOpen(),closeArmory:()=>closeArmory(),
