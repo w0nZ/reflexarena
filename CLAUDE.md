@@ -45,7 +45,7 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Karten 2.0 (v0.27): Waffen-Mods pro Waffe (Zielwahl, max. 3, sichtbar), Spieler-Karten, waffenspezifische Karten, 4 Sets
 - Neue Gegner (v0.28): Flammenwerfer-Bot (L16, Positionswechsel), Tesla-Spule (L21, Ducken)
 - Waffen-Upgrades 2.0 (v0.29): Loot in 5 Stufen, 6 Kategorien, dauerhaftes Inventar, Spezialmunition, Fundglück
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.29.0**, Details in `CHANGELOG.md`)
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.29.1**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -108,6 +108,9 @@ Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm
   ab S6), × (1 + `lootLuck` + 0,15·Werkstatt-Glück). `calcLootLuck()` in `waveCleared` aus Wellen-Snapshot `ws0`; `lootInfo`
   im Loot-Titel. Wahl → `openTargets` (Waffen + „Einlagern“, Taste 1–3) → `chooseTarget` → `addItem(item, w|null)`.
 - Sichtbar: `updModVisuals(w)` setzt je Kategorie eine Box an `UVIS`-Platz (Farbe = Stufe, Munition = `col`).
+- **Achtung Lade-Reihenfolge:** `meta` wird vor `UPG` geladen → dort nur grob filtern, die Typprüfung `UPG[x.t]` erst nach der
+  Definition (Fix v0.29.1; vorher gingen Items beim Neuladen verloren). Neue Daten-Tabellen, die `meta` beim Laden braucht,
+  vor `let meta=…` definieren.
 - Werkstatt-Reiter „Ausrüstung“ (`#gearList`): Waffen × 6 Plätze + Lager (nur Ansicht; Umbauen/Fusion in v0.30).
 - `SETS = []` (Element-Kombos in v0.31). Test-Hooks `__ra.loot()`, `__ra.giveItem(t,tier,w)`, `__ra.rollTier(chest)`,
   `__ra.setHand(['loot:typ:stufe', …])`.
