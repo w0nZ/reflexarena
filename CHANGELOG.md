@@ -3,6 +3,17 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## 0.28.0 – 14.12.2026
+Neue Gegner:
+- **Flammenwerfer-Bot** (ab Level 16): lädt ohne Laser auf – dafür glüht der Boden vor dir orange (folgt dir beim Laden).
+  Dann 1,4 s Flammenstrahl, der langsam nachschwenkt. **Nur Positionswechsel hilft, Ducken nicht.**
+  Schwachstelle: Brennstofftank an der Schulter. 2 HP, 150 Punkte
+- **Tesla-Spule** (ab Level 21): fährt aus dem Boden, lädt knisternd mit Blitzbögen auf und schlägt mit einem Blitz zu,
+  der dir überallhin folgt. **Nur Ducken hilft.** Versinkt nach 3 Blitzen; beim Zerstören springt die Entladung auf
+  2 Gegner in der Nähe über. Schwachstelle: Kugel an der Spitze. 3 HP, 200 Punkte. EMP entlädt sie sofort
+- Eigene Sounds (Zünden + Fauchen, Knistern + Donner), Ansagen „Flamethrower units detected“ / „Tesla coil detected“,
+  Handbuch-Einträge mit 3D-Vorschau, Testmodus-Spawns
+
 ## 0.27.0 – 13.12.2026
 Karten 2.0:
 - **Zwei Kartenarten:** **Waffen-Mods** (Extended Mag, Speed Loader, Armor Piercer, Piercing Rounds, Overcharge, Last Word,

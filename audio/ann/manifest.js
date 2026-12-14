@@ -245,8 +245,14 @@ window.ANN_FILES={
  "newenemy_peeker": [
   "audio/ann/newenemy_peeker.mp3"
  ],
+ "newenemy_pyro": [
+  "audio/ann/newenemy_pyro.mp3"
+ ],
  "newenemy_shieldbot": [
   "audio/ann/newenemy_shieldbot.mp3"
+ ],
+ "newenemy_tesla": [
+  "audio/ann/newenemy_tesla.mp3"
  ],
  "newrecord": [
   "audio/ann/newrecord.mp3"

@@ -518,7 +518,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
       <select id="devSpawn">
         <option value="robot">Roboter</option><option value="armored">Gepanzerter Roboter</option>
         <option value="popup">Pop-up-Ziel</option><option value="runner">Läufer</option>
-        <option value="drone">Drohne</option><option value="heart">Herz-Drohne</option><option value="gold">Goldener Kristall</option><option value="friendly">Grüne Drohne</option><option value="shieldbot">Schild-Roboter</option><option value="kamikaze">Kamikaze-Drohne</option><option value="boss">Boss: Bulwark</option><option value="hive">Boss: Hive</option>
+        <option value="drone">Drohne</option><option value="heart">Herz-Drohne</option><option value="gold">Goldener Kristall</option><option value="friendly">Grüne Drohne</option><option value="shieldbot">Schild-Roboter</option><option value="kamikaze">Kamikaze-Drohne</option><option value="pyro">Flammenwerfer-Bot</option><option value="tesla">Tesla-Spule</option><option value="boss">Boss: Bulwark</option><option value="hive">Boss: Hive</option>
       </select><button class="sec" id="devSpawnB">Spawnen</button>
       <button class="sec" id="devSkip">Welle überspringen</button>
       <label><input type="checkbox" id="devGod2"> Unverwundbar</label>
@@ -547,7 +547,7 @@ button.danger.armed{background:var(--rd);color:#fff;border-color:var(--rd)}
 <script>
 {
 // Version: bei jeder Änderung am Spiel erhöhen (einzige Quelle, auch für den Update-Check)
-const VERSION='0.27.0',VERSION_DATE='13.12.2026';
+const VERSION='0.28.0',VERSION_DATE='13.12.2026';
 // Testmodus (index.html?dev): unendlich Chips, alles frei, Startwelle wählbar, eigener Spielstand, nichts wird gewertet
 const DEV=/[?&]dev\b/.test(location.search);
 const META_KEY=DEV?'reflexArenaMetaDev':'reflexArenaMeta';
@@ -831,6 +831,8 @@ const sfx={
     if(w==='auto'){smp('gun',{vol:0.22,rate:0.75,jit:0.08})&&tone(120,45,0.07,0.2,'sine');return}
     if(smp('gun',{vol:0.38,jit:0.06,rev:0.08}))tone(150,45,0.11,0.26,'sine');else noise(0.08,2800,0.35);
   },
+  ignite(pan=0){sweep(0.35,300,1800,0.25);noise(0.3,900,0.3)},
+  thunder(pan=0){smp('zap',{vol:0.4,rate:0.8,pan});smp('explosion',{vol:0.35,rate:1.4,pan});crackle(8,0.2,pan);tone(85,28,0.45,0.4,'sine')},
   toss(){sweep(0.25,700,2600,0.16)},
   emp(pan=0){smp('zap',{vol:0.35,rate:0.7,pan});crackle(12,0.18,pan);tone(90,28,0.5,0.4,'sine');sweep(0.5,4000,300,0.2)},
   overheat(){sweep(0.6,6000,800,0.3);tone(500,120,0.4,0.12,'sawtooth')},
@@ -1064,7 +1066,7 @@ const EV={
   sectorclear:[5,'flow',['Sector cleared','Sector clean']],newsector:[5,'flow','New sector'],
   boss_warning:[5,'flow','Warning. Boss incoming'],enginedown:[3,'flow',['Engine down','Engine destroyed']],coreexposed:[5,'flow','Core exposed'],bossdown:[5,'flow','Boss down'],phase2:[5,'flow','Phase two'],phase3:[5,'flow','Phase three'],
   newenemy:[5,'flow','New enemy detected'],newenemy_armored:[5,'flow','Armored units detected'],newenemy_shieldbot:[5,'flow','Shield units detected'],
-  newenemy_kamikaze:[5,'flow','Kamikaze drones incoming'],newenemy_friendly:[5,'flow','Friendly units in the area. Hold your fire'],
+  newenemy_kamikaze:[5,'flow','Kamikaze drones incoming'],newenemy_pyro:[5,'flow','Flamethrower units detected'],newenemy_tesla:[5,'flow','Tesla coil detected. Take cover'],newenemy_friendly:[5,'flow','Friendly units in the area. Hold your fire'],
   newenemy_peeker:[5,'flow','Scouts in cover'],newenemy_armoredDrone:[5,'flow','Armored drones detected'],
   critical:[6,'warn','Critical damage'],friendlyfire:[6,'warn','Friendly fire'],liferestored:[6,'warn','Life restored'],secondchance:[6,'warn','Second chance'],
   newrecord:[5,'flow','New record'],missionfailed:[5,'flow',['Mission failed','Game over']]
@@ -1173,6 +1175,8 @@ const D={
   droneChance:()=>Math.min(0.45,0.15+wave*0.012),
   droneSpeed:()=>Math.min(8,2.6+wave*0.12),
   armorChance:()=>wave>=6?Math.min(0.45,(wave-5)*0.02):0,
+  pyroChance:()=>wave>=16?Math.min(0.28,0.07+(wave-16)*0.01):0,          // Flammenwerfer-Bots ab Sektor 4
+  teslaTele:()=>Math.max(1.0,1.9-(wave-21)*0.02),teslaInterval:()=>rand(10,15)*Math.max(0.6,1-(wave-21)*0.015),maxTesla:()=>wave>=36?2:1,   // Tesla-Spulen ab Sektor 5
   shieldChance:()=>wave>=6?Math.min(0.3,0.08+(wave-6)*0.012):0,         // Schild-Roboter ab Sektor 2
   kamiSpeed:()=>7.5+Math.min(wave,40)*0.05,                              // Kamikaze-Drohnen ab Sektor 3
   kamiInterval:()=>rand(6,10)*Math.max(0.55,1-(wave-11)*0.015),
@@ -1186,7 +1190,9 @@ const G={
   core:new THREE.BoxGeometry(0.42,0.3,0.06),cell:new THREE.SphereGeometry(0.17,12,10),
   eyeHit:new THREE.BoxGeometry(0.56,0.32,0.08),   // unsichtbare, großzügigere Trefferzone fürs Auge
   ant:new THREE.CylinderGeometry(0.02,0.02,0.3),arm:new THREE.BoxGeometry(0.22,0.22,0.7),
-  orb:new THREE.SphereGeometry(0.12,10,10),
+  orb:new THREE.SphereGeometry(0.12,10,10),tank:new THREE.CylinderGeometry(0.16,0.16,0.5,12),warnStrip:new THREE.PlaneGeometry(1.5,7),
+  tBase:new THREE.CylinderGeometry(0.5,0.6,0.3,14),tCol:new THREE.CylinderGeometry(0.16,0.22,1.6,10),tCoil:new THREE.CylinderGeometry(0.36,0.36,0.06,18),
+  tOrb:new THREE.SphereGeometry(0.26,16,12),tRing:new THREE.TorusGeometry(0.42,0.04,8,24),nozzle:new THREE.CylinderGeometry(0.09,0.12,0.35,10),
   dBody:new THREE.SphereGeometry(0.45,16,12),dArm:new THREE.BoxGeometry(1.3,0.06,0.1),
   rotor:new THREE.CylinderGeometry(0.28,0.28,0.02,14),dLight:new THREE.SphereGeometry(0.13,10,10),
   gold:new THREE.OctahedronGeometry(0.42),part:new THREE.BoxGeometry(0.12,0.12,0.12),
@@ -1214,6 +1220,8 @@ const M={
   flash:new THREE.MeshBasicMaterial({color:0xffffff}),
   rShield:new THREE.MeshStandardMaterial({color:0x35e0ff,emissive:0x0a5a6a,transparent:true,opacity:0.5,depthWrite:false}),
   kami:new THREE.MeshStandardMaterial({color:0x9a1a28,metalness:0.5,roughness:0.35,emissive:0x400008}),
+  copper:new THREE.MeshStandardMaterial({color:0xc87a3a,metalness:0.8,roughness:0.3,emissive:0x2a1004}),
+  pyro:new THREE.MeshStandardMaterial({color:0x8a4a26,metalness:0.5,roughness:0.5,emissive:0x1a0800}),
   bossBody:new THREE.MeshStandardMaterial({color:0x4a5468,metalness:0.6,roughness:0.4,emissive:0x0a0d14}),
   bShield:new THREE.MeshStandardMaterial({color:0x35e0ff,emissive:0x0a5a6a,transparent:true,opacity:0.55,depthWrite:false}),
   bShieldEdge:new THREE.LineBasicMaterial({color:0x9fe8ff}),          // Schwachstelle (kritischer Treffer)
@@ -1253,14 +1261,15 @@ function spawnRobot(opt={}){
   const passive=!!opt.passive,waves=mode==='waves';
   const armored=!passive&&(opt.armored||Math.random()<D.armorChance());
   const shieldOn=!!opt.shield&&!passive;                         // Schild-Roboter: Energieschild vorn
-  const peek=waves&&!passive&&!shieldOn&&Math.random()<D.peekChance();      // nur Kopf über der Kiste
+  const pyro=!!opt.pyro&&!passive&&!shieldOn;                    // Flammenwerfer-Bot: Tank = Schwachstelle, Flammenstrahl über deine Spur
+  const peek=waves&&!passive&&!shieldOn&&!pyro&&Math.random()<D.peekChance();      // nur Kopf über der Kiste
   const strafe=waves&&Math.random()<D.strafeChance();           // gleitet seitlich
   // Schwachstelle variiert im Wellenmodus: Auge (Standard), Brustkern oder Energiezelle an der Schulter.
   // Reaktionstest und Pop-ups immer Auge (gleichbleibende Messung bzw. harmloses cyan Ziel).
-  const weak=(!waves||passive||peek||shieldOn)?'eye':Math.random()<0.5?'eye':Math.random()<0.5?'core':'cell';
+  const weak=pyro?'tank':(!waves||passive||peek||shieldOn)?'eye':Math.random()<0.5?'eye':Math.random()<0.5?'core':'cell';
   const eyeBase=passive?0x35e0ff:weak==='eye'?0xff2a3a:0xffa020;   // nicht-kritisches Auge: bernstein
   const g=new THREE.Group();
-  const body=new THREE.Mesh(G.body,armored?M.armor:passive?M.popup:M.robot);body.position.y=1.05;
+  const body=new THREE.Mesh(G.body,armored?M.armor:passive?M.popup:pyro?M.pyro:M.robot);body.position.y=1.05;
   const chest=weak==='core'?new THREE.Mesh(G.core,M.weak):new THREE.Mesh(G.chest,M.cyan);chest.position.set(0,1.15,weak==='core'?0.32:0.31);
   const head=new THREE.Mesh(G.head,armored?M.armor:M.dark);head.position.y=1.78;
   const eyeMat=new THREE.MeshBasicMaterial({color:eyeBase});
@@ -1273,7 +1282,9 @@ function spawnRobot(opt={}){
   const eyeHit=weak==='eye'?new THREE.Mesh(G.eyeHit,M.weak):null;if(eyeHit){eyeHit.position.set(0,1.8,0.28);eyeHit.visible=false}
   const orbMat=new THREE.MeshBasicMaterial({color:0xff3344,transparent:true,opacity:0.95});
   const orb=new THREE.Mesh(G.orb,orbMat);orb.scale.setScalar(0.01);
-  if(peek)orb.position.set(0,1.8,0.45);else orb.position.set(0.6,1.1,0.55);   // Späher feuern vom Kopf aus
+  if(peek)orb.position.set(0,1.8,0.45);else orb.position.set(0.6,1.1,pyro?0.8:0.55);   // Späher feuern vom Kopf aus
+  let tank=null;
+  if(pyro){tank=new THREE.Mesh(G.tank,M.weak);tank.position.set(-0.62,1.32,0.05);const nz=new THREE.Mesh(G.nozzle,M.dark);nz.rotation.x=Math.PI/2;nz.position.set(0.6,1.05,0.55);g.add(tank,nz)}
   g.add(body,chest,head,eye,ant,armL,armR,orb);if(cell)g.add(cell);if(eyeHit)g.add(eyeHit);
   let shieldM=null;
   if(shieldOn){shieldM=new THREE.Mesh(G.rShield,M.rShield);shieldM.position.set(0,1.5,0.66);shieldM.add(new THREE.LineSegments(G.rShieldEdges,M.bShieldEdge));g.add(shieldM)}
@@ -1293,13 +1304,77 @@ function spawnRobot(opt={}){
   const e={type:'robot',g,head,eyeMat,eyeBase,weak,orb,crate:c,armorParts,wasArmored:armored,dmg:peek?0.5:1,shielded:shieldOn,state:'rise',t:0,riseT:quick?0.08:0.2,hp:passive?1:(armored?2:1)+D.hpBonus(),armored,shots:0,fired:false,alive:true,charge:0,reactStart:gameTime+(quick?0.03:0.08),wait:0,
     passive,top:peek?-0.55:0,baseX,strafe:strafe?{amp:rand(0.6,1.0),sp:rand(1.2,2.2)*(Math.random()<0.5?-1:1),ph:rand(0,6)}:null,life:0};
   e.debris=[head,eye,ant,armL,armR];
-  const crits=weak==='core'?[chest]:weak==='cell'?[cell]:[eye,eyeHit];
-  tag(e,[body,chest,head,eye,armL,armR,...(cell?[cell]:[]),...(eyeHit?[eyeHit]:[])],crits);
+  if(pyro){e.pyro=true;e.dmg=1}
+  const crits=weak==='tank'?[tank]:weak==='core'?[chest]:weak==='cell'?[cell]:[eye,eyeHit];
+  tag(e,[body,chest,head,eye,armL,armR,...(cell?[cell]:[]),...(eyeHit?[eyeHit]:[]),...(tank?[tank]:[])],crits);
   if(shieldM){e.shieldM=shieldM;e.shieldUp=1;e.hitMeshes.push(shieldM);shieldM.userData={e,part:'shield'}}
   addPips(e,2.5);
-  encounter(passive?'popup':shieldOn?'shieldbot':armored?'armored':peek?'peeker':'robot');
+  encounter(passive?'popup':pyro?'pyro':shieldOn?'shieldbot':armored?'armored':peek?'peeker':'robot');
   enemies.push(e);stats.robots++;stats.spawned++;
   return e;
+}
+// Flammenwerfer: Warnstreifen am Boden vor dir (folgt dir beim Laden), Strahl 1,4 s, schwenkt nach 0,5 s langsam nach (0,6 m/s).
+// Trifft, wenn du in der Spur stehst – Ducken schützt nicht, nur Positionswechsel.
+function pyroWarn(e,x){
+  if(e.warn)scene.remove(e.warn);
+  e.warn=new THREE.Mesh(G.warnStrip,new THREE.MeshBasicMaterial({color:0xff6a20,transparent:true,opacity:0.05,depthWrite:false,blending:THREE.AdditiveBlending}));
+  e.warn.rotation.x=-Math.PI/2;e.warn.position.set(x,0.03,camZ-4.2);scene.add(e.warn);
+}
+function endSpray(e){if(e.fsnd){e.fsnd.stop();e.fsnd=null}if(e.warn){scene.remove(e.warn);e.warn=null}e.charge=0}
+function updSpray(e,dt){
+  e.charge=1;const T=1.4;
+  if(e.t>0.5)e.flameX+=clamp(camX-e.flameX,-0.6*dt,0.6*dt);   // schwenkt langsam nach: ein Positionswechsel reicht, stehen bleiben nicht
+  e.warn.position.x=e.flameX;e.warn.material.opacity=0.45+0.15*Math.sin(e.t*30);
+  const from=e.orb.getWorldPosition(V()),to=V(e.flameX,BASE_Y-0.6,camZ-3.2);   // endet vor dir, damit die Sicht frei bleibt
+  for(let i=0;i<4&&partActive<MAX_PARTS;i++){                 // Flammen-Partikel ohne Schwerkraft
+    const m=getPart(Math.random()<0.5?0xff7a20:0xffc040);m.position.copy(from);m.scale.setScalar(0.6);
+    const l=rand(0.45,0.6),v=to.clone().sub(from).divideScalar(l).add(V(rand(-0.9,0.9),rand(-0.4,0.6),rand(-0.6,0.6)));
+    fx.push({k:'q',m,v,life:l,max:l});
+  }
+  flash.position.copy(from);flash.color.setHex(0xff7a20);flash.intensity=2.5;
+  if(!e.hitDone&&e.t>0.25&&Math.abs(camX-e.flameX)<0.75&&invuln<=0){e.hitDone=true;playerHit(false,1)}
+  if(e.t>=T){
+    if(!e.hitDone){stats.dodged++;sfx.dodge();floatText(V(camX,BASE_Y-0.2,camZ-2.6),'AUSGEWICHEN!','c')}
+    endSpray(e);e.shots++;e.state=e.shots>=2?'sink':'aim';e.t=0;e.wait=0.8;
+  }
+}
+// ---- Tesla-Spule (ab Level 21): fährt aus dem Boden, lädt mit Knistern auf, Blitz auf dich – nur Ducken hilft.
+// Nach 3 Blitzen versinkt sie. Schwachstelle: Kugel an der Spitze. EMP entlädt sie.
+function buildTesla(){
+  const g=new THREE.Group();
+  const base=new THREE.Mesh(G.tBase,M.dark);base.position.y=0.15;
+  const col=new THREE.Mesh(G.tCol,M.robot);col.position.y=1.0;
+  const coils=[0.55,0.85,1.15,1.45].map(y=>{const c=new THREE.Mesh(G.tCoil,M.copper);c.position.y=y;return c});
+  const orb=new THREE.Mesh(G.tOrb,M.weak);orb.position.y=2.05;
+  const ring=new THREE.Mesh(G.tRing,M.copper);ring.position.y=1.78;ring.rotation.x=Math.PI/2;
+  g.add(base,col,...coils,orb,ring);return{g,base,col,coils,orb,ring};
+}
+function spawnTesla(){
+  const t=buildTesla(),c=crates[Math.floor(Math.random()*crates.length)];
+  const x=clamp((c?c.x:0)+(Math.random()<0.5?-1.8:1.8),-7.5,7.5);
+  t.g.scale.setScalar(1.6);t.g.position.set(x,-3,SZ-rand(5,9));scene.add(t.g);
+  const e={type:'tesla',...t,hp:3+D.hpBonus(),state:'rise',t:0,charge:0,strikes:0,fired:false,alive:true,debris:[t.ring,...t.coils]};
+  tag(e,[t.base,t.col,...t.coils,t.orb],[t.orb]);addPips(e,2.8);enemies.push(e);stats.spawned++;encounter('tesla');
+}
+function updTesla(e,dt){
+  e.t+=dt;const p=e.g.position;
+  e.ring.rotation.z+=dt*(1+6*e.charge);
+  if(e.state==='rise'){p.y=-3*(1-Math.min(1,e.t/0.7))**2;if(e.t>=0.7){p.y=0;e.state='cool';e.t=0}return}
+  if(e.state==='sink'){p.y=-3*Math.min(1,e.t/0.5);if(e.t>=0.5){escaped(e.orb.getWorldPosition(V()));removeEnemy(e)}return}
+  if(e.state==='cool'){e.charge=0;e.orb.scale.setScalar(1);if(e.t>=1.1&&charging()<D.maxCharge()){e.state='charge';e.t=0;e.crT=0}return}
+  // Aufladen: Knistern wird dichter, Bögen springen zwischen Kugel und Spulen
+  const T=D.teslaTele();e.charge=Math.min(1,e.t/T);e.orb.scale.setScalar(1+0.35*e.charge+0.08*Math.sin(e.t*40));
+  if((e.crT-=dt)<=0){e.crT=0.18-0.13*e.charge;crackle(2+Math.round(3*e.charge),0.06+0.1*e.charge,panOf(p));
+    const o=e.orb.getWorldPosition(V());lightning(o,e.coils[Math.floor(Math.random()*4)].getWorldPosition(V()).add(V(rand(-0.4,0.4),0,rand(-0.4,0.4))))}
+  if(e.t>=T&&canFire()){
+    lastEnemyFireT=gameTime;e.fired=true;e.strikes++;
+    const o=e.orb.getWorldPosition(V()),tgt=V(camX,BASE_Y-0.1,camZ-0.6);
+    for(let i=0;i<3;i++)lightning(o,tgt.clone().add(V(rand(-0.2,0.2),rand(-0.2,0.2),0)));
+    sfx.thunder(panOf(p));flashScreen('#9fe8ff',0.3);shake=Math.max(shake,0.2);
+    if(duckT<0.55&&invuln<=0)playerHit(false,1);
+    else{stats.dodged++;sfx.dodge();floatText(V(camX,BASE_Y-0.2,camZ-2.6),'AUSGEWICHEN!','c')}
+    e.charge=0;e.state=e.strikes>=3?'sink':'cool';e.t=0;
+  }
 }
 // Läufer: kleiner Spinnenroboter, rennt quer durchs Bild, schießt nicht
 function spawnRunner(){
@@ -1388,7 +1463,7 @@ function spawnGold(){
 }
 // Erstes Auftauchen eines Gegnertyps: Ansage einmal pro Run (nur Typen mit eigener Mechanik),
 // beim allerersten Sichten überhaupt zusätzlich eine Info-Karte mit dem Tipp aus der Enzyklopädie
-const INTRO_VOICE=['armored','peeker','shieldbot','kamikaze','friendly','armoredDrone'];
+const INTRO_VOICE=['armored','peeker','shieldbot','kamikaze','friendly','armoredDrone','pyro','tesla'];
 const infoQueue=[];let infoBusy=false;
 function encounter(id){
   if(mode!=='waves'||runSeen.has(id))return;runSeen.add(id);
@@ -1410,7 +1485,7 @@ const BULWARK={name:'BULWARK',hp:50,phases:[
   {plates:3,spin:0.8,cool:3.2,shots:3},
   {plates:4,spin:1.25,cool:2.6,shots:4},
   {plates:4,spin:1.8,cool:2.0,shots:5,flip:true}]};
-let boss=null;
+let boss=null,teslaT=99;
 function buildBulwark(){
   const g=new THREE.Group();
   const legL=new THREE.Mesh(G.bLeg,M.dark),legR=new THREE.Mesh(G.bLeg,M.dark);legL.position.set(-0.38,0.55,0);legR.position.set(0.38,0.55,0);
@@ -1669,9 +1744,9 @@ function showBossBar(e){
   $('bossBar').querySelectorAll('s').forEach((s,i)=>s.style.left=(marks[i]*100).toFixed(1)+'%');updBossBar(e)}
 function updBossBar(e){$('bossFill').style.width=Math.max(0,e.hp/e.maxHp*100)+'%'}
 function hideBossBar(){$('bossBar').classList.add('hidden')}
-function removeEnemy(e){e.alive=false;scene.remove(e.g);if(e.crate)e.crate.busy=false;stopTone(e.snd);e.snd=null;endAim(e);
+function removeEnemy(e){e.alive=false;scene.remove(e.g);endSpray(e);if(e.crate)e.crate.busy=false;stopTone(e.snd);e.snd=null;endAim(e);
   if(e===boss){boss=null;hideBossBar();music.setBoss(false)}}
-const hostiles=()=>enemies.filter(e=>e.alive&&((e.type==='robot'&&!e.passive)||e.type==='drone'||e.type==='boss')).length;
+const hostiles=()=>enemies.filter(e=>e.alive&&((e.type==='robot'&&!e.passive)||e.type==='drone'||e.type==='boss'||e.type==='tesla')).length;
 const fodder=()=>enemies.filter(e=>e.alive&&(e.passive||e.type==='runner')).length;
 const charging=()=>enemies.filter(e=>e.alive&&e.state==='charge').length;
 
@@ -1792,6 +1867,7 @@ function updFx(dt){
     const wd=(f.k==='p'||f.k==='d'||f.k==='r'||f.k==='s')&&hitStop>0?0:dt;
     f.life-=wd;
     if(f.k==='p'){f.v.y-=12*wd;f.m.position.addScaledVector(f.v,wd);f.m.scale.setScalar(Math.max(0.01,f.life/f.max))}
+    else if(f.k==='q'){f.m.position.addScaledVector(f.v,wd);f.m.scale.setScalar(0.5+1.1*(1-f.life/f.max))}   // Flamme: ohne Schwerkraft, bläht sich auf
     else if(f.k==='d'){
       f.v.y-=14*wd;f.m.position.addScaledVector(f.v,wd);
       f.m.rotation.x+=f.spin.x*wd;f.m.rotation.y+=f.spin.y*wd;f.m.rotation.z+=f.spin.z*wd;
@@ -1809,7 +1885,7 @@ function updFx(dt){
     if(f.life<=0){
       if(f.k==='x')f.d.remove();
       else if(f.k==='b')scene.remove(f.m,f.trail);
-      else if(f.k==='p')freePart(f.m);
+      else if(f.k==='p'||f.k==='q')freePart(f.m);
       else if(f.k==='d')scene.remove(f.m);
       else if(f.k==='r'||f.k==='s'){scene.remove(f.m);f.m.material.dispose()}
       else{scene.remove(f.m);if(f.k==='t'||f.k==='l')f.m.material.dispose();if(f.k==='l')f.m.geometry.dispose()}
@@ -2193,7 +2269,7 @@ function checkSets(silent){
 }
 const setCount=s=>s.cards.filter(k=>anyL(k)>0).length;
 // ---- Effekte
-const hittable=e=>e.alive&&(e.type==='robot'||e.type==='drone'||e.type==='runner'||e.type==='kamikaze'||(e.type==='boss'&&e.bstate==='fight'))&&!(e.type==='robot'&&e.g.position.y<e.top-1.2);
+const hittable=e=>e.alive&&(e.type==='robot'||e.type==='drone'||e.type==='runner'||e.type==='kamikaze'||(e.type==='tesla'&&e.state!=='rise')||(e.type==='boss'&&e.bstate==='fight'))&&!(e.type==='robot'&&e.g.position.y<e.top-1.2);
 const centerOf=e=>(e.crit||e.head||e.g).getWorldPosition(V());
 function bonusHit(e,pos,mul=1){if(hittable(e))hitEnemy(e,'body',pos||centerOf(e),{bonus:true,mul})}
 function nearest(pos,n,r,exclude){
@@ -2530,7 +2606,8 @@ function updGrenade(f,dt){
 // EMP: Roboter starten neu (Aufladen bricht ab, Schild fällt), Bosse kurz eingefroren
 function stunEnemy(e,s){
   e.stun=Math.max(e.stun||0,s);stopTone(e.snd);e.snd=null;endAim(e);e.charge=0;
-  if(e.type==='robot'&&e.state==='charge'){e.state='aim';e.t=0;e.wait=0.4;e.orb.scale.setScalar(0.01);e.eyeMat.color.setHex(e.eyeBase)}
+  if(e.type==='robot'&&(e.state==='charge'||e.state==='spray')){endSpray(e);e.state='aim';e.t=0;e.wait=0.4;e.orb.scale.setScalar(0.01);e.eyeMat.color.setHex(e.eyeBase)}
+  if(e.type==='tesla'&&e.state==='charge'){e.state='cool';e.t=0}
   if(e.type==='drone'&&e.state==='charge'){e.state='patrol';e.cool=1;e.light.scale.setScalar(1)}
   if(e.type==='boss'){e.charging=false;e.salvo=0}
 }
@@ -2538,6 +2615,7 @@ function updStun(e,dt){
   e.stun-=dt;
   if(e.shieldM){e.shieldUp=Math.max(0,e.shieldUp-dt*5);e.shieldM.position.y=1.5-(1-e.shieldUp)*1.5;e.shieldM.rotation.x=(1-e.shieldUp)*0.5}
   if(e.type==='kamikaze'||e.type==='drone')e.g.position.y-=dt*0.6;
+  if(e.type==='tesla'&&Math.random()<dt*20)lightning(e.orb.getWorldPosition(V()),e.orb.getWorldPosition(V()).add(V(rand(-1,1),rand(-1.2,0.2),rand(-0.5,0.5))));
   e.g.rotation.z=Math.sin(gameTime*60)*0.05;
   if(Math.random()<dt*14)explode(centerOf(e),0x9fe8ff,2,0.3);
   if(e.stun<=0){e.stun=0;e.g.rotation.z=0}
@@ -2547,7 +2625,7 @@ function detonate(type,pos){
   if(type==='emp'){
     shockwave(pos,0x5ad8ff,g.r*0.8);explode(pos,0x9fe8ff,30,1.2);sfx.emp(panOf(pos));flashScreen('#5ad8ff',0.12);
     let n=0;
-    for(const e of enemies)if(e.alive&&['robot','drone','kamikaze','boss','runner'].includes(e.type)&&centerOf(e).distanceTo(pos)<(e.type==='boss'?gr+4:gr)){
+    for(const e of enemies)if(e.alive&&['robot','drone','kamikaze','boss','runner','tesla'].includes(e.type)&&centerOf(e).distanceTo(pos)<(e.type==='boss'?gr+4:gr)){
       stunEnemy(e,e.type==='boss'?0.5:g.stun);lightning(pos,centerOf(e));n++;
     }
     if(n)floatText(pos.clone().add(V(0,0.8,0)),'REBOOT ×'+n,'c');
@@ -2668,7 +2746,7 @@ function hitEnemy(e,part,point,o={}){
         if(!bonus)stats.reactions.push(rt);
         stats.kills++;
         if(!e.passive){stats.tkills++;if(!e.fired)stats.preempt++}
-        let base=e.shielded?150:100,label='';
+        let base=e.shielded||e.pyro?150:100,label='';
         if(crit){base+=50;stats.heads++;label='CRIT'}
         if(!bonus){
           if(rt<300){base+=150;label=label?label+' · LIGHTNING':'LIGHTNING';stats.lightning=(stats.lightning||0)+1;callout('LIGHTNING','react');announcer.say('lightning')}
@@ -2682,7 +2760,7 @@ function hitEnemy(e,part,point,o={}){
         sfx.boom(panOf(e.g.position));shake=Math.max(shake,0.12);
         const hp=(e.crit||e.head).getWorldPosition(V());explode(hp,0xff8a3a,24,1);unflash(e);killFx(e,hp,crit);if(!bonus&&!e.passive)justInTime(e,hp);removeEnemy(e);
         addScore(base,hp,label,crit?'g':'',crit);onKill();addChips(crit?2:1);
-        killed(e.passive?'popup':e.shielded?'shieldbot':e.wasArmored?'armored':e.top<0?'peeker':'robot');
+        killed(e.passive?'popup':e.pyro?'pyro':e.shielded?'shieldbot':e.wasArmored?'armored':e.top<0?'peeker':'robot');
         if(crit)onCritKill(hp,e);
       }
     }else if(e.type==='drone'){
@@ -2693,6 +2771,16 @@ function hitEnemy(e,part,point,o={}){
         if(crit)stats.heads++;
         const pos=e.g.position.clone();explode(pos,0x35e0ff,26,1.1);unflash(e);killFx(e,pos,crit);if(!bonus)justInTime(e,pos);removeEnemy(e);
         addScore(crit?220:150,pos,crit?'CRIT':'',crit?'g':'c',crit);onKill();addChips(crit?2:1);killed(e.wasArmored?'armoredDrone':'drone');
+        if(crit)onCritKill(pos,e);
+      }
+    }else if(e.type==='tesla'){
+      const dmg=dmgFor(crit,o);e.hp-=dmg;dmgNum(point,dmg,crit);
+      if(e.hp>0){sfx.clang();explode(point,0x9fe8ff,8,0.5);updPips(e);unflash(e);flashEnemy(e)}
+      else{
+        stats.kills++;stats.tkills++;if(!e.fired)stats.preempt++;if(crit)stats.heads++;
+        const pos=e.orb.getWorldPosition(V());unflash(e);killFx(e,pos,crit);if(!bonus)justInTime(e,pos);removeEnemy(e);
+        sfx.thunder(panOf(pos));explode(pos,0x9fe8ff,30,1.2);for(const x of nearest(pos,2,6,[e])){lightning(pos,centerOf(x));bonusHit(x,null,1)}   // Entladung springt über
+        addScore(crit?280:200,pos,crit?'CRIT':'',crit?'g':'c',crit);onKill();addChips(crit?2:1);killed('tesla');
         if(crit)onCritKill(pos,e);
       }
     }else if(e.type==='kamikaze'){                  // in der Luft abgeschossen → Explosion reißt Gegner mit
@@ -2778,7 +2866,13 @@ function updRobot(e,dt){
   }else if(e.state==='aim'){
     if(mode==='reaction'){if(e.t>=e.wait){e.missed=true;e.state='sink';e.t=0}}
     else if(e.passive){if(e.t>=e.wait){e.state='sink';e.t=0;e.quiet=true}}
-    else if(e.t>=e.wait&&charging()<D.maxCharge()){e.state='charge';e.t=0;e.snd=chargeTone(D.tele(),panOf(p));startAim(e)}
+    else if(e.t>=e.wait&&charging()<D.maxCharge()){e.state='charge';e.t=0;e.snd=chargeTone(D.tele()*(e.pyro?1.2:1),panOf(p));if(e.pyro)pyroWarn(e,camX);else startAim(e)}
+  }else if(e.state==='charge'&&e.pyro){            // Flammenwerfer: Bodenstreifen glüht auf deiner Spur
+    const T=D.tele()*1.2;e.charge=Math.min(1,e.t/T);e.warn.position.x+=clamp(camX-e.warn.position.x,-1.2*dt,1.2*dt);
+    e.warn.material.opacity=0.08+0.4*e.charge*e.charge;e.eyeMat.color.setHex(Math.sin(e.t*(8+40*e.charge))>0?0xffffff:e.eyeBase);
+    if(e.t>=T&&canFire()){lastEnemyFireT=gameTime;e.state='spray';e.t=0;e.fired=true;e.hitDone=false;e.flameX=e.warn.position.x;stopTone(e.snd);e.snd=null;sfx.ignite(panOf(p));e.fsnd=sfx.flame(panOf(p),0.4)}
+  }else if(e.state==='spray'){
+    updSpray(e,dt);
   }else if(e.state==='charge'){
     const T=D.tele();e.charge=Math.min(1,e.t/T);
     e.orb.scale.setScalar(0.2+e.charge*1.4);
@@ -2867,7 +2961,7 @@ function startWave(n,afterCd){
     startCountdown(()=>startWave(n,true),n===runStartWave&&gameTime<1?1.1:0);return;
   }
   lastOneSaid=false;
-  wave=n;toSpawn=D.count();spawnT=0.8;fodderT=0.5;kamiT=rand(3,6);waveState='active';waveDamage=0;shield=L('barrier')+(setOn.bastion?1:0);
+  wave=n;toSpawn=D.count();spawnT=0.8;fodderT=0.5;kamiT=rand(3,6);teslaT=rand(4,8);waveState='active';waveDamage=0;shield=L('barrier')+(setOn.bastion?1:0);
   music.setIntensity(n);music.setBreak(false);
   if(!afterCd){banner('WELLE '+waveIn(n),'Level '+n+' · '+(n%WAVES_PER_SECTOR===0?'Sektor-Finale':'Gegner werden schneller'));
     if(!bossFor(n))announcer.say(['wave','n'+waveIn(n),'engage'])}
@@ -2967,7 +3061,7 @@ function update(rdt){
     if(toSpawn>0){
       spawnT-=dt;
       if(spawnT<=0&&hostiles()<D.maxActive()){
-        (Math.random()<D.droneChance()?spawnDrone:Math.random()<D.shieldChance()?()=>spawnRobot({shield:true}):spawnRobot)();
+        (Math.random()<D.droneChance()?spawnDrone:Math.random()<D.shieldChance()?()=>spawnRobot({shield:true}):Math.random()<D.pyroChance()?()=>spawnRobot({pyro:true}):spawnRobot)();
         toSpawn--;spawnT=D.interval()*rand(0.7,1.3);
       }
     }else if(hostiles()===0)waveCleared();
@@ -2980,6 +3074,7 @@ function update(rdt){
     friendlyT-=dt;if(friendlyT<=0){if(wave>=2)spawnFriendly();friendlyT=rand(7,13)}
     goldT-=dt;if(goldT<=0){spawnGold();goldT=rand(10,18)/(1+L('goldrush'))}
     heartT-=dt;if(heartT<=0){spawnHeart();heartT=rand(20,30)/(1+0.5*L('medkit'))}
+    if(wave>=21&&!boss){teslaT-=dt;if(teslaT<=0){if(enemies.filter(x=>x.alive&&x.type==='tesla').length<D.maxTesla())spawnTesla();teslaT=D.teslaInterval()}}
     if(wave>=11&&!boss){kamiT-=dt;if(kamiT<=0){if(enemies.filter(x=>x.alive&&x.type==='kamikaze').length<D.maxKami())spawnKamikaze();kamiT=D.kamiInterval()}}
   }else if(waves&&waveState==='break'){breakT-=rdt;if(breakT<=0)openPick()}   // nach jeder Welle: Kartenwahl
   else if(waves&&waveState==='travel')updTravel(rdt);
@@ -2993,6 +3088,7 @@ function update(rdt){
     else if(e.type==='runner')updRunner(e,dt);
     else if(e.type==='boss')updBoss(e,dt);
     else if(e.type==='kamikaze')updKamikaze(e,dt);
+    else if(e.type==='tesla')updTesla(e,dt);
     else updCross(e,dt);
     if(e.charge)danger=Math.max(danger,e.charge);
   }
@@ -3669,6 +3765,11 @@ const BESTIARY=[
     info:'Trägt einen Energieschild vor dem Körper, der Treffer blockt. Zum Aufladen senkt er ihn.',tip:'Geduld: in dem Moment schießen, in dem er auflädt – dann ausweichen.'},
   {id:'kamikaze',cat:'enemy',name:'Kamikaze-Drohne',model:'kamikaze',hp:'1',weak:'Licht an der Front',from:11,pts:'120 · Krit 180',dmg:'1 Herz',
     info:'Rast piepend auf deine Position zu, folgt dir mit kurzer Verzögerung und explodiert an der Barriere.',tip:'Abschießen (die Explosion reißt Gegner mit), spät ausweichen oder in Deckung gehen.'},
+  {id:'pyro',cat:'enemy',name:'Flammenwerfer-Bot',model:'pyro',dmg:'1 Herz',hp:'2 · plus Extra-HP ab Level 16',weak:'Brennstofftank an der linken Schulter',from:16,pts:'150 · Krit +50',
+    info:'Lädt ohne Laser auf – dafür glüht der Boden vor dir orange. Dann ein Flammenstrahl von 1,4 s, der dir langsam folgt.',tip:'Orange Boden = Position wechseln. Ducken schützt nicht vor Flammen.'},
+  {id:'tesla',cat:'enemy',name:'Tesla-Spule',model:'tesla',dmg:'1 Herz',hp:'3 · plus Extra-HP ab Level 16',weak:'Kugel an der Spitze',from:21,pts:'200 · Krit 280',
+    info:'Fährt aus dem Boden, lädt knisternd auf und schlägt mit einem Blitz zu, der dir überallhin folgt. Versinkt nach 3 Blitzen. Beim Zerstören springt die Entladung auf Gegner in der Nähe über.',
+    tip:'Wenn sie blitzt: abtauchen – zur Seite ausweichen hilft nicht. Eine EMP-Granate entlädt sie sofort.'},
   {id:'dog',cat:'enemy',future:true},{id:'hopper',cat:'enemy',future:true},{id:'grenade',cat:'enemy',future:true},{id:'repair',cat:'enemy',future:true},{id:'sniper',cat:'enemy',future:true},
   {id:'splitter',cat:'enemy',future:true},{id:'medic',cat:'enemy',future:true},{id:'mortar',cat:'enemy',future:true},{id:'cloak',cat:'enemy',future:true},
   {id:'bulwark',cat:'boss',name:'Bulwark',model:'bulwark',dmg:'½ Herz pro Schuss',hp:'50 · Phasen bei 66 % und 33 %',weak:'Kern in der Brust – nur zwischen den rotierenden Schildplatten erreichbar',from:5,pts:'2500 · +30 Chips',
@@ -3712,6 +3813,8 @@ function buildPreview(model){
     const pin=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,0.16,8),new THREE.MeshBasicMaterial({color:gr.col}));pin.position.y=0.34;g.add(pin);g.rotation.x=0.35;return g}
   if(model==='robot'||model==='armored'||model==='popup')return robotModel(model);
   if(model==='shieldbot'){const g=robotModel('robot'),s=new THREE.Mesh(G.rShield,M.rShield);s.position.set(0,1.5,0.66);s.add(new THREE.LineSegments(G.rShieldEdges,M.bShieldEdge));g.add(s);g.rotation.y=-0.5;return g}
+  if(model==='pyro'){const g=robotModel('robot');g.traverse(o=>{if(o.isMesh&&o.material===M.robot)o.material=M.pyro});const tk=new THREE.Mesh(G.tank,M.weak);tk.position.set(-0.62,1.32,0.05);const nz=new THREE.Mesh(G.nozzle,M.dark);nz.rotation.x=Math.PI/2;nz.position.set(0.6,1.05,0.55);g.add(tk,nz);g.rotation.y=-0.4;return g}
+  if(model==='tesla')return buildTesla().g;
   if(model==='kamikaze'){const d=buildDrone('kami');d.g.rotation.x=0.45;return d.g}
   if(model==='hive'){const b=buildHive();b.g.scale.setScalar(0.42);b.g.rotation.x=0.25;b.g.position.y=0.9;return b.g}
   if(model==='bulwark'){const b=buildBulwark();for(let i=0;i<3;i++){const a=i/3*Math.PI*2+0.5,pl=new THREE.Mesh(G.bPlate,M.bShield);pl.position.set(Math.sin(a)*1.45,0,Math.cos(a)*1.45);pl.rotation.y=a;b.ring.add(pl)}b.g.rotation.y=-0.4;return b.g}
@@ -3824,7 +3927,7 @@ if(DEV){
   $('devSpawnB').addEventListener('click',()=>{
     if(mode!=='waves'||(state!=='play'&&state!=='pause'))return;
     const v=$('devSpawn').value;
-    ({robot:()=>spawnRobot(),armored:()=>spawnRobot({armored:true}),popup:()=>spawnRobot({passive:true}),runner:spawnRunner,drone:spawnDrone,heart:spawnHeart,gold:spawnGold,friendly:spawnFriendly,shieldbot:()=>spawnRobot({shield:true}),kamikaze:()=>spawnKamikaze(),boss:()=>spawnBoss('bulwark'),hive:()=>spawnBoss('hive')})[v]();
+    ({robot:()=>spawnRobot(),armored:()=>spawnRobot({armored:true}),popup:()=>spawnRobot({passive:true}),runner:spawnRunner,drone:spawnDrone,heart:spawnHeart,gold:spawnGold,friendly:spawnFriendly,shieldbot:()=>spawnRobot({shield:true}),kamikaze:()=>spawnKamikaze(),pyro:()=>spawnRobot({pyro:true}),tesla:()=>spawnTesla(),boss:()=>spawnBoss('bulwark'),hive:()=>spawnBoss('hive')})[v]();
   });
   addEventListener('keydown',e=>{if(e.code==='KeyK'&&state==='play')devSkip()});
   updDevBadge();
@@ -3885,6 +3988,7 @@ if(/[?&]test\b/.test(location.search))window.__ra={
   setLoadout:(a,b,g)=>{meta.loadout=[a,b];if(g)meta.grenade=g;saveMeta();renderLoadout()},
   gren:()=>({charges:gCharges,type:gType(),owned:ownedG()}),throwG:()=>throwGrenade(),armory:()=>armoryOpen(),closeArmory:()=>closeArmory(),
   stunned:()=>enemies.filter(e=>e.alive&&e.stun>0).length,
+  dbg:()=>enemies.filter(e=>e.alive).map(e=>({type:e.type,pyro:!!e.pyro,state:e.state,charge:e.charge,flameX:e.flameX,strikes:e.strikes})),
   annSay:(k,o)=>announcer.say(k,o),annMode:m=>announcer.setMode(m),comboUp:()=>comboUp(),breakCombo:()=>breakCombo(),
   quiet:()=>{for(const e of enemies)removeEnemy(e);enemies=[];spawnT=fodderT=friendlyT=goldT=heartT=kamiT=1e9;clearBullets()},
   ammoUI:()=>{const r=$('ammoRing');return{segments:r.children.length,lit:r.querySelectorAll('path.on').length,low:r.classList.contains('low'),reloadHint:!$('reload').classList.contains('hidden'),text:$('ammoN').textContent,gun:gunDispKey}},

@@ -43,7 +43,8 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Waffen 3 (v0.25): Schwerer Blaster, Railgun, Granaten (rechte Maustaste), Waffenkammer nach jedem Sektor
 - Übersicht (v0.26): Werkstatt-Tabs, Loadout-Karten, Handbuch (Anleitung + Enzyklopädie + Waffen), Pistole 0,8 Schaden
 - Karten 2.0 (v0.27): Waffen-Mods pro Waffe (Zielwahl, max. 3, sichtbar), Spieler-Karten, waffenspezifische Karten, 4 Sets
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.27.0**, Details in `CHANGELOG.md`)
+- Neue Gegner (v0.28): Flammenwerfer-Bot (L16, Positionswechsel), Tesla-Spule (L21, Ducken)
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.28.0**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -90,6 +91,19 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 Renderer/Szene → Audio (`sfx`) → Musik (`music`) → Zustand + Schwierigkeit (`D`) → Gegner (spawn/build) →
 Effekte (Partikel, Tracer, schwebender Text) → HUD → Schießen/Treffer → Gegner-Update →
 Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm) → Eingaben
+
+### Flammenwerfer-Bot & Tesla-Spule (v0.28)
+- Flammenwerfer = Roboter-Variante `spawnRobot({pyro:true})` (`e.pyro`, Material `M.pyro`, Schwachstelle `tank`, Düse am rechten Arm).
+  `D.pyroChance()` ab L16 im Wellen-Spawner. Laden ohne Laser: `pyroWarn(e,x)` = Bodenstreifen (`G.warnStrip`, folgt `camX` mit
+  1,2 m/s), dann Zustand `spray` (`updSpray`, 1,4 s): `e.flameX` schwenkt ab 0,5 s mit 0,6 m/s nach, Treffer einmal pro Strahl bei
+  |camX − flameX| < 0,75 (Ducken egal), sonst „AUSGEWICHEN“. Partikel fx `k:'q'` (ohne Schwerkraft, enden 3,2 m vor der Kamera).
+  `endSpray(e)` räumt Ton/Streifen auf (auch in `removeEnemy`, EMP).
+- Tesla = eigener Typ `tesla` (`spawnTesla`/`updTesla`, Modell `buildTesla`, Maßstab 1,6, z = SZ−5…−9 neben einer Kiste), zählt in
+  `hostiles()`. Zustände rise → cool (1,1 s) → charge (`D.teslaTele()` 1,9 → 1,0 s, Knistern + Bögen) → Blitz (`canFire`):
+  Treffer wenn `duckT < 0,55`. Nach 3 Blitzen `sink` → `escaped`. Kill: Entladung `bonusHit` auf 2 Gegner im Umkreis 6 m.
+  Spawner `teslaT` ab L21 (`D.teslaInterval`, `D.maxTesla` 1, ab L36 2).
+- Sounds `sfx.ignite`, `sfx.flame` (Schleife), `sfx.thunder`, `crackle`. Ansagen `newenemy_pyro`, `newenemy_tesla`.
+- Test-Hook `__ra.dbg()` (Typ, Zustand, Ladung, flameX, strikes aller Gegner).
 
 ### Karten 2.0 (v0.27)
 - `CARDS[].t` = `'mod'` (Waffen-Mod) oder `'player'`; `wpn` = nur für diese Waffe (automatisch zugeordnet, frei sobald gekauft,
@@ -569,7 +583,7 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     | v0.25 | (erledigt, v0.25.0) **Waffen 3:** **Schwerer Blaster** (Krit ×3), **Railgun** (aufladen, durchschlägt alles), **Granaten** auf der rechten Maustaste: EMP (Reboot 1,5 s), Explosion, Mörser (trifft hinter Deckung), **Waffenkammer** nach jedem Sektor (Loadout neu wählen) |
     | v0.26 | (erledigt, v0.26.0) **Übersicht:** Pistolen-Nerf, Werkstatt-Tabs, Loadout-Karten, Waffenbeschreibungen, Handbuch mit Anleitung/Waffen, gleich große Karten |
     | v0.27 | (erledigt, v0.27.0) **Karten 2.0:** Waffen-Mods (Karte einer der 2 Waffen zuordnen, bleiben für den Run an der Waffe, max. 3, am Modell sichtbar) + Spieler-Karten (global), waffenspezifische Karten, mehr Set-Boni |
-    | v0.28 | **Flammenwerfer-Bot + Tesla-Bot** (Angriffsarten Flamme = Dauerstrahl, nur Positionswechsel; Blitz = springt über, Ducken) – nutzen das Robotermodell |
+    | v0.28 | (erledigt, v0.28.0) **Flammenwerfer-Bot + Tesla-Bot** (Angriffsarten Flamme = Dauerstrahl, nur Positionswechsel; Blitz = springt über, Ducken) – nutzen das Robotermodell |
     | v0.29 | **Sektoren mit eigenem Spielgefühl** (Mechanik statt Grafik): Gegner-Schwerpunkt, Modifikator/Gefahr und Musik-Variante pro Sektor, günstige Optik (Licht, Nebel, Partikel) |
     | v0.30 | **Elemente** (Feuer/Eis/Blitz-Munition als Karten) + **Grind** (aufwertbare Karten, Fragmente) |
     | → | **Godot-Entscheidung** (spätestens hier; vorher optional ein kleiner Godot-Prototyp zum Vergleich) |
