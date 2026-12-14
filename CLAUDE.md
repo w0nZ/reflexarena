@@ -44,7 +44,8 @@ angelegt (erster Commit = Prototyp-Stand). Seitdem dazugekommen:
 - Übersicht (v0.26): Werkstatt-Tabs, Loadout-Karten, Handbuch (Anleitung + Enzyklopädie + Waffen), Pistole 0,8 Schaden
 - Karten 2.0 (v0.27): Waffen-Mods pro Waffe (Zielwahl, max. 3, sichtbar), Spieler-Karten, waffenspezifische Karten, 4 Sets
 - Neue Gegner (v0.28): Flammenwerfer-Bot (L16, Positionswechsel), Tesla-Spule (L21, Ducken)
-- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.28.0**, Details in `CHANGELOG.md`)
+- Waffen-Upgrades 2.0 (v0.29): Loot in 5 Stufen, 6 Kategorien, dauerhaftes Inventar, Spezialmunition, Fundglück
+- Versionsanzeige + Update-Check/Auto-Reload (aktuell **v0.29.0**, Details in `CHANGELOG.md`)
 
 ## Hosting / GitHub
 - Repo: https://github.com/w0nZ/reflexarena (öffentlich), Branch `main`
@@ -92,6 +93,27 @@ Renderer/Szene → Audio (`sfx`) → Musik (`music`) → Zustand + Schwierigkeit
 Effekte (Partikel, Tracer, schwebender Text) → HUD → Schießen/Treffer → Gegner-Update →
 Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm) → Eingaben
 
+### Waffen-Upgrades 2.0 (v0.29)
+- Daten: `TIERS` (5 Stufen, Farben), `UCAT` (ammo, sight, barrel, gen, chip, cell), `UPG` (17 Typen: `cat`, `name`, `ic`, `col`
+  bei Munition, `wpn` = nur für diese Waffe, `d(tier)`). Dauerhaft: `meta.items` = `[{u, t, tier}]`, `meta.equip[w][cat] = u`,
+  `meta.uid`. Lager = Items ohne Einbau.
+- Wirkung: `eqItem(w,cat)` (nur Wellenmodus), `uT(w,id)` (0 oder Stufe 1–5), `tv(w,id,[Werte je Stufe],Standard)`. Eingebaut in
+  `magFor`, `reloadTime`, `heatMul`/`coolMul`, `falloff` (Reichweite), Feuerrate/Salve/Railgun-Ladung in `shoot`/`updRail`,
+  Streuung (`lz`), Schaden (`power`), Krit (`crit`), Schrot (`pellets`), Recycler/Vampir in `onCritHit`.
+- Spezialmunition: `wShot[w]` = Schuss im Magazin (Reset beim Nachladen/Waffenkammer), `isSpecial(w,k)`; Effekt nach dem
+  Haupttreffer in `ammoFx(am,e,h,f)` (explosive → `blast`, lightning → `bonusHit` + Mythisch-Lähmung, ricochet, vampire →
+  `vampHeal`), Durchschlag über `n` bzw. Mythisch `pCover`. Ring: Segmente `.sp` in Munitionsfarbe (`updAmmoUI`).
+- Loot: `drawHand` mischt `makeLoot()` (60 %) und Spieler-Karten; `lootCard(item)` = Pseudo-Karte (`loot:true`, `r`=min(3,tier)
+  für Aufdeck-Effekte, Mythisch `.myth`). `rollTier(chest)`: Basis nach Sektor (Episch ab S2, Legendär ab S4, Mythisch nur Kiste
+  ab S6), × (1 + `lootLuck` + 0,15·Werkstatt-Glück). `calcLootLuck()` in `waveCleared` aus Wellen-Snapshot `ws0`; `lootInfo`
+  im Loot-Titel. Wahl → `openTargets` (Waffen + „Einlagern“, Taste 1–3) → `chooseTarget` → `addItem(item, w|null)`.
+- Sichtbar: `updModVisuals(w)` setzt je Kategorie eine Box an `UVIS`-Platz (Farbe = Stufe, Munition = `col`).
+- Werkstatt-Reiter „Ausrüstung“ (`#gearList`): Waffen × 6 Plätze + Lager (nur Ansicht; Umbauen/Fusion in v0.30).
+- `SETS = []` (Element-Kombos in v0.31). Test-Hooks `__ra.loot()`, `__ra.giveItem(t,tier,w)`, `__ra.rollTier(chest)`,
+  `__ra.setHand(['loot:typ:stufe', …])`.
+- Gemessene Verteilung (normal / Kiste): L1 76 % Std, 24 % Selten / Kiste 87 % Episch, 13 % Legendär; L26 56/29/12/3 %,
+  Kiste mit ca. 12 % Mythisch.
+
 ### Flammenwerfer-Bot & Tesla-Spule (v0.28)
 - Flammenwerfer = Roboter-Variante `spawnRobot({pyro:true})` (`e.pyro`, Material `M.pyro`, Schwachstelle `tank`, Düse am rechten Arm).
   `D.pyroChance()` ab L16 im Wellen-Spawner. Laden ohne Laser: `pyroWarn(e,x)` = Bodenstreifen (`G.warnStrip`, folgt `camX` mit
@@ -105,7 +127,7 @@ Wellen → Kamera/Loop → Ablauf (Start, Pause, Game Over, Statistik-Bildschirm
 - Sounds `sfx.ignite`, `sfx.flame` (Schleife), `sfx.thunder`, `crackle`. Ansagen `newenemy_pyro`, `newenemy_tesla`.
 - Test-Hook `__ra.dbg()` (Typ, Zustand, Ladung, flameX, strikes aller Gegner).
 
-### Karten 2.0 (v0.27)
+### Karten 2.0 (v0.27) – Waffen-Mods seit v0.29 durch Loot ersetzt
 - `CARDS[].t` = `'mod'` (Waffen-Mod) oder `'player'`; `wpn` = nur für diese Waffe (automatisch zugeordnet, frei sobald gekauft,
   in `START_UNLOCKED`). Neue Karten: ioncrit, burst4 (max 2), heatsink, overload, scope, capacitor; `scatter` hat jetzt `wpn:'shotgun'`.
 - Stufen: `wMods[waffe][karte]`; `L(id)` liefert bei Mods die Stufe der **aktuellen** Waffe, sonst `ups[id]`. `Lw(w,id)` gezielt,
@@ -584,8 +606,11 @@ Tabelle: letzte 15 Runden. „Verlauf löschen“ in zwei Klicks (kein `confirm(
     | v0.26 | (erledigt, v0.26.0) **Übersicht:** Pistolen-Nerf, Werkstatt-Tabs, Loadout-Karten, Waffenbeschreibungen, Handbuch mit Anleitung/Waffen, gleich große Karten |
     | v0.27 | (erledigt, v0.27.0) **Karten 2.0:** Waffen-Mods (Karte einer der 2 Waffen zuordnen, bleiben für den Run an der Waffe, max. 3, am Modell sichtbar) + Spieler-Karten (global), waffenspezifische Karten, mehr Set-Boni |
     | v0.28 | (erledigt, v0.28.0) **Flammenwerfer-Bot + Tesla-Bot** (Angriffsarten Flamme = Dauerstrahl, nur Positionswechsel; Blitz = springt über, Ducken) – nutzen das Robotermodell |
-    | v0.29 | **Sektoren mit eigenem Spielgefühl** (Mechanik statt Grafik): Gegner-Schwerpunkt, Modifikator/Gefahr und Musik-Variante pro Sektor, günstige Optik (Licht, Nebel, Partikel) |
-    | v0.30 | **Elemente** (Feuer/Eis/Blitz-Munition als Karten) + **Grind** (aufwertbare Karten, Fragmente) |
+    | v0.29 | (erledigt, v0.29.0) **Waffen-Upgrades 2.0:** Loot in 5 Stufen, 6 Kategorien, Spezialmunition, Fundglück, dauerhaftes Inventar |
+    | v0.30 | **Werkstatt-Schmiede:** Inventar, Waffen umbauen, Fusion (2:1 + Chips), Zerlegen in Fragmente |
+    | v0.31 | **Elemente:** Eis und Feuer (Zustände an Gegnern), Element-Kombos statt Sets |
+    | v0.32 | **Sektoren mit eigenem Spielgefühl** (Mechanik statt Grafik): Gegner-Schwerpunkt, Modifikator/Gefahr und Musik-Variante pro Sektor, günstige Optik (Licht, Nebel, Partikel) |
+    | v0.33 | **Elemente (alt, aufgegangen in v0.31)** (Feuer/Eis/Blitz-Munition als Karten) + **Grind** (aufwertbare Karten, Fragmente) |
     | → | **Godot-Entscheidung** (spätestens hier; vorher optional ein kleiner Godot-Prototyp zum Vergleich) |
     | danach | Je nach Entscheidung in Godot oder weiter im Web: Bosse Twin Sentinels, Juggernaut, Phantom, Mk II, **Overmind** (W50); Gegner Roboterhund, Frösche, Granaten-Bot, Self-Repair-Bot, Scharfschütze, Mörser, Tarn; echte 3D-Modelle; Sektor-Optik komplett; Karten mit sichtbarer Wirkung; Jahreszeiten/Events; Spielernamen + Rangliste (Steam); neues Menü-Design |
   - **Feedback Raphael (12.12.2026, 20:44), für später einplanen:**

@@ -3,6 +3,24 @@
 Version steht in `index.html` (`const VERSION`) und wird im Menü angezeigt.
 Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## 0.29.0 – 14.12.2026
+Waffen-Upgrades 2.0 (Loot):
+- **Loot statt Mod-Karten:** nach jeder Welle meist Waffen-Upgrades in **5 Stufen** – Standard, Selten, Episch, Legendär,
+  Mythisch (Mythisch nur aus Sektor-Kisten ab Sektor 6, mit Sondereffekt). Daneben weiter Spieler-Karten
+- **6 Kategorien, pro Waffe eins je Kategorie:** Munition, Visier, Lauf, Generator, Chip, Energiezelle. Nach der Wahl:
+  an Waffe 1 oder 2 **einbauen** (altes Teil kommt ins Lager) oder **einlagern**. Alles bleibt **dauerhaft** erhalten
+- **Upgrades:** Munition Durchschlag, Explosiv, Blitz, Ricochet, Vampir · Visier Laserpointer, Zielcomputer · Lauf
+  Langer Lauf (Reichweite), Streu-Lauf, Salven-Lauf · Generator Power Core, Kondensator · Chip Speed, Lade-Chip, Recycler ·
+  Energiezelle Große Energiezelle, Kühlzelle
+- **Spezialmunition:** Standard = 1 Spezialkugel pro Magazin, Selten 2, Episch 3, Legendär jede 2., Mythisch jede;
+  Spezialkugeln farbig im Munitionsring und mit eigener Leuchtspur
+- **Fundglück:** höhere Stufen werden mit dem Level häufiger; Trefferquote ab 70 %, Krit-Quote ab 40 % und perfekte Wellen
+  geben Bonus (ab 4 Kills), Anzeige auf dem Loot-Bildschirm
+- **Sichtbar:** jede Kategorie hat einen festen Platz am Waffenmodell (Farbe = Stufe), Symbole in der Waffenleiste
+- **Werkstatt → Ausrüstung:** alle Waffen mit ihren 6 Plätzen und das Lager (Umbauen/Kombinieren folgt mit der Schmiede)
+- Entfernt: alte Mod-Karten (Extended Mag, Piercing Rounds, Overcharge, Last Word, Chain Lightning …), Vampire-Karte und
+  die Set-Boni (werden in v0.31 durch Element-Kombos ersetzt)
+
 ## 0.28.0 – 14.12.2026
 Neue Gegner:
 - **Flammenwerfer-Bot** (ab Level 16): lädt ohne Laser auf – dafür glüht der Boden vor dir orange (folgt dir beim Laden).
