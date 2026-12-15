@@ -8,7 +8,7 @@ Das Spiel ist komplett auf Englisch (seit v0.32). Diese Doku bleibt deutsch.
 
 ## Starten
 
-**Online spielen:** https://w0nz.github.io/reflexarena/
+**Online spielen:** https://w0nz.github.io/reflexarena-prototype/
 
 Lokal: `index.html` im Browser öffnen (Chrome, Edge, Firefox, Safari). Läuft auf Mac und Windows,
 keine Installation nötig. Three.js liegt in `vendor/`, das Spiel läuft also auch offline
@@ -27,7 +27,7 @@ alle Waffen und Granaten mit Werten, Stärken und Schwächen. Neue Gegner-Eintr�
 
 ## Testmodus
 
-`index.html?dev` (online: https://w0nz.github.io/reflexarena/?dev) startet einen Testmodus mit eigenem Spielstand:
+`index.html?dev` (online: https://w0nz.github.io/reflexarena-prototype/?dev) startet einen Testmodus mit eigenem Spielstand:
 unendlich Chips, alle Karten frei, Startwelle wählbar, unverwundbar, Karten geben, Gegner spawnen, Welle
 überspringen (Taste K). Nichts davon wird gewertet oder verändert den normalen Fortschritt.
 
